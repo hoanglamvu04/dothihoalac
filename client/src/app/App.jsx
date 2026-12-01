@@ -27,6 +27,7 @@ import ErrorBoundary from '../components/common/ErrorBoundary';
 import { trackPageView } from '../utils/analytics';
 import { trackXHubPageView } from '../utils/xhubAnalytics.mjs';
 import { isPersistedContentId } from '../utils/content';
+import { legacyPropertyLocation } from '../utils/portalNavigation.mjs';
 
 const HomePage = lazy(() => import('../pages/public/HomePage'));
 const ArticlesPage = lazy(() => import('../pages/public/ArticlesPage'));
@@ -129,6 +130,11 @@ function LegacyStudioRedirect({ type }) {
   return <Navigate to={id ? `${base}/${encodeURIComponent(id)}` : base} replace />;
 }
 
+function LegacyPropertyRedirect() {
+  const { search, hash } = useLocation();
+  return <Navigate to={legacyPropertyLocation(search, hash)} replace />;
+}
+
 function RouterEffects() {
   const location = useLocation();
 
@@ -212,7 +218,8 @@ const router = createBrowserRouter(
         <Route path="bat-dong-san/:id/:slug" element={<PropertyDetailPage />} />
         <Route path="bat-dong-san/:slug" element={<PropertyDetailPage />} />
 
-        <Route path="nha-dat" element={<Navigate to="/bat-dong-san" replace />} />
+        <Route path="nha-dat" element={<LegacyPropertyRedirect />} />
+        <Route path="quy-hoach" element={<Navigate to="/tin-tuc?category=quy-hoach" replace />} />
         <Route path="nha-dat/:id/:slug" element={<PropertyDetailPage />} />
         <Route path="nha-dat/:slug" element={<PropertyDetailPage />} />
 

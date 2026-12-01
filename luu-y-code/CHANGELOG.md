@@ -2,6 +2,14 @@
 
 **Quy tắc:** nhật ký mới nhất trên cùng; không xóa lịch sử cũ; ghi link PR/commit/CI thật, không điền PASS khi chưa chạy. Mọi PR sửa code/config/workflow phải **cập nhật cùng PR file này + STATUS.md**.
 
+## 2026-11-30 — DTHL-UI01/UI02/UI03 — Nâng cấp nền tảng, header/footer, trang chủ
+
+- Base `912477abf86cba47970ef7da15ed7c967c055e19`, branch `feat/dthl-ui01-03-urban-portal-20261130`; UI-only, không thay API/schema/auth/consent flags.
+- Bổ sung token UI trong tokens.css; thay lớp desktop header và footer cũ, giữ shell mobile; bỏ deferred PrimaryNavigation và portal DOM, dùng config route chung.
+- Trang chủ thêm intro, hệ sinh thái và nhãn tiêu điểm; dùng domain HOLA Maps từ README bandohoalac; liên kết Kiến trúc Hòa Lạc theo website dự án. Canonical BĐS giữ query/hash; thêm alias quy hoạch; không đổi homeFeed.
+- Thêm test portalNavigation và đưa vào hai workflow frontend/app. **Chưa có kết quả CI ở thời điểm commit; chưa test browser/staging/VPS.** Rollback bằng revert PR/commit.
+- Phần còn lại: UI04–UI13 theo ROADMAP; giảm CSS legacy theo từng route, đo performance thực tế.
+
 ## 2026-11-25 — DTHL-F08 / DTHL-OPS01 — Bộ lọc linh hoạt và lệnh VPS an toàn (MERGED / CI_PASS)
 
 - **Git:** [PR #83](https://github.com/hoanglamvu04/dothihoalac/pull/83) **MERGED** vào `main` commit `345404c9ac8cb3980b3b059938767796e2ead41b`. Source branch: `feat/dthl-f08-search-chips-vps-ops-20261125`.

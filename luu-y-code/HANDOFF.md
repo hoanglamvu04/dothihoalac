@@ -104,3 +104,10 @@ Khi chỉnh trang `/tim-kiem`, dùng `client/src/utils/searchQueryParams.mjs` đ
 - Lần sau: `cd /var/www/dothihoalac && bash scripts/vps-update.sh --pull && bash scripts/vps-update.sh --status`.
 - Script không chạy npm build, PM2 reload, migration hoặc deploy. Phải nghiệm thu R01–R04 trước khi chạy manual GitHub Actions `Deploy Do Thi Hoa Lac VPS` với `DEPLOY_DTHL`.
 - Khi user yêu cầu "kéo lên VPS", phân biệt **đưa code lên GitHub** và **user SSH vào VPS chạy lệnh**. Không tuyên bố đã thay đổi VPS khi chưa có bằng chứng.
+
+## UI01–UI03 — Urban Portal
+
+- Token UI mới ở client/src/styles/tokens.css; tránh thêm global override; migrate từng route, không xóa CSS legacy chưa kiểm chứng.
+- PrimaryNavigation được render trực tiếp trong SiteHeader; config public route/alias ở utils/portalNavigation.mjs. Không khôi phục portal/idle delay hoặc menu mobile trùng.
+- HomeUrbanPortal.css chỉ dành cho trang chủ. Footer dùng SiteFooter.css mới và giữ XHubConsentControls/contact tracking; footer-mobile-final.css không còn global import.
+- CI test portalNavigation; trước phát hành kiểm tra desktop/mobile và accessibility với dữ liệu thật trên staging. Không tự bật X-HUB hoặc deploy.

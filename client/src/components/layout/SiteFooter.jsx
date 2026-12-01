@@ -1,176 +1,68 @@
 import { Link } from 'react-router-dom';
+import { ArrowUpRight, Facebook, Mail, MapPin, Phone, Youtube } from 'lucide-react';
 import XHubConsentControls from './XHubConsentControls';
 import { trackXHubEvent } from '../../utils/xhubAnalytics.mjs';
-
-import {
-  ChevronRight,
-  Facebook,
-  Mail,
-  MapPin,
-  Phone,
-  UsersRound,
-  Youtube,
-} from 'lucide-react';
-
+import { PORTAL_LINKS } from '../../utils/portalNavigation.mjs';
+import logoMark from '../../assets/logo-mark.svg';
 import './SiteFooter.css';
-import './SiteFooter.mobile.css';
 
 const navigationLinks = [
-  { to: '/', label: 'Trang chủ' },
   { to: '/tin-tuc', label: 'Tin tức' },
-  { to: '/cong-dong', label: 'Cộng đồng' },
+  { to: '/tin-tuc?category=quy-hoach', label: 'Quy hoạch & hạ tầng' },
   { to: '/bat-dong-san', label: 'Bất động sản' },
   { to: '/viec-lam', label: 'Việc làm' },
+  { to: '/cong-dong', label: 'Cộng đồng' },
   { to: '/gui-tin', label: 'Gửi thông tin' },
 ];
-
 const facebookUrl = String(import.meta.env.VITE_FACEBOOK_URL || '').trim();
 const youtubeUrl = String(import.meta.env.VITE_YOUTUBE_URL || '').trim();
 const xspaceUrl = 'https://www.xspace.vn/';
 
-function FooterSocialLinks({ className = '' }) {
-  return (
-    <div className={`site-footer__social ${className}`.trim()} aria-label="Kênh cộng đồng">
-      {facebookUrl ? (
-        <a
-          href={facebookUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="Facebook Đô Thị Hòa Lạc"
-          title="Facebook"
-        >
-          <Facebook size={19} />
-        </a>
-      ) : null}
-
-      {youtubeUrl ? (
-        <a
-          href={youtubeUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="YouTube Đô Thị Hòa Lạc"
-          title="YouTube"
-        >
-          <Youtube size={19} />
-        </a>
-      ) : null}
-
-      <a
-        href={xspaceUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label="XSpace Việt Nam"
-        title="XSpace Việt Nam"
-      >
-        <UsersRound size={19} />
-      </a>
-    </div>
-  );
-}
-
 export default function SiteFooter() {
   return (
-    <footer className="site-footer">
-      <div className="site-footer__main">
-        <div className="site-footer__decor" aria-hidden="true" />
-
-        <div className="container site-footer__grid">
-          <section className="site-footer__brand">
-            <Link
-              to="/"
-              className="site-footer__logo"
-              aria-label="Đô Thị Hòa Lạc - Trang chủ"
-            >
-              <img src="/Logo2.png" alt="Biểu tượng Đô Thị Hòa Lạc" />
-              <span>
-                <strong>Đô Thị Hòa Lạc</strong>
-                <small>Trung tâm phát triển đô thị Hòa Lạc</small>
-              </span>
+    <footer className="urban-footer">
+      <div className="urban-footer-inner">
+        <div className="urban-footer-grid">
+          <section className="urban-footer-brand">
+            <Link to="/" className="urban-footer-logo" aria-label="Đô Thị Hòa Lạc - Trang chủ">
+              <img src={logoMark} alt="" width="48" height="48" />
+              <span><strong>Đô Thị Hòa Lạc</strong><small>Thông tin · Kết nối · Phát triển</small></span>
             </Link>
-
-            <p className="site-footer__description">
-              Nền tảng tổng hợp thông tin, cộng đồng và dữ liệu địa phương dành
-              cho người sống, làm việc và đầu tư tại Hòa Lạc.
-            </p>
-
-            <div className="site-footer__brand-divider" aria-hidden="true" />
-
-            <p className="site-footer__operator">
-              <span>Vận hành bởi</span>
-              <a href={xspaceUrl} target="_blank" rel="noopener noreferrer">
-                <strong>Công ty Cổ phần XSpace Việt Nam</strong>
-              </a>
-            </p>
-
-            <nav className="site-footer__legal-links" aria-label="Chính sách footer">
-              <Link to="/dieu-khoan">Điều khoản</Link>
-              <Link to="/chinh-sach-quyen-rieng">Quyền riêng tư</Link>
-              <Link to="/quy-dinh-dang-bai">Quy định đăng bài</Link>
-            </nav>
-            <XHubConsentControls />
-          </section>
-
-          <section className="site-footer__column site-footer__contact-column">
-            <h3>Thông tin liên hệ</h3>
-            <span className="site-footer__heading-rule" aria-hidden="true" />
-
-            <div className="site-footer__contact-list">
-              <div className="site-footer__contact-item">
-                <span className="site-footer__contact-icon" aria-hidden="true">
-                  <MapPin size={20} />
-                </span>
-                <div>
-                  <strong>Khu vực</strong>
-                  <span>Hòa Lạc, Hà Nội</span>
-                </div>
-              </div>
-
-              <div className="site-footer__contact-item">
-                <span className="site-footer__contact-icon" aria-hidden="true">
-                  <Phone size={20} />
-                </span>
-                <div>
-                  <strong>Hotline</strong>
-                  <a href="tel:0966709790" onClick={() => trackXHubEvent('contact_click')}>0966 709 790</a>
-                </div>
-              </div>
-
-              <div className="site-footer__contact-item">
-                <span className="site-footer__contact-icon" aria-hidden="true">
-                  <Mail size={20} />
-                </span>
-                <div>
-                  <strong>Email</strong>
-                  <a href="mailto:admin@xspace.vn">admin@xspace.vn</a>
-                </div>
-              </div>
+            <p>Nền tảng tổng hợp thông tin, cộng đồng và dữ liệu địa phương dành cho người sống, làm việc và đầu tư tại Hòa Lạc.</p>
+            <p>Vận hành bởi <a href={xspaceUrl} target="_blank" rel="noopener noreferrer">Công ty Cổ phần XSpace Việt Nam</a>.</p>
+            <div className="urban-footer-social" aria-label="Kênh cộng đồng">
+              {facebookUrl ? <a href={facebookUrl} target="_blank" rel="noopener noreferrer" aria-label="Facebook Đô Thị Hòa Lạc"><Facebook size={19} /></a> : null}
+              {youtubeUrl ? <a href={youtubeUrl} target="_blank" rel="noopener noreferrer" aria-label="YouTube Đô Thị Hòa Lạc"><Youtube size={19} /></a> : null}
             </div>
           </section>
-
-          <nav className="site-footer__column site-footer__navigation" aria-label="Điều hướng footer">
-            <h3>Điều hướng</h3>
-            <span className="site-footer__heading-rule" aria-hidden="true" />
-
-            <div className="site-footer__links site-footer__links--primary">
-              {navigationLinks.map((item) => (
-                <Link key={item.to} to={item.to}>
-                  <span>{item.label}</span>
-                  <ChevronRight size={17} aria-hidden="true" />
-                </Link>
-              ))}
-            </div>
+          <nav aria-label="Khám phá Đô Thị Hòa Lạc">
+            <h2>Khám phá</h2>
+            {navigationLinks.map(({ to, label }) => <Link key={to} to={to}>{label}</Link>)}
           </nav>
-
-          <section className="site-footer__column site-footer__connect">
-            <h3>Kết nối với chúng tôi</h3>
-            <span className="site-footer__heading-rule" aria-hidden="true" />
-
-            <p>
-              Cập nhật tin tức mới nhất về Hòa Lạc qua các kênh cộng đồng của chúng tôi.
-            </p>
-
-            <FooterSocialLinks className="site-footer__social--connect" />
+          <nav aria-label="Hệ sinh thái và dịch vụ">
+            <h2>Hệ sinh thái</h2>
+            <a href={PORTAL_LINKS.maps} target="_blank" rel="noopener noreferrer">HOLA Maps <ArrowUpRight size={14} aria-hidden="true" /></a>
+            <a href={PORTAL_LINKS.architecture} target="_blank" rel="noopener noreferrer">Kiến trúc Hòa Lạc <ArrowUpRight size={14} aria-hidden="true" /></a>
+            <Link to="/tim-homestay">Tìm homestay</Link>
+            <Link to="/dat-villa">Đặt villa</Link>
+            <Link to="/uoc-tinh-chi-phi-xay-dung">Ước tính chi phí xây dựng</Link>
+          </nav>
+          <section className="urban-footer-contact">
+            <h2>Liên hệ</h2>
+            <p><MapPin size={17} aria-hidden="true" /> Hòa Lạc, Hà Nội</p>
+            <a href="tel:0966709790" onClick={() => trackXHubEvent('contact_click')}><Phone size={17} aria-hidden="true" /> 0966 709 790</a>
+            <a href="mailto:admin@xspace.vn"><Mail size={17} aria-hidden="true" /> admin@xspace.vn</a>
+            <Link to="/lien-he">Thông tin liên hệ <ArrowUpRight size={14} aria-hidden="true" /></Link>
           </section>
+        </div>
+        <div className="urban-footer-bottom">
+          <nav aria-label="Thông tin và chính sách">
+            <Link to="/gioi-thieu">Giới thiệu</Link>
+            <Link to="/dieu-khoan">Điều khoản</Link>
+            <Link to="/chinh-sach-quyen-rieng">Quyền riêng tư</Link>
+            <Link to="/quy-dinh-dang-bai">Quy định đăng bài</Link>
+          </nav>
+          <XHubConsentControls />
         </div>
       </div>
     </footer>

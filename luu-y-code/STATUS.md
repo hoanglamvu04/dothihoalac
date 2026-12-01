@@ -6,6 +6,15 @@
 **Mốc CI PR gần nhất đã xác minh:** F01 [45535284175](https://github.com/hoanglamvu04/dothihoalac/actions/runs/45535284175) PASS; F07 [45535697220](https://github.com/hoanglamvu04/dothihoalac/actions/runs/45535697220) PASS. CI push `main` commit merge #82 **PASS toàn bộ**: [ứng dụng run 45535845423](https://github.com/hoanglamvu04/dothihoalac/actions/runs/45535845423) (server/client/MongoDB), [frontend 45535845436](https://github.com/hoanglamvu04/dothihoalac/actions/runs/45535845436), [Code Notes Gate 45535845546](https://github.com/hoanglamvu04/dothihoalac/actions/runs/45535845546).
 **Trạng thái tổng thể:** F01/F07/F08 `CODE_MERGED` + `CI_PASS`; OPS01 `CODE_MERGED` + `CI_PASS` trên GitHub, **VPS_NOT_RUN**; **STAGING_CHƯA_NGHIỆM_THU**; **PRODUCTION_CHƯA_TRIỂN_KHAI_BẢN_MỚI**.
 
+## 0. 2026-11-30 — UI01–UI03: Urban Portal
+
+**Mốc đối chiếu trước thay đổi:** `912477abf86cba47970ef7da15ed7c967c055e19`. Branch `feat/dthl-ui01-03-urban-portal-20261130`.
+- UI01: bổ sung token spacing/gutter/control/focus, giảm lớp CSS header/footer ở phạm vi đã chuyển đổi; chưa xóa CSS legacy toàn site.
+- UI02: điều hướng render trực tiếp, bỏ portal/idle delay và menu trùng; desktop/mobile dùng cùng danh mục, giữ search/auth/notification/settings; footer responsive mới giữ liên hệ, pháp lý và X-HUB consent.
+- UI03: intro, tiêu điểm, hệ sinh thái HOLA Maps/Kiến trúc/dịch vụ; giữ homeFeed/cache/hero/error state; sửa link lọc BĐS và alias quy hoạch, giữ query/hash khi redirect.
+- **CODE_DONE trên branch khi commit được tạo; CI, browser desktop/mobile, staging, production chưa nghiệm thu tại thời điểm ghi.** Không thay BE, database, feature flag hoặc tự deploy.
+- Nghiệm thu tiếp: lint/build + test portalNavigation; kiểm tra 360/390/768/1024/1440px, header khi scroll, keyboard, đăng nhập/thông báo, footer consent, link ngoài, dữ liệu trang chủ rỗng/lỗi.
+
 ## 1. Bằng chứng có thể kiểm tra
 
 | Hạng mục | Tình trạng đã xác minh | Tham chiếu |
