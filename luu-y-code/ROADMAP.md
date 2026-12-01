@@ -66,9 +66,10 @@ Giữ task ID cũ nếu là tiếp tục cùng phạm vi. Nếu mới, tạo `DT
 
 | ID | Priority | Trạng thái | Phạm vi / nghiệm thu |
 | --- | --- | --- | --- |
-| DTHL-UI01 | P1 | CODE_DONE / CI_PENDING | Token spacing/gutter/control/focus; từng bước giảm CSS cũ, không xóa cả hệ thống; lint/build |
-| DTHL-UI02 | P1 | CODE_DONE / CI_PENDING | Header/footer responsive, nav đồng bộ, giữ search/auth/notification/settings/consent; browser và keyboard smoke |
-| DTHL-UI03 | P1 | CODE_DONE / CI_PENDING | Trang chủ, hệ sinh thái, hero/feed/error, liên kết canonical; 360–1440px, link thực |
+| DTHL-UI01 | P1 | CODE_MERGED / CI_PASS | Token spacing/gutter/control/focus; từng bước giảm CSS cũ, không xóa cả hệ thống; lint/build |
+| DTHL-UI02 | P1 | CODE_MERGED / CI_PASS | Header/footer responsive, nav đồng bộ, giữ search/auth/notification/settings/consent; browser và keyboard smoke |
+| DTHL-UI03 | P1 | CODE_MERGED / CI_PASS | Trang chủ, hệ sinh thái, hero/feed/error, liên kết canonical; 360–1440px, link thực |
+| DTHL-UI03-FIX | P1 | CODE_DONE / CI_PENDING | Đồng bộ cỡ title mobile 16px, meta 12px, ảnh fallback theo chuyên mục cho ảnh thiếu/lỗi; test 320–760px |
 | DTHL-UI04 | P1 | TODO | Tin tức: list/detail, chuyên mục, liên quan |
 | DTHL-UI05 | P1 | TODO | Cộng đồng: feed, media, bình luận |
 | DTHL-UI06 | P1 | TODO | BĐS: card, lọc, chi tiết |

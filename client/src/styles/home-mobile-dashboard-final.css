@@ -286,3 +286,88 @@
     font-size: 13px !important;
   }
 }
+
+/* UI03 mobile type contract: all editorial/card/section titles share the same size.
+ * Loaded after legacy typography; keep this scoped to Home to avoid changing other routes. */
+@media (max-width: 760px) {
+  html body .app-shell .home-reference-v2 {
+    --home-mobile-title-size: 16px;
+    --home-mobile-meta-size: 12px;
+  }
+  html body .app-shell .home-reference-v2 :is(
+    .home-hero-card__content h1,
+    .home-side-story h3,
+    .home-latest-story h3,
+    .home-spotlight-story h3,
+    .home-job-story h3,
+    .home-property-story h3,
+    .home-community-story > p,
+    .home-ref-section-header h2,
+    .home-reference-wide-heading h2,
+    .urban-home-section-label h2,
+    .urban-home-title,
+    .home-reference-cta h2,
+    .urban-ecosystem-copy strong
+  ) {
+    font-size: var(--home-mobile-title-size) !important;
+    font-weight: 700 !important;
+    line-height: 1.4 !important;
+    letter-spacing: 0 !important;
+    text-transform: none !important;
+  }
+  html body .app-shell .home-reference-v2 :is(
+    .home-hero-card__content h1,
+    .home-side-story h3,
+    .home-latest-story h3,
+    .home-spotlight-story h3,
+    .home-job-story h3,
+    .home-property-story h3,
+    .home-community-story > p
+  ) > a {
+    font-size: inherit !important;
+    font-weight: inherit !important;
+    line-height: inherit !important;
+    letter-spacing: inherit !important;
+    text-transform: none !important;
+  }
+  html body .app-shell .home-reference-v2 .home-hero-card__content h1 {
+    max-width: 100% !important;
+    -webkit-line-clamp: 3 !important;
+  }
+  html body .app-shell .home-reference-v2 :is(.home-ref-section-header h2, .home-reference-wide-heading h2, .urban-home-section-label h2) {
+    min-width: 0;
+    white-space: normal !important;
+  }
+  html body .app-shell .home-reference-v2 :is(.home-ref-section-header > a, .home-reference-heading-link, .urban-home-section-label > a) {
+    flex: 0 0 auto;
+    font-size: var(--home-mobile-meta-size) !important;
+    font-weight: 600 !important;
+    white-space: nowrap;
+  }
+  html body .app-shell .home-reference-v2 :is(.home-card-meta, .home-card-meta span, .home-job-story__meta, .home-job-story__meta span) {
+    font-size: var(--home-mobile-meta-size) !important;
+    line-height: 1.35 !important;
+  }
+  html body .app-shell .home-reference-v2 .home-spotlight-story__image {
+    height: auto !important;
+    aspect-ratio: 16 / 9 !important;
+    background: #dce8e0;
+  }
+  html body .app-shell .home-reference-v2 .home-spotlight-story__image :is(.content-image, .home-media-fallback) {
+    display: flex;
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    aspect-ratio: auto !important;
+    object-fit: cover;
+  }
+  html body .app-shell .home-reference-v2 .home-spotlight-story h3 {
+    margin: 10px 12px 0 !important;
+    min-height: 2.8em !important;
+    -webkit-line-clamp: 2 !important;
+  }
+  html body .app-shell .home-reference-v2 .home-spotlight-story .home-card-meta {
+    padding: 6px 12px 12px !important;
+    flex-wrap: wrap;
+  }
+}
