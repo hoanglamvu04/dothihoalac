@@ -89,4 +89,17 @@
   --container-wide: 1500px;
   --header-height: 72px;
   --transition: 180ms ease;
+
+  /* Urban portal: shared responsive rhythm for migrated public components. */
+  --ui-content-max: 1440px;
+  --ui-gutter: clamp(16px, 2.4vw, 36px);
+  --ui-space-1: 4px;
+  --ui-space-2: 8px;
+  --ui-space-3: 12px;
+  --ui-space-4: 16px;
+  --ui-space-6: 24px;
+  --ui-space-8: 32px;
+  --ui-control: 44px;
+  --ui-radius: 12px;
+  --ui-focus: #276f52;
 }

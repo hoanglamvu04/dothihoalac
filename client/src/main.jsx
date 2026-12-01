@@ -59,7 +59,6 @@ import './styles/home-mobile-shortcuts-fix.css';
 import './styles/job-editor-wizard.css';
 import './styles/job-editor-wizard-type-scale.css';
 import './styles/marketplace-green-red-final.css';
-import './styles/footer-mobile-final.css';
 import './styles/news-mobile-type-final.css';
 import './styles/jobs-mobile-card-final.css';
 import './styles/job-detail-actions-final.css';

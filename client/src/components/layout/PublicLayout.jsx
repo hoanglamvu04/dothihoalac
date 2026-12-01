@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import SiteHeader from './SiteHeader';
 import DeferredSiteFooter from './DeferredSiteFooter';
@@ -9,7 +9,6 @@ import AdSlot from '../ads/AdSlot';
 import './PublicInteractionFixes.css';
 import './MobileGreenConsistency.css';
 
-const PrimaryNavigation = lazy(() => import('./PrimaryNavigation'));
 const CommunityAdRails = lazy(() => import('../community/CommunityAdRails'));
 
 function pageTopAdSlot(pathname) {
@@ -127,43 +126,6 @@ function showMobileBottomNavigation(pathname) {
   );
 }
 
-function DeferredHeaderNavigation() {
-  const [ready, setReady] = useState(false);
-
-  useEffect(() => {
-    let idleId = null;
-    let delayId = window.setTimeout(() => {
-      delayId = null;
-
-      if ('requestIdleCallback' in window) {
-        idleId = window.requestIdleCallback(
-          () => setReady(true),
-          { timeout: 700 },
-        );
-      } else {
-        setReady(true);
-      }
-    }, 350);
-
-    return () => {
-      if (delayId) window.clearTimeout(delayId);
-      if (idleId !== null && 'cancelIdleCallback' in window) {
-        window.cancelIdleCallback(idleId);
-      }
-    };
-  }, []);
-
-  if (!ready) {
-    return <div aria-hidden="true" style={{ minHeight: 42 }} />;
-  }
-
-  return (
-    <Suspense fallback={<div aria-hidden="true" style={{ minHeight: 42 }} />}>
-      <PrimaryNavigation />
-    </Suspense>
-  );
-}
-
 export default function PublicLayout() {
   const location = useLocation();
   const normalizedPath = location.pathname.replace(/\/+$/, '') || '/';
@@ -187,7 +149,6 @@ export default function PublicLayout() {
         .join(' ')}
     >
       <SiteHeader />
-      <DeferredHeaderNavigation />
 
       {!authRoute ? (
         <>

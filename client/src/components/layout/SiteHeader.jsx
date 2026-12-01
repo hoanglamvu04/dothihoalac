@@ -47,35 +47,9 @@ import { notificationApi } from '../../api/interaction.api';
 import Avatar from '../common/Avatar';
 import { ADMIN_ROLES } from '../../utils/constants';
 
+import PrimaryNavigation from './PrimaryNavigation';
+import { PORTAL_LINKS } from '../../utils/portalNavigation.mjs';
 import './SiteHeader.css';
-
-const navItems = [
-  {
-    to: '/tin-tuc',
-    label: 'Tin tức',
-    match: 'news',
-  },
-  {
-    to: '/tin-tuc?category=quy-hoach',
-    label: 'Quy hoạch',
-    match: 'planning',
-  },
-  {
-    to: '/cong-dong',
-    label: 'Cộng đồng',
-    match: 'community',
-  },
-  {
-    to: '/nha-dat',
-    label: 'Nhà đất',
-    match: 'property',
-  },
-  {
-    to: '/viec-lam',
-    label: 'Việc làm',
-    match: 'job',
-  },
-];
 
 const HEADER_HIDE_START = 120;
 const HEADER_HIDE_DOWN_DISTANCE = 44;
@@ -159,43 +133,6 @@ function getRoleSlug(role) {
   }
 
   return role?.slug || '';
-}
-
-function isNavigationActive(
-  item,
-  pathname,
-  searchParams,
-) {
-  if (item.match === 'planning') {
-    return (
-      pathname === '/tin-tuc' &&
-      searchParams.get('category') === 'quy-hoach'
-    );
-  }
-
-  if (item.match === 'news') {
-    return (
-      pathname.startsWith('/tin-tuc') &&
-      searchParams.get('category') !== 'quy-hoach'
-    );
-  }
-
-  if (item.match === 'community') {
-    return pathname.startsWith('/cong-dong');
-  }
-
-  if (item.match === 'property') {
-    return (
-      pathname.startsWith('/nha-dat') ||
-      pathname.startsWith('/bat-dong-san')
-    );
-  }
-
-  if (item.match === 'job') {
-    return pathname.startsWith('/viec-lam');
-  }
-
-  return false;
 }
 
 function normalizeNotificationResponse(result) {
@@ -422,11 +359,6 @@ export default function SiteHeader() {
     headerPreferences.compactOnScroll &&
     headerScrolled &&
     !headerHidden;
-
-  const currentSearchParams = useMemo(
-    () => new URLSearchParams(location.search),
-    [location.search],
-  );
 
   const isAdmin = useMemo(() => {
     const userRoles =
@@ -1029,42 +961,6 @@ export default function SiteHeader() {
     (headerMode === 'smart' ||
       headerMode === 'manual');
 
-  const renderNavLinks = ({
-    mobile = false,
-  } = {}) =>
-    navItems.map((item) => {
-      const active = isNavigationActive(
-        item,
-        location.pathname,
-        currentSearchParams,
-      );
-
-      return (
-        <Link
-          key={item.to}
-          to={item.to}
-          className={[
-            mobile
-              ? 'dthl-mobile-nav__link'
-              : 'dthl-header-nav__link',
-            active ? 'is-active' : '',
-          ]
-            .filter(Boolean)
-            .join(' ')}
-          aria-current={
-            active ? 'page' : undefined
-          }
-          onClick={() => {
-            if (mobile) {
-              setMobileOpen(false);
-            }
-          }}
-        >
-          {item.label}
-        </Link>
-      );
-    });
-
   return (
     <>
       <header
@@ -1117,7 +1013,7 @@ export default function SiteHeader() {
               </strong>
 
               <small>
-                Trung Tâm Phát Triển Đô Thị Hòa Lạc
+                Thông tin · Kết nối · Phát triển
               </small>
             </span>
           </Link>
@@ -1769,18 +1665,13 @@ export default function SiteHeader() {
 
       <div className="dthl-header-nav">
         <div className="dthl-container dthl-header-nav__inner">
-          <nav aria-label="Điều hướng chính">
-            {renderNavLinks()}
-          </nav>
+          <PrimaryNavigation />
 
           <div className="dthl-header-nav__quick-links">
-            <Link to="/gioi-thieu">
-              Khám phá Hòa Lạc
-            </Link>
-
-            <Link to="/lien-he">
-              Gửi thông tin
-            </Link>
+            <a href={PORTAL_LINKS.maps} target="_blank" rel="noopener noreferrer">
+              HOLA Maps ↗
+            </a>
+            <Link to="/gui-tin">Gửi thông tin</Link>
           </div>
         </div>
       </div>
@@ -1841,14 +1732,9 @@ export default function SiteHeader() {
               </button>
             </form>
 
-            <nav
-              className="dthl-mobile-nav__links"
-              aria-label="Điều hướng trên điện thoại"
-            >
-              {renderNavLinks({
-                mobile: true,
-              })}
-            </nav>
+            <div className="dthl-mobile-nav__links">
+              <PrimaryNavigation mobile onNavigate={() => setMobileOpen(false)} />
+            </div>
 
             <div className="dthl-mobile-header-settings">
               <div className="dthl-mobile-header-settings__heading">

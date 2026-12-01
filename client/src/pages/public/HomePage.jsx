@@ -17,13 +17,15 @@ import {
   ChevronRight,
   Clock3,
   Eye,
-  GraduationCap,
   Heart,
   MapPin,
+  Map,
+  Hammer,
+  House,
+  ExternalLink,
   Maximize2,
   MessageCircle,
   MessageSquareText,
-  MoreHorizontal,
   Newspaper,
   Pause,
   Play,
@@ -55,7 +57,9 @@ import {
 import { COMMUNITY_TYPES, JOB_TYPES } from '../../utils/constants';
 import { getPropertyTypeLabel } from '../../utils/propertyPosting';
 
+import { PORTAL_LINKS, PROPERTY_HOME_TABS } from '../../utils/portalNavigation.mjs';
 import './HomePage.css';
+import './HomeUrbanPortal.css';
 
 const INITIAL_DATA = {
   articles: [],
@@ -88,15 +92,6 @@ const RESOLVED_LOADING = {
 const HOME_FEED_CACHE_KEY = 'dthl:home-feed:v3';
 const HOME_FEED_CACHE_MAX_AGE_MS = 10 * 60 * 1000;
 
-const MOBILE_SHORTCUTS = [
-  { to: '/tin-tuc', label: 'Tin tức', icon: Newspaper },
-  { to: '/viec-lam', label: 'Việc làm', icon: BriefcaseBusiness },
-  { to: '/nha-dat', label: 'Bất động sản', icon: Building2 },
-  { to: '/cong-dong', label: 'Cộng đồng', icon: UsersRound },
-  { to: '/tin-tuc?category=giao-duc', label: 'Giáo dục', icon: GraduationCap },
-  { to: '/tim-kiem', label: 'Xem thêm', icon: MoreHorizontal },
-];
-
 const COMMUNITY_TABS = [
   { label: 'Mới nhất', to: '/cong-dong' },
   { label: 'Quan tâm', to: '/cong-dong?sort=popular' },
@@ -104,13 +99,7 @@ const COMMUNITY_TABS = [
   { label: 'Sự kiện', to: '/cong-dong?type=community_event' },
 ];
 
-const PROPERTY_TABS = [
-  { label: 'Tất cả', to: '/nha-dat' },
-  { label: 'Nhà ở', to: '/nha-dat?propertyType=house' },
-  { label: 'Đất nền', to: '/nha-dat?propertyType=land' },
-  { label: 'Căn hộ', to: '/nha-dat?propertyType=apartment' },
-  { label: 'Shophouse', to: '/nha-dat?propertyType=shophouse' },
-];
+const PROPERTY_TABS = PROPERTY_HOME_TABS;
 
 function normalizeHomeFeed(value) {
   return {
@@ -226,22 +215,6 @@ function SectionState({ loading, error, items, onRetry, children, emptyTitle }) 
   }
 
   return children;
-}
-
-function MobileQuickNav() {
-  return (
-    <nav className="home-mobile-shortcuts" aria-label="Khám phá nhanh">
-      {MOBILE_SHORTCUTS.map((item) => {
-        const Icon = item.icon;
-        return (
-          <Link key={item.to} to={item.to}>
-            <span><Icon size={24} /></span>
-            <strong>{item.label}</strong>
-          </Link>
-        );
-      })}
-    </nav>
-  );
 }
 
 function MetaLine({ item, showArea = true, showViews = true }) {
@@ -597,6 +570,40 @@ function HomePropertyStory({ item }) {
   );
 }
 
+const ECOSYSTEM = [
+  { label: 'HOLA Maps', description: 'Bản đồ và dữ liệu địa phương', href: PORTAL_LINKS.maps, icon: Map },
+  { label: 'Kiến trúc Hòa Lạc', description: 'Thiết kế và xây dựng', href: PORTAL_LINKS.architecture, icon: Hammer },
+  { label: 'Bất động sản', description: 'Tìm nhà, đất và mặt bằng', to: '/bat-dong-san', icon: Building2 },
+  { label: 'Việc làm', description: 'Cơ hội nghề nghiệp', to: '/viec-lam', icon: BriefcaseBusiness },
+  { label: 'Cộng đồng', description: 'Kết nối và chia sẻ', to: '/cong-dong', icon: UsersRound },
+  { label: 'Homestay & villa', description: 'Khám phá nơi lưu trú', to: '/tim-homestay', icon: House },
+];
+
+function UrbanEcosystem() {
+  return (
+    <section className="urban-ecosystem" aria-labelledby="urban-ecosystem-title">
+      <div className="urban-home-section-label">
+        <h2 id="urban-ecosystem-title">Khám phá hệ sinh thái</h2>
+        <Link to="/gioi-thieu">Về chúng tôi <ArrowRight size={15} aria-hidden="true" /></Link>
+      </div>
+      <div className="urban-ecosystem-grid">
+        {ECOSYSTEM.map(({ label, description, href, to, icon: Icon }) => {
+          const content = (
+            <>
+              <span className="urban-ecosystem-icon"><Icon size={22} aria-hidden="true" /></span>
+              <span className="urban-ecosystem-copy"><strong>{label}</strong><small>{description}</small></span>
+              {href ? <ExternalLink size={14} aria-hidden="true" /> : <ArrowRight size={15} aria-hidden="true" />}
+            </>
+          );
+          return href
+            ? <a key={label} className="urban-ecosystem-card" href={href} target="_blank" rel="noopener noreferrer">{content}</a>
+            : <Link key={label} className="urban-ecosystem-card" to={to}>{content}</Link>;
+        })}
+      </div>
+    </section>
+  );
+}
+
 function HomeCta({ tone, icon: Icon, eyebrow, title, text, to, action }) {
   return (
     <article className={`home-reference-cta home-reference-cta--${tone}`}>
@@ -669,7 +676,7 @@ export default function HomePage() {
   }, []);
 
   const sideArticles = data.articles.slice(1, 4);
-  const spotlightArticles = data.articles.slice(8, 12);
+  const spotlightArticles = data.articles.length > 8 ? data.articles.slice(8, 12) : data.articles.slice(4, 8);
   const communityItems = data.community.slice(0, 4);
   const propertyItems = data.properties.slice(0, 4);
   const jobItems = data.jobs.slice(0, 4);
@@ -679,7 +686,7 @@ export default function HomePage() {
     data.articles.length + data.community.length + data.properties.length + data.jobs.length;
 
   return (
-    <main className="dth-home home-ref home-reference-v2">
+    <div className="dth-home home-ref home-reference-v2">
       <Seo
         title="Đô Thị Hòa Lạc - Tin tức, cộng đồng và dữ liệu địa phương"
         description="Tin mới Hòa Lạc về quy hoạch, hạ tầng, bất động sản, cộng đồng và việc làm trong khu vực."
@@ -687,6 +694,20 @@ export default function HomePage() {
 
       <section className="home-reference-main">
         <div className="container">
+          <div className="urban-home-intro">
+            <div>
+              <p className="urban-home-kicker">Cổng thông tin đô thị · Hòa Lạc</p>
+              <p className="urban-home-title">Một điểm đến, mọi thông tin về Hòa Lạc.</p>
+              <p className="urban-home-description">Theo dõi quy hoạch, tin tức, cơ hội và kết nối với các dịch vụ địa phương.</p>
+            </div>
+            <a className="urban-home-map-action" href={PORTAL_LINKS.maps} target="_blank" rel="noopener noreferrer">
+              <Map size={19} aria-hidden="true" /> Mở HOLA Maps <ExternalLink size={14} aria-hidden="true" />
+            </a>
+          </div>
+          <div className="urban-home-section-label">
+            <h2>Tiêu điểm hôm nay</h2>
+            <Link to="/tin-tuc">Tất cả tin tức <ArrowRight size={15} aria-hidden="true" /></Link>
+          </div>
           <SectionState
             loading={loading.articles}
             error={errors.articles}
@@ -704,7 +725,7 @@ export default function HomePage() {
             </div>
           </SectionState>
 
-          <MobileQuickNav />
+          <UrbanEcosystem />
 
           <div className="home-reference-dashboard">
             <section className="home-reference-panel home-reference-panel--spotlight">
@@ -777,7 +798,7 @@ export default function HomePage() {
                   <Link className={index === 0 ? 'is-active' : ''} key={tab.label} to={tab.to}>{tab.label}</Link>
                 ))}
               </nav>
-              <Link className="home-reference-heading-link" to="/nha-dat">
+              <Link className="home-reference-heading-link" to="/bat-dong-san">
                 Xem tất cả <ArrowRight size={13} />
               </Link>
             </header>
@@ -811,8 +832,8 @@ export default function HomePage() {
               icon={Building2}
               eyebrow="Dữ liệu địa phương"
               title="Dữ liệu & Quy hoạch Hòa Lạc"
-              text="Tra cứu bản đồ quy hoạch, pháp lý và dữ liệu thị trường trong khu vực."
-              to="/quy-hoach"
+              text="Theo dõi tin quy hoạch, hạ tầng và thông tin phát triển trong khu vực."
+              to="/tin-tuc?category=quy-hoach"
               action="Khám phá ngay"
             />
           </section>
@@ -837,6 +858,6 @@ export default function HomePage() {
           </div>
         </section>
       ) : null}
-    </main>
+    </div>
   );
 }

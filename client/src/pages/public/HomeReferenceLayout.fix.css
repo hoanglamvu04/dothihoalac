@@ -648,3 +648,12 @@
     height: 56px;
   }
 }
+
+/* UI03: desktop rhythm, intentionally scoped to the existing home layout. */
+@media (min-width: 1181px) {
+  .home-reference-v2 .home-reference-dashboard { gap: var(--ui-space-6); margin-top: var(--ui-space-8); }
+  .home-reference-v2 .home-reference-community,
+  .home-reference-v2 .home-reference-properties { margin-top: var(--ui-space-8); }
+  .home-reference-v2 .home-reference-panel { border-radius: var(--ui-radius); }
+  .home-reference-v2 .home-reference-hero { gap: var(--ui-space-4); }
+}

@@ -61,3 +61,23 @@ Mọi task có thể có nhiều nhãn; ví dụ code `CI_PASS` nhưng phát hà
 ### Khi nhận task mới
 
 Giữ task ID cũ nếu là tiếp tục cùng phạm vi. Nếu mới, tạo `DTHL-F07` ... trong bảng, mô tả acceptance criteria và phụ thuộc, ghi vào CHANGELOG; cập nhật STATUS khi bắt đầu/kết thúc.
+
+## Mốc UI — Urban Portal (2026-11-30)
+
+| ID | Priority | Trạng thái | Phạm vi / nghiệm thu |
+| --- | --- | --- | --- |
+| DTHL-UI01 | P1 | CODE_DONE / CI_PENDING | Token spacing/gutter/control/focus; từng bước giảm CSS cũ, không xóa cả hệ thống; lint/build |
+| DTHL-UI02 | P1 | CODE_DONE / CI_PENDING | Header/footer responsive, nav đồng bộ, giữ search/auth/notification/settings/consent; browser và keyboard smoke |
+| DTHL-UI03 | P1 | CODE_DONE / CI_PENDING | Trang chủ, hệ sinh thái, hero/feed/error, liên kết canonical; 360–1440px, link thực |
+| DTHL-UI04 | P1 | TODO | Tin tức: list/detail, chuyên mục, liên quan |
+| DTHL-UI05 | P1 | TODO | Cộng đồng: feed, media, bình luận |
+| DTHL-UI06 | P1 | TODO | BĐS: card, lọc, chi tiết |
+| DTHL-UI07 | P1 | TODO | Việc làm: card, lọc, chi tiết |
+| DTHL-UI08 | P1 | TODO | Hệ sinh thái: danh mục website/dịch vụ, xác minh URL |
+| DTHL-UI09 | P1 | TODO | Tìm kiếm: gợi ý, kết quả, filters, saved searches |
+| DTHL-UI10 | P1 | TODO | Tài khoản và Content Studio |
+| DTHL-UI11 | P1 | TODO | Admin, dashboard, SEO editor |
+| DTHL-UI12 | P1 | TODO | Mobile xuyên suốt và accessibility |
+| DTHL-UI13 | P1 | TODO | Nghiệm thu trực quan, CSS cleanup, performance, hồi quy |
+
+UI01–03 chỉ là đợt chuyển đổi ban đầu; các release gates R01–R05 vẫn độc lập, không bật flag khi chưa nghiệm thu.
