@@ -2,7 +2,7 @@
 
 **Cập nhật lần đầu:** 2026-11-25 (Asia/Bangkok, UTC+07).  
 **Repository:** `hoanglamvu04/dothihoalac`  
-**Mốc triển khai code đã đối chiếu trên GitHub:** `main` tại `345404c9ac8cb3980b3b059938767796e2ead41b` sau merge [PR #83](https://github.com/hoanglamvu04/dothihoalac/pull/83); commit tài liệu có thể mới hơn, nên đối chiếu lại `main` khi đọc.  
+**Mốc code trên GitHub trước UI03-fix:** `main` tại `c1057f02651b575c787b4f07c44f51fc9b07d298` sau merge [PR #85](https://github.com/hoanglamvu04/dothihoalac/pull/85). Đối chiếu lại HEAD khi đọc.  
 **Mốc CI PR gần nhất đã xác minh:** F01 [45535284175](https://github.com/hoanglamvu04/dothihoalac/actions/runs/45535284175) PASS; F07 [45535697220](https://github.com/hoanglamvu04/dothihoalac/actions/runs/45535697220) PASS. CI push `main` commit merge #82 **PASS toàn bộ**: [ứng dụng run 45535845423](https://github.com/hoanglamvu04/dothihoalac/actions/runs/45535845423) (server/client/MongoDB), [frontend 45535845436](https://github.com/hoanglamvu04/dothihoalac/actions/runs/45535845436), [Code Notes Gate 45535845546](https://github.com/hoanglamvu04/dothihoalac/actions/runs/45535845546).
 **Trạng thái tổng thể:** F01/F07/F08 `CODE_MERGED` + `CI_PASS`; OPS01 `CODE_MERGED` + `CI_PASS` trên GitHub, **VPS_NOT_RUN**; **STAGING_CHƯA_NGHIỆM_THU**; **PRODUCTION_CHƯA_TRIỂN_KHAI_BẢN_MỚI**.
 
@@ -12,8 +12,14 @@
 - UI01: bổ sung token spacing/gutter/control/focus, giảm lớp CSS header/footer ở phạm vi đã chuyển đổi; chưa xóa CSS legacy toàn site.
 - UI02: điều hướng render trực tiếp, bỏ portal/idle delay và menu trùng; desktop/mobile dùng cùng danh mục, giữ search/auth/notification/settings; footer responsive mới giữ liên hệ, pháp lý và X-HUB consent.
 - UI03: intro, tiêu điểm, hệ sinh thái HOLA Maps/Kiến trúc/dịch vụ; giữ homeFeed/cache/hero/error state; sửa link lọc BĐS và alias quy hoạch, giữ query/hash khi redirect.
-- **CODE_DONE trên branch khi commit được tạo; CI, browser desktop/mobile, staging, production chưa nghiệm thu tại thời điểm ghi.** Không thay BE, database, feature flag hoặc tự deploy.
+- **CODE_MERGED / CI_PASS**: PR #85 merge `c1057f0`; CI PR đúng SHA `cb8a64d` [frontend](https://github.com/hoanglamvu04/dothihoalac/actions/runs/46581089353), [application](https://github.com/hoanglamvu04/dothihoalac/actions/runs/46581089105), [Code Notes](https://github.com/hoanglamvu04/dothihoalac/actions/runs/46581089133) đều success. Chưa nghiệm thu browser/staging/VPS. Không thay BE, database, feature flag hoặc tự deploy.
 - Nghiệm thu tiếp: lint/build + test portalNavigation; kiểm tra 360/390/768/1024/1440px, header khi scroll, keyboard, đăng nhập/thông báo, footer consent, link ngoài, dữ liệu trang chủ rỗng/lỗi.
+
+### 2026-12-01 — DTHL-UI03-FIX: chữ và ảnh Home mobile
+- Phản hồi từ ảnh mobile: chữ hero quá lớn so với card, ảnh thiếu tạo khung trống. Dùng chung 16px / line-height 1.4 / weight 700 cho title và heading trên mobile, metadata 12px, bỏ uppercase tự động. Card tiêu điểm tỷ lệ 16:9, padding nội dung.
+- HomeMediaFallback minh họa chuyên mục từ dữ liệu thật, dùng cho hero, side/spotlight, BĐS và ảnh cộng đồng lỗi; không dùng ảnh công trình không liên quan. ContentImage giữ retry ảnh gốc trước fallback.
+- Branch `fix/dthl-ui03-home-type-media-20261201`, test homeMediaFallback 4 trường hợp, workflow frontend/application. CODE_DONE khi commit được tạo; CI_PENDING; chưa kiểm thử browser/VPS.
+- Nghiệm thu: 320/360/390/760px; không ảnh, ObjectId, CDN lỗi, title dài; kiểm tra tiêu đề đồng cỡ, không khung trắng, không ảnh giả; giữ card clickable.
 
 ## 1. Bằng chứng có thể kiểm tra
 

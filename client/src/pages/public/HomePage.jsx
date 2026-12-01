@@ -26,7 +26,6 @@ import {
   Maximize2,
   MessageCircle,
   MessageSquareText,
-  Newspaper,
   Pause,
   Play,
   RefreshCw,
@@ -36,6 +35,7 @@ import {
 import Seo from '../../components/common/Seo';
 import Avatar from '../../components/common/Avatar';
 import ContentImage from '../../components/content/ContentImage';
+import HomeMediaFallback from '../../components/content/HomeMediaFallback';
 import EmptyState from '../../components/common/EmptyState';
 import { LoadingBlock } from '../../components/common/Loading';
 import { systemApi } from '../../api/system.api';
@@ -265,10 +265,7 @@ function HomeHeroCard({
             onError={() => onImageError(heroStoryId(item))}
           />
         ) : (
-          <span className="home-hero-card__placeholder" aria-hidden="true">
-            <Newspaper size={48} strokeWidth={1.4} />
-            <span>ĐÔ THỊ HÒA LẠC</span>
-          </span>
+          <HomeMediaFallback item={item} hero />
         )}
       </Link>
       <div className="home-hero-card__shade" />
@@ -409,8 +406,8 @@ function HomeSideStory({ item }) {
   const href = contentPath(item);
   return (
     <article className="home-side-story">
-      <Link className="home-side-story__image" to={href}>
-        <ContentImage media={item.thumbnailMediaId} alt={item.title} ratio="wide" />
+      <Link className="home-side-story__image" to={href} aria-label={item.title}>
+        <ContentImage media={item.thumbnailMediaId} alt={item.title} ratio="wide" fallback={<HomeMediaFallback item={item} />} />
       </Link>
       <div className="home-side-story__body">
         <span className="home-pill">{articleCategory(item)}</span>
@@ -425,8 +422,8 @@ function HomeSpotlightStory({ item }) {
   const href = contentPath(item);
   return (
     <article className="home-spotlight-story">
-      <Link to={href} className="home-spotlight-story__image">
-        <ContentImage media={item.thumbnailMediaId} alt={item.title} ratio="wide" />
+      <Link to={href} className="home-spotlight-story__image" aria-label={item.title}>
+        <ContentImage media={item.thumbnailMediaId} alt={item.title} ratio="wide" fallback={<HomeMediaFallback item={item} />} />
       </Link>
       <h3><Link to={href}>{item.title}</Link></h3>
       <MetaLine item={item} />
@@ -518,13 +515,14 @@ function HomeCommunityStory({ item }) {
       </div>
       <p><Link to={href}>{truncate(text, 100)}</Link></p>
       {media.length ? (
-        <Link className={`home-community-story__media is-${media.length}`} to={href}>
+        <Link className={`home-community-story__media is-${media.length}`} to={href} aria-label={item.title || 'Xem bài viết cộng đồng'}>
           {media.map((image, index) => (
             <ContentImage
               key={String(image?._id || image?.id || image?.secureUrl || image?.url || index)}
               media={image}
               alt={item.title || 'Ảnh cộng đồng'}
               ratio="wide"
+              fallback={<HomeMediaFallback kind="community" />}
             />
           ))}
         </Link>
@@ -548,8 +546,8 @@ function HomePropertyStory({ item }) {
   const href = contentPath(item);
   return (
     <article className="home-property-story">
-      <Link className="home-property-story__image" to={href}>
-        <ContentImage media={item.thumbnailMediaId} alt={item.title} ratio="property" />
+      <Link className="home-property-story__image" to={href} aria-label={item.title}>
+        <ContentImage media={item.thumbnailMediaId} alt={item.title} ratio="property" fallback={<HomeMediaFallback kind="property" />} />
         <span className="home-property-story__type">
           {getPropertyTypeLabel(property.propertyType, 'Bất động sản')}
         </span>

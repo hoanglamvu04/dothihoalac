@@ -66,10 +66,10 @@
     max-width: 94% !important;
     margin-top: 7px !important;
     overflow: hidden !important;
-    font-size: clamp(20px, 5.8vw, 26px) !important;
-    font-weight: 820 !important;
-    letter-spacing: -0.035em !important;
-    line-height: 1.08 !important;
+    font-size: var(--home-mobile-title-size, 16px) !important;
+    font-weight: 700 !important;
+    letter-spacing: 0 !important;
+    line-height: 1.4 !important;
     -webkit-box-orient: vertical !important;
     -webkit-line-clamp: 3 !important;
   }
@@ -227,10 +227,10 @@
 
   html body .app-shell .home-reference-v2 .home-ref-section-header h2 {
     color: var(--hr-ink) !important;
-    font-size: 18px !important;
-    font-weight: 840 !important;
-    letter-spacing: -0.025em !important;
-    text-transform: uppercase !important;
+    font-size: var(--home-mobile-title-size, 16px) !important;
+    font-weight: 700 !important;
+    letter-spacing: 0 !important;
+    text-transform: none !important;
   }
 
   html body .app-shell .home-reference-v2 .home-ref-section-header > a {

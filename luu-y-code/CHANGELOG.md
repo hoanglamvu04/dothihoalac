@@ -2,6 +2,12 @@
 
 **Quy tắc:** nhật ký mới nhất trên cùng; không xóa lịch sử cũ; ghi link PR/commit/CI thật, không điền PASS khi chưa chạy. Mọi PR sửa code/config/workflow phải **cập nhật cùng PR file này + STATUS.md**.
 
+## 2026-12-01 — DTHL-UI03-FIX — Typography và minh họa ảnh thiếu
+- Base `c1057f02651b575c787b4f07c44f51fc9b07d298`, branch `fix/dthl-ui03-home-type-media-20261201`. Mobile home dùng một thang chữ: title/heading 16px, metadata 12px, title không uppercase cưỡng bức; ảnh tiêu điểm 16:9 và padding đồng đều.
+- HomeMediaFallback dùng icon và nền theo category, ghi rõ minh họa, không gắn ảnh không liên quan; ContentImage nhận fallback cho thiếu ảnh hoặc lỗi CDN, áp dụng cả BĐS/cộng đồng.
+- Test homeMediaFallback (4 cases) được thêm vào hai CI. Chưa có kết quả CI tại thời điểm ghi, chưa nghiệm thu browser/staging/VPS. Không đổi API hay dữ liệu.
+- PR #85 trước đó đã merge `c1057f0`, CI PR success (frontend 46581089353, application 46581089105, Code Notes 46581089133).
+
 ## 2026-11-30 — DTHL-UI01/UI02/UI03 — Nâng cấp nền tảng, header/footer, trang chủ
 
 - Base `912477abf86cba47970ef7da15ed7c967c055e19`, branch `feat/dthl-ui01-03-urban-portal-20261130`; UI-only, không thay API/schema/auth/consent flags.
