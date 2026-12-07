@@ -2,6 +2,11 @@
 
 **Quy tắc:** nhật ký mới nhất trên cùng; không xóa lịch sử cũ; ghi link PR/commit/CI thật, không điền PASS khi chưa chạy. Mọi PR sửa code/config/workflow phải **cập nhật cùng PR file này + STATUS.md**.
 
+## 2026-12-07 — DTHL-NW01B.2a — Article interaction boundary
+
+- Guard public interactions theo article + visibility/status, cả comment target và ID direct, giữ quyền hiện có. Khôi phục saved articles với query lọc trước pagination, không lộ bodyText; giữ bản ghi legacy. Thêm Mongo E2E negative/positive. CI mới chưa xác minh.
+- C.1 SHA 7ec8e3c CI 47788777701/47788777687/47788777869 PASS. Còn worker/account/notification/lead/banner/taxonomy và staging/HTTP; chưa release.
+
 ## 2026-12-07 — DTHL-NW01C.1 — Sitemap news-only
 
 - Gỡ URL và API fetch legacy khỏi sitemap; giữ ba split XML rỗng để ghi đè file cũ, thêm validator kiểm tra từng file và test stale split. Static sitemap chỉ còn các trang tin/chính sách hợp lệ.

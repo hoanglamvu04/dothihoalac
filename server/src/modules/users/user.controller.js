@@ -43,7 +43,7 @@ export async function myListings(req, res) {
 }
 
 export async function myBookmarks(req, res) {
-  const r = await service.listMyBookmarks(req.user._id, req.query);
+  const r = await service.listMyNewsroomBookmarks(req.user._id, req.query);
   return sendSuccess(res, { data: r.items, meta: r.meta });
 }
 

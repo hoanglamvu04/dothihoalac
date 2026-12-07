@@ -39,6 +39,13 @@
 - Generator chỉ fetch articles và taxonomy, 7 static pages; legacy split sitemap giữ file rỗng để ghi đè URL đã deploy trước đây. Validator chặn archived/private/noncanonical routes ở cả combined và split, giữ strict news; test thêm trường hợp stale split. Chưa xác minh CI của commit mới.
 - NW01 còn shared endpoint/worker/contact/CMS/banner/taxonomy/account audit và HTTP 404/410 thật trên staging; PR #89 draft, không merge/deploy bán phần.
 
+### NW01B.2a — shared interactions và tin đã lưu
+
+- CI đúng SHA `7ec8e3c` (sitemap C.1): [frontend](https://github.com/hoanglamvu04/dothihoalac/actions/runs/47788777701), [application](https://github.com/hoanglamvu04/dothihoalac/actions/runs/47788777687), [notes](https://github.com/hoanglamvu04/dothihoalac/actions/runs/47788777869) đều SUCCESS. User báo lỗi nhưng chưa có URL/log tái hiện; không suy diễn lỗi từ CI xanh.
+- Route middleware xác thực target là article published/public/not deleted; comment phải thuộc bài hợp lệ. Gắn sau auth/validate vào comments, reactions, bookmarks, reports; giữ ownership/RBAC và admin/service cũ. Không xóa DB.
+- Khôi phục /tai-khoan/da-luu bằng component chỉ bài viết; query join trước phân trang, chỉ projection tối thiểu và đúng user. Thêm E2E Mongo direct access khách/user, private/legacy comment/article, ownership, bookmark pagination và bảo tồn dữ liệu. Chưa có kết quả CI commit này.
+- Còn NW01B.2b worker/saved searches/account mixed reads/notification/lead/banner/taxonomy/CMS links và NW01C.2 HTTP/staging. PR #89 draft.
+
 ## 0. 2026-11-30 — UI01–UI03: Urban Portal
 
 **Mốc đối chiếu trước thay đổi:** `912477abf86cba47970ef7da15ed7c967c055e19`. Branch `feat/dthl-ui01-03-urban-portal-20261130`.

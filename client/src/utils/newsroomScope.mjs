@@ -42,7 +42,7 @@ export function newsSearchLocation(search = '') {
 
 export const SUSPENDED_ACCOUNT_PREFIXES = Object.freeze([
   '/tai-khoan/noi-dung','/tai-khoan/bai-viet','/tai-khoan/tin-nha-dat',
-  '/tai-khoan/tim-kiem-da-luu','/tai-khoan/hoat-dong','/tai-khoan/da-luu','/tai-khoan/bao-cao',
+  '/tai-khoan/tim-kiem-da-luu','/tai-khoan/hoat-dong','/tai-khoan/bao-cao',
 ]);
 export function newsroomNotificationDestination(value) {
   const fallback = '/tai-khoan/thong-bao';

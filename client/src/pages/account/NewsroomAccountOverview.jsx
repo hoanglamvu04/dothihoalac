@@ -11,7 +11,7 @@ export default function NewsroomAccountOverview() {
       {[
         ['/tai-khoan/ho-so','Thông tin cá nhân'], ['/tai-khoan/bao-mat','Bảo mật'],
         ['/tai-khoan/phien-dang-nhap','Phiên đăng nhập'], ['/tai-khoan/thong-bao','Thông báo'],
-        ['/gui-tin','Gửi tin cho ban biên tập'], ['/tin-tuc','Đọc tin mới nhất'],
+        ['/tai-khoan/da-luu','Tin đã lưu'], ['/gui-tin','Gửi tin cho ban biên tập'], ['/tin-tuc','Đọc tin mới nhất'],
       ].map(([to,label]) => <p key={to}><Link to={to}>{label}</Link></p>)}
     </nav>
   </section>;

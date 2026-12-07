@@ -633,4 +633,46 @@ test('MongoDB E2E: saved searches, index constraints, tenant isolation, alerts',
       (err) => err.code === 11000,
     );
   });
+
+  await t.test('newsroom shared interactions reject archived/private targets and paginate only saved public articles', async () => {
+    const { default: Comment } = await import('../../src/modules/comments/comment.model.js');
+    const { default: Bookmark } = await import('../../src/modules/bookmarks/bookmark.model.js');
+    await Promise.all([Comment.init(), Bookmark.init()]);
+    const [article, legacy, hidden] = await Content.insertMany([
+      { authorId: userA._id, contentType: 'article', title: 'Newsroom article test', slug: 'nw01-article-test', status: 'published', visibility: 'public', publishedAt: new Date() },
+      { authorId: userA._id, contentType: 'community', title: 'Newsroom archive test', slug: 'nw01-legacy-test', status: 'published', visibility: 'public', publishedAt: new Date() },
+      { authorId: userA._id, contentType: 'article', title: 'Newsroom private test', slug: 'nw01-private-test', status: 'published', visibility: 'private', publishedAt: new Date() },
+    ]);
+    const [validComment, oldComment] = await Comment.create([
+      { contentId: article._id, userId: userA._id, body: 'Public article comment' },
+      { contentId: legacy._id, userId: userA._id, body: 'Archived comment' },
+    ]);
+    await request(app).get('/api/v1/contents/' + article._id + '/comments').expect(200);
+    for (const target of [legacy, hidden]) {
+      const id = String(target._id);
+      await request(app).get('/api/v1/contents/' + id + '/comments').expect(404);
+      await request(app).post('/api/v1/contents/' + id + '/comments').set(b).send({ body: 'Must not be created' }).expect(404);
+      await request(app).put('/api/v1/reactions/content/' + id).set(b).send({ reactionType: 'like' }).expect(404);
+      await request(app).delete('/api/v1/reactions/content/' + id).set(b).expect(404);
+      await request(app).put('/api/v1/bookmarks/' + id).set(b).expect(404);
+      await request(app).delete('/api/v1/bookmarks/' + id).set(b).expect(404);
+      await request(app).post('/api/v1/reports').set(b).send({ targetType: 'content', targetId: id, reason: 'spam' }).expect(404);
+    }
+    await request(app).patch('/api/v1/comments/' + oldComment._id).set(a).send({ body: 'Blocked legacy edit' }).expect(404);
+    await request(app).delete('/api/v1/comments/' + oldComment._id).set(a).expect(404);
+    await request(app).put('/api/v1/reactions/comment/' + oldComment._id).set(b).send({ reactionType: 'like' }).expect(404);
+    await request(app).post('/api/v1/reports').set(b).send({ targetType: 'comment', targetId: String(oldComment._id), reason: 'spam' }).expect(404);
+    await request(app).patch('/api/v1/comments/' + validComment._id).set(b).send({ body: 'Not owner' }).expect(403);
+    await request(app).patch('/api/v1/comments/' + validComment._id).set(a).send({ body: 'Owner can edit' }).expect(200);
+    await request(app).put('/api/v1/bookmarks/' + article._id).set(b).expect(200);
+    await Bookmark.create([{ userId: userB._id, contentId: legacy._id }, { userId: userB._id, contentId: hidden._id }, { userId: userA._id, contentId: article._id }]);
+    const saved = await request(app).get('/api/v1/users/me/bookmarks?limit=1').set(b).expect(200);
+    assert.equal(saved.body.meta.total, 1);
+    assert.equal(saved.body.data[0].contentId.slug, article.slug);
+    assert.equal(saved.body.data[0].contentId.bodyText, undefined);
+    await request(app).delete('/api/v1/bookmarks/' + article._id).set(b).expect(200);
+    assert.equal((await request(app).get('/api/v1/users/me/bookmarks').set(b).expect(200)).body.meta.total, 0);
+    assert.equal(await Bookmark.countDocuments({ userId: userB._id }), 2, 'archived rows remain untouched');
+    assert.equal(await Bookmark.countDocuments({ userId: userA._id, contentId: article._id }), 1);
+  });
 });

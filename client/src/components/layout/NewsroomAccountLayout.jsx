@@ -32,6 +32,7 @@ const MOBILE_TITLES = [
   ['/tai-khoan/bao-mat', 'Bảo mật tài khoản'],
   ['/tai-khoan/phien-dang-nhap', 'Thiết bị đăng nhập'],
   ['/tai-khoan/thong-bao', 'Thông báo'],
+  ['/tai-khoan/da-luu', 'Tin đã lưu'],
 ];
 
 const MOBILE_DOCK = [

@@ -45,6 +45,7 @@ const VerifyPhonePage = lazy(() => import('../pages/auth/VerifyPhonePage'));
 const NewsTipPage = lazy(() => import('../pages/create/NewsTipPage'));
 
 const AccountOverviewPage = lazy(() => import('../pages/account/NewsroomAccountOverview'));
+const NewsroomBookmarksPage = lazy(() => import('../pages/account/NewsroomBookmarksPage'));
 const ProfileSettingsPage = lazy(() => import('../pages/account/ProfileSettingsPage'));
 const SecurityPage = lazy(() => import('../pages/account/SecurityPage'));
 const SessionsPage = lazy(() => import('../pages/account/SessionsPage'));
@@ -210,6 +211,7 @@ const router = createBrowserRouter(
           <Route path="bao-mat" element={<SecurityPage />} />
           <Route path="phien-dang-nhap" element={<SessionsPage />} />
           <Route path="thong-bao" element={<NotificationsPage />} />
+          <Route path="da-luu" element={<NewsroomBookmarksPage />} />
         </Route>
 
         <Route path="*" element={<NotFoundPage />} />

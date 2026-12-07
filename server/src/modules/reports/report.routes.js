@@ -4,6 +4,7 @@ import { requireAuth } from '../../middlewares/auth.middleware.js';
 import { validate } from '../../middlewares/validate.middleware.js';
 import { createSchema } from './report.validation.js';
 import asyncHandler from '../../utils/asyncHandler.js';
+import { requireNewsroomTarget } from '../../middlewares/newsroomInteraction.middleware.js';
 const r = Router();
-r.post('/', requireAuth, validate(createSchema), asyncHandler(create));
+r.post('/', requireAuth, validate(createSchema), requireNewsroomTarget(req => ({ type: req.body.targetType, id: req.body.targetId })), asyncHandler(create));
 export default r;
