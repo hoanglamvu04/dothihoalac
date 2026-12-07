@@ -78,3 +78,51 @@ export function newsroomNavActive(item, pathname, search = '') {
   if (item.key === 'account') return path === '/tai-khoan' || path.startsWith('/tai-khoan/');
   return Boolean(item.slug && ((path === '/tin-tuc' && category===item.slug) || (path === '/quy-hoach' && item.slug==='quy-hoach')));
 }
+
+// Only article records with a real title and canonical slug may become cards.
+export function newsroomArticleRows(response) {
+  return (Array.isArray(response?.items)?response.items:[]).filter(item =>
+    item?.contentType==='article' && typeof item.slug==='string' &&
+    item.slug.trim() && typeof item.title==='string' && item.title.trim()
+  );
+}
+function timeOf(item) {
+  const timestamp=Date.parse(item?.publishedAt || item?.createdAt || '');
+  return Number.isFinite(timestamp)?timestamp:0;
+}
+function newestFirst(a,b) { return timeOf(b)-timeOf(a); }
+function articleKeys(item) {
+  const id=String(item?._id || item?.id || '').trim();
+  return [id?'id:'+id:'','slug:'+item.slug.trim().toLowerCase()].filter(Boolean);
+}
+export function allocateNewsroomStories(latestRows, groups = []) {
+  const used=new Set();
+  const latest=newsroomArticleRows({items:latestRows}).sort(newestFirst);
+  const take=(items,limit)=>{
+    const result=[];
+    for(const item of newsroomArticleRows({items})) {
+      if(result.length>=limit) break;
+      const keys=articleKeys(item);
+      if(keys.some(key=>used.has(key))) continue;
+      keys.forEach(key=>used.add(key));
+      result.push(item);
+    }
+    return result;
+  };
+  // A CMS featured flag is respected within the bounded recent response only.
+  // Never present an old or fabricated featured story as today's newest.
+  const lead=take([...latest.filter(item=>item.isFeatured===true),...latest],1)[0] || null;
+  const secondary=take(latest,2);
+  const timeline=take(latest,8);
+  const sections=groups.map(group=>({...group,items:take([...(group.items||[])].sort(newestFirst),4)}));
+  return {lead,secondary,timeline,sections};
+}
+export function newsroomPublishedTime(item) {
+  const raw=item?.publishedAt || item?.createdAt;
+  const date=new Date(raw || '');
+  if(!Number.isFinite(date.getTime())) return null;
+  return {
+    dateTime:date.toISOString(),
+    label:new Intl.DateTimeFormat('vi-VN',{timeZone:'Asia/Ho_Chi_Minh',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(date),
+  };
+}

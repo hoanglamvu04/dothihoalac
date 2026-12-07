@@ -88,6 +88,11 @@
 - Chủ dự án yêu cầu tiếp tục NW02/NW03; làm trước trên nhánh phụ thuộc `feat/dthl-nw02-03-editorial-home-20261208` từ NW01 SHA 295294a, không merge/release vượt gate. PR draft target main để CI chạy đầy đủ; sau NW01 staging/merge phải rebase/retarget và kiểm lại diff/CI.
 - NW02 acceptance: chỉ category active article/all từ bootstrap, slug thật không đổi; nav desktop cuộn, rail mobile và drawer dùng chung taxonomy, giữ search/auth/notification/preferences, listing filter cùng thứ tự. Mapping đọc seedCategories/normalizeCategories (không chạy seed/migration), category chưa tồn tại không link. Test fixture/active state thêm. API production taxonomy chưa kiểm trực tiếp; UI runtime lấy dữ liệu thật. NW03 tiếp theo. CI mới chưa xác minh.
 
+### NW03 — Editorial homepage (08/12/2026)
+
+- PR #90 draft, branch phụ thuộc #89; NW02 commit b8008f4. NW03: replace transitional carousel with static lead (CMS isFeatured within latest 36, otherwise newest), two secondary cards, chronological list of 8 distinct additional articles, topic sections mapped from active taxonomy. No fake views/date/stock photography. Group requests use existing categories CSV support, batches of 3, independent latest/error, abort on unmount; wait until group requests settle to allocate deterministic global ID/slug deduplication. Empty category sections omitted; real links only. No home ad slots, marketplace, community or service promo. Dedicated scoped layout CSS, 16px same-tier mobile headline, 12px meta, labeled HomeMediaFallback for missing/broken media. Existing HomePage/source and carousel utilities/tests preserved. 
+- Tests for taxonomy, selection, dedupe, invalid data, Vietnam date, sparse feed; CI new SHA pending. Header/home visual and real published data/browser acceptance remain blocked on staging. Do not merge PR #90 ahead of #89.
+
 ## 0. 2026-11-30 — UI01–UI03: Urban Portal
 
 **Mốc đối chiếu trước thay đổi:** `912477abf86cba47970ef7da15ed7c967c055e19`. Branch `feat/dthl-ui01-03-urban-portal-20261130`.

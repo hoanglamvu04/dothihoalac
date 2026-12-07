@@ -2,6 +2,10 @@
 
 **Quy tắc:** nhật ký mới nhất trên cùng; không xóa lịch sử cũ; ghi link PR/commit/CI thật, không điền PASS khi chưa chạy. Mọi PR sửa code/config/workflow phải **cập nhật cùng PR file này + STATUS.md**.
 
+## 2026-12-08 — DTHL-NW03 — Static editorial homepage
+
+- PR #90 draft. Article-only bounded feed; recent CMS-featured lead, two supporting stories, distinct chronological list and topic blocks from real taxonomy. Global dedupe by ID/slug, labeled image fallback, responsive dedicated styles and no home ad slots. Tests added; CI pending; no production/staging acceptance.
+
 ## 2026-12-08 — DTHL-NW02 — Editorial taxonomy and navigation
 
 - NW01 final 295294a PASS 47878252681/47878252863/47878252690; staging blocked. Dependent draft branch NW02/03, no release. Active real taxonomy order, shared desktop/mobile/drawer and listing links, no new DB slugs; preserve search/auth and old modules dormant. Tests added; CI pending.

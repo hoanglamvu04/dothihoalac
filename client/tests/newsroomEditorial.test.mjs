@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { newsroomCategories,newsroomTopics,newsroomNavigation,newsroomNavActive } from '../src/utils/newsroomEditorial.mjs';
+import { newsroomCategories,newsroomTopics,newsroomNavigation,newsroomNavActive,newsroomArticleRows,allocateNewsroomStories,newsroomPublishedTime } from '../src/utils/newsroomEditorial.mjs';
 const fixtures=[
   {slug:'ha-tang-giao-thong',name:'Hạ tầng - Giao thông',contentScope:'article',isActive:true},
   {slug:'quy-hoach',name:'Quy hoạch',contentScope:'article',isActive:true},
@@ -34,4 +34,32 @@ test('header and drawer share taxonomy; category and latest never both active',(
   }
   assert.deepEqual(desktop.filter(link=>newsroomNavActive(link,'/tin-tuc')).map(link=>link.key),['news']);
   assert.deepEqual(newsroomNavigation([],{compact:true}).map(item=>item.key),['home','news']);
+});
+
+const story=(id,day,extra={})=>({_id:id,slug:'news-'+id,title:'Tin '+id,contentType:'article',publishedAt:'2026-12-'+String(day).padStart(2,'0')+'T00:00:00Z',...extra});
+test('homepage prioritizes a recent CMS feature, then newest; never repeats IDs or slugs across sections',()=>{
+  const rows=Array.from({length:14},(_,i)=>story(String(i+1),i+1));
+  rows[3].isFeatured=true;
+  const groups=[{key:'planning',items:[rows[13],rows[0],story('different-id',3,{slug:rows[0].slug}),story('topic-1',15)]},{key:'economy',items:[story('topic-1',15),story('topic-2',16)]}];
+  const result=allocateNewsroomStories(rows,groups);
+  assert.equal(result.lead._id,'4');
+  assert.deepEqual(result.secondary.map(item=>item._id),['14','13']);
+  assert.deepEqual(result.timeline.map(item=>item._id),['12','11','10','9','8','7','6','5']);
+  assert.equal(result.sections[0].items.length,2);
+  assert.deepEqual(result.sections[1].items.map(item=>item._id),['topic-2']);
+  const all=[result.lead,...result.secondary,...result.timeline,...result.sections.flatMap(group=>group.items)];
+  assert.equal(new Set(all.map(item=>item._id)).size,all.length);
+  assert.equal(new Set(all.map(item=>item.slug)).size,all.length);
+});
+test('no fake data, empty and malformed articles are omitted',()=>{
+  const good=story('a',1);
+  assert.deepEqual(newsroomArticleRows({items:[good,story('b',2,{contentType:'property'}),story('c',3,{slug:''}),story('d',4,{title:''})]}),[good]);
+  assert.deepEqual(allocateNewsroomStories([]),{lead:null,secondary:[],timeline:[],sections:[]});
+  const single=allocateNewsroomStories([good]);
+  assert.equal(single.lead,good);
+  assert.equal(single.timeline.length,0);
+  assert.equal(newsroomPublishedTime({publishedAt:'invalid'}),null);
+  const time=newsroomPublishedTime({publishedAt:'2026-12-07T18:30:00Z'});
+  assert.match(time.label,/01:30/);
+  assert.match(time.label,/08\/12\/2026/);
 });

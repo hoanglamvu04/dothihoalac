@@ -1,332 +1,159 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, ChevronLeft, ChevronRight, Clock3, Eye, MapPin, MessageCircle, Pause, Play, RefreshCw } from 'lucide-react';
+import { ArrowRight, Clock3, Newspaper, RefreshCw } from 'lucide-react';
 import Seo from '../../components/common/Seo';
 import ContentImage from '../../components/content/ContentImage';
 import HomeMediaFallback from '../../components/content/HomeMediaFallback';
-import EmptyState from '../../components/common/EmptyState';
-import { LoadingBlock } from '../../components/common/Loading';
 import { articleApi } from '../../api/content.api';
-import { formatNumber, formatRelativeTime, truncate } from '../../utils/formatters';
-import { contentPath } from '../../utils/content';
-import { mediaUrl } from '../../utils/media';
-import { HOME_HERO_AUTOPLAY_MS, hasHeroImage, heroStoryId, selectHomeHeroStories } from '../../utils/homeHero';
-import './HomePage.css';
-import './HomeUrbanPortal.css';
-import './NewsroomIsolation.css';
+import { useTaxonomy } from '../../context/TaxonomyContext';
+import { newsroomTopics, newsroomArticleRows, allocateNewsroomStories, newsroomPublishedTime } from '../../utils/newsroomEditorial.mjs';
+import './NewsroomEditorialHome.css';
 
-function getItemKey(item, prefix, index) {
-  return String(item?._id || item?.id || item?.slug || `${prefix}-${index}`);
+const articleHref = item => '/tin-tuc/' + encodeURIComponent(item.slug);
+const articleKey = item => String(item._id || item.id || item.slug);
+
+function ArticleMeta({ item, category = true }) {
+  const time=newsroomPublishedTime(item);
+  return <div className="editorial-meta">
+    {category ? <span className="editorial-category">{item.primaryCategoryId?.name || 'Tin Hòa Lạc'}</span>:null}
+    {time?<time dateTime={time.dateTime}>{time.label}</time>:null}
+  </div>;
 }
 
-function articleCategory(item) {
-  return item?.primaryCategoryId?.name || 'Tin Hòa Lạc';
+function StoryImage({ item, lead = false }) {
+  return <Link className="editorial-image" to={articleHref(item)} aria-label={item.title}>
+    <ContentImage
+      media={item.thumbnailMediaId}
+      alt={item.thumbnailMediaId?.altText || item.title}
+      ratio="wide"
+      loading={lead?'eager':'lazy'}
+      sizes={lead?'(max-width: 760px) 100vw, (max-width: 1100px) 65vw, 610px':'(max-width: 520px) 45vw, (max-width: 900px) 33vw, 310px'}
+      fallback={<HomeMediaFallback item={item}/>}
+    />
+  </Link>;
 }
-
-function itemTime(item) {
-  return formatRelativeTime(item?.publishedAt || item?.createdAt);
-}
-
-function SectionHeader({ title, to, label = 'Xem tất cả' }) {
-  return (
-    <header className="home-ref-section-header">
-      <h2>{title}</h2>
-      {to ? (
-        <Link to={to}>
-          {label}
-          <ArrowRight size={13} />
-        </Link>
-      ) : null}
-    </header>
-  );
-}
-
-function SectionState({ loading, error, items, onRetry, children, emptyTitle }) {
-  if (loading) {
-    return (
-      <div className="home-ref-state">
-        <LoadingBlock />
-      </div>
-    );
-  }
-
-  if (error && !items.length) {
-    return (
-      <div className="home-ref-state home-ref-state--error">
-        <RefreshCw size={24} />
-        <strong>Chưa thể tải dữ liệu</strong>
-        <button type="button" onClick={onRetry}>Thử lại</button>
-      </div>
-    );
-  }
-
-  if (!items.length) {
-    return (
-      <div className="home-ref-state">
-        <EmptyState
-          title={emptyTitle || 'Chưa có nội dung'}
-          description="Nội dung mới sẽ được cập nhật tại đây."
-        />
-      </div>
-    );
-  }
-
-  return children;
-}
-
-function MetaLine({ item, showArea = true, showViews = true }) {
-  return (
-    <div className="home-card-meta">
-      {showArea && item?.primaryAreaId?.name ? (
-        <span><MapPin size={12} /> {item.primaryAreaId.name}</span>
-      ) : null}
-      <span><Clock3 size={12} /> {itemTime(item)}</span>
-      {showViews ? (
-        <span><Eye size={12} /> {formatNumber(item?.viewCount)}</span>
-      ) : null}
-      {Number(item?.commentCount || 0) > 0 ? (
-        <span><MessageCircle size={12} /> {formatNumber(item.commentCount)}</span>
-      ) : null}
+function StoryCard({ item, lead = false, summary = false }) {
+  const Heading=lead?'h1':'h3';
+  return <article className={'editorial-story'+(lead?' editorial-story--lead':'')}>
+    <StoryImage item={item} lead={lead}/>
+    <div className="editorial-story__body">
+      <ArticleMeta item={item}/>
+      <Heading><Link to={articleHref(item)}>{item.title}</Link></Heading>
+      {summary && item.summary ? <p>{item.summary}</p>:null}
     </div>
-  );
+  </article>;
+}
+function SectionHeading({ title, children, to }) {
+  return <header className="editorial-section-heading">
+    <h2>{title}</h2>
+    <div className="editorial-section-links">{children}{to?<Link to={to}>Xem tất cả <ArrowRight aria-hidden="true" size={14}/></Link>:null}</div>
+  </header>;
+}
+function LoadingState({ title='Đang tải tin tức…' }) {
+  return <div className="editorial-loading" role="status" aria-live="polite">
+    <span className="editorial-loading__placeholder"/><span>{title}</span>
+  </div>;
+}
+function ErrorState({ onRetry }) {
+  return <div className="editorial-feed-state" role="alert">
+    <p>Chưa thể tải tin. Vui lòng thử lại.</p>
+    <button type="button" onClick={onRetry}><RefreshCw size={15} aria-hidden="true"/> Thử lại</button>
+  </div>;
+}
+function EmptyState() {
+  return <div className="editorial-feed-state"><Newspaper aria-hidden="true" size={24}/><p>Chưa có tin được xuất bản.</p><Link to="/tin-tuc">Xem trang tin tức</Link></div>;
 }
 
-function HomeHeroCard({
-  item,
-  imageUrl,
-  stories,
-  activeIndex,
-  onImageError,
-  onSelect,
-  onPrevious,
-  onNext,
-  manualPaused,
-  onToggleAutoplay,
-}) {
-  if (!item) return null;
-  const href = contentPath(item);
-  const multiple = stories.length > 1;
-
-  return (
-    <article className="home-hero-card" role="region" aria-roledescription="carousel" aria-label="Tin nổi bật">
-      <Link className="home-hero-card__media" to={href} aria-label={item.title}>
-        {imageUrl ? (
-          <img
-            key={heroStoryId(item)}
-            className="content-image home-hero-card__image"
-            src={imageUrl}
-            alt=""
-            loading="eager"
-            decoding="async"
-            fetchPriority="high"
-            onError={() => onImageError(heroStoryId(item))}
-          />
-        ) : (
-          <HomeMediaFallback item={item} hero />
-        )}
-      </Link>
-      <div className="home-hero-card__shade" />
-      <div className="home-hero-card__content" aria-live="off">
-        <span className="home-pill home-pill--gold">{articleCategory(item)}</span>
-        <h1><Link to={href}>{item.title}</Link></h1>
-        {item.summary ? <p>{truncate(item.summary, 155)}</p> : null}
-        <MetaLine item={item} showArea={false} />
-      </div>
-      <Link className="home-hero-card__more" to={href}>
-        Xem chi tiết <ArrowRight size={14} />
-      </Link>
-
-      {multiple ? (
-        <>
-          <button
-            type="button"
-            className="home-hero-card__arrow home-hero-card__arrow--previous"
-            onClick={onPrevious}
-            aria-label="Tin nổi bật trước"
-          >
-            <ChevronLeft size={19} />
-          </button>
-          <button
-            type="button"
-            className="home-hero-card__arrow home-hero-card__arrow--next"
-            onClick={onNext}
-            aria-label="Tin nổi bật tiếp theo"
-          >
-            <ChevronRight size={19} />
-          </button>
-          <div className="home-hero-card__controls" role="group" aria-label="Điều khiển tin nổi bật">
-            <div className="home-hero-card__dots">
-              {stories.map((story, index) => (
-                <button
-                  key={heroStoryId(story)}
-                  type="button"
-                  className={index === activeIndex ? 'is-active' : ''}
-                  onClick={() => onSelect(index)}
-                  aria-label={`Xem tin ${index + 1}: ${truncate(story.title, 56)}`}
-                  aria-current={index === activeIndex ? 'true' : undefined}
-                />
-              ))}
-            </div>
-            <button
-              type="button"
-              className="home-hero-card__autoplay-toggle"
-              onClick={onToggleAutoplay}
-              aria-label={manualPaused ? 'Tiếp tục tự chuyển tin' : 'Tạm dừng tự chuyển tin'}
-            >
-              {manualPaused ? <Play size={13} fill="currentColor" /> : <Pause size={13} fill="currentColor" />}
-            </button>
-          </div>
-        </>
-      ) : null}
-    </article>
-  );
-}
-
-function HomeHeroCarousel({ articles }) {
-  const [activeIndex, setActiveIndex] = useState(0);
-  const [failedImageIds, setFailedImageIds] = useState([]);
-  const [manualPaused, setManualPaused] = useState(false);
-  const [hoverPaused, setHoverPaused] = useState(false);
-  const [focusPaused, setFocusPaused] = useState(false);
-  const stories = selectHomeHeroStories(articles, failedImageIds);
-  const currentIndex = stories.length ? activeIndex % stories.length : 0;
-  const item = stories[currentIndex] || null;
-
-  useEffect(() => {
-    if (stories.length < 2 || manualPaused || hoverPaused || focusPaused) {
-      return undefined;
-    }
-
-    const timer = window.setInterval(() => {
-      if (document.visibilityState === 'hidden') return;
-      if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
-
-      setActiveIndex((index) => (index + 1) % stories.length);
-    }, HOME_HERO_AUTOPLAY_MS);
-
-    return () => window.clearInterval(timer);
-  }, [stories.length, manualPaused, hoverPaused, focusPaused]);
-
-  const onImageError = useCallback((id) => {
-    if (!id) return;
-    setFailedImageIds((previous) => (
-      previous.includes(id) ? previous : [...previous, id]
-    ));
-    setActiveIndex(0);
-  }, []);
-
-  if (!item) return null;
-
-  const itemId = heroStoryId(item);
-  const imageUrl = hasHeroImage(item) && !failedImageIds.includes(itemId)
-    ? mediaUrl(item.thumbnailMediaId)
-    : '';
-
-  return (
-    <div
-      className="home-hero-carousel"
-      onMouseEnter={() => setHoverPaused(true)}
-      onMouseLeave={() => setHoverPaused(false)}
-      onFocusCapture={() => setFocusPaused(true)}
-      onBlurCapture={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) {
-          setFocusPaused(false);
-        }
-      }}
-    >
-      <HomeHeroCard
-        item={item}
-        imageUrl={imageUrl}
-        stories={stories}
-        activeIndex={currentIndex}
-        onImageError={onImageError}
-        onSelect={(index) => {
-          setActiveIndex(index);
-          setManualPaused(true);
-        }}
-        onPrevious={() => {
-          setActiveIndex((index) => (index + stories.length - 1) % stories.length);
-          setManualPaused(true);
-        }}
-        onNext={() => {
-          setActiveIndex((index) => (index + 1) % stories.length);
-          setManualPaused(true);
-        }}
-        manualPaused={manualPaused}
-        onToggleAutoplay={() => setManualPaused((paused) => !paused)}
-      />
-    </div>
-  );
-}
-
-function HomeSideStory({ item }) {
-  const href = contentPath(item);
-  return (
-    <article className="home-side-story">
-      <Link className="home-side-story__image" to={href} aria-label={item.title}>
-        <ContentImage media={item.thumbnailMediaId} alt={item.title} ratio="wide" fallback={<HomeMediaFallback item={item} />} />
-      </Link>
-      <div className="home-side-story__body">
-        <span className="home-pill">{articleCategory(item)}</span>
-        <h3><Link to={href}>{item.title}</Link></h3>
-        <MetaLine item={item} />
-      </div>
-    </article>
-  );
-}
-
-function HomeSpotlightStory({ item }) {
-  const href = contentPath(item);
-  return (
-    <article className="home-spotlight-story">
-      <Link to={href} className="home-spotlight-story__image" aria-label={item.title}>
-        <ContentImage media={item.thumbnailMediaId} alt={item.title} ratio="wide" fallback={<HomeMediaFallback item={item} />} />
-      </Link>
-      <h3><Link to={href}>{item.title}</Link></h3>
-      <MetaLine item={item} />
-    </article>
-  );
-}
-
-
-function newsItems(response) {
-  return Array.isArray(response?.items) ? response.items.filter(item => item?.contentType === 'article') : [];
-}
 export default function NewsroomHomePage() {
-  const [state,setState] = useState({ latest:[], planning:[], loading:true, error:false, planningError:false });
-  const [revision,setRevision] = useState(0);
-  const retry = () => setRevision(value => value + 1);
-  useEffect(() => {
-    let active = true;
-    const controller = new AbortController();
-    Promise.allSettled([
-      articleApi.list({ limit:12 }, { signal:controller.signal, cache:false }),
-      articleApi.list({ category:'quy-hoach', limit:4 }, { signal:controller.signal, cache:false }),
-    ]).then(([latest,planning]) => {
-      if (!active) return;
-      setState({ latest:latest.status === 'fulfilled' ? newsItems(latest.value) : [], planning:planning.status === 'fulfilled' ? newsItems(planning.value) : [], loading:false, error:latest.status === 'rejected', planningError:planning.status === 'rejected' });
-    });
-    return () => { active = false; controller.abort(); };
+  const { categories, initialized, loading:taxonomyLoading, reload:reloadTaxonomy }=useTaxonomy();
+  const groups=useMemo(()=>newsroomTopics(categories),[categories]);
+  const groupKey=JSON.stringify(groups.map(group=>[group.key,group.categories.map(category=>category.slug)]));
+  const [revision,setRevision]=useState(0);
+  const [topicRevision,setTopicRevision]=useState(0);
+  const [latest,setLatest]=useState({items:[],loading:true,error:false});
+  const [topicState,setTopicState]=useState({key:'',rows:{}});
+  const retry=()=>setRevision(value=>value+1);
+  const retryTopics=()=>setTopicRevision(value=>value+1);
+
+  useEffect(()=>{
+    const controller=new AbortController();
+    let active=true;
+    setLatest({items:[],loading:true,error:false});
+    articleApi.list({limit:36},{signal:controller.signal,cache:false}).then(response=>{
+      if(active) setLatest({items:newsroomArticleRows(response),loading:false,error:false});
+    },()=>{if(active) setLatest({items:[],loading:false,error:true});});
+    return ()=>{active=false;controller.abort();};
   },[revision]);
-  const main = state.latest.slice(0,8);
-  const latest = state.latest.slice(4,12);
-  return <div className="dth-home home-ref home-reference-v2 newsroom-isolation">
-    <Seo title="Đô Thị Hòa Lạc – Tin tức địa phương" description="Tin mới Hòa Lạc về quy hoạch, hạ tầng, kinh tế và đời sống." canonical="/" />
-    <section className="home-reference-main"><div className="container">
-      <SectionHeader title="Tiêu điểm hôm nay" to="/tin-tuc" />
-      <SectionState loading={state.loading} error={state.error} items={main} onRetry={retry} emptyTitle="Chưa có tin nổi bật">
-        <div className="home-reference-hero"><HomeHeroCarousel articles={main} /><div className="home-reference-side-list">{main.slice(1,4).map((item,index) => <HomeSideStory key={getItemKey(item,'side',index)} item={item} />)}</div></div>
-      </SectionState>
-      <section className="newsroom-isolation__section"><SectionHeader title="Tin mới nhất" to="/tin-tuc" />
-        <SectionState loading={state.loading} error={state.error} items={latest} onRetry={retry} emptyTitle="Xem các tin nổi bật phía trên hoặc danh sách tin tức">
-          <div className="newsroom-isolation__grid">{latest.map((item,index) => <HomeSpotlightStory key={getItemKey(item,'latest',index)} item={item} />)}</div>
-        </SectionState>
+
+  useEffect(()=>{
+    const controller=new AbortController();
+    let active=true;
+    const definitions=JSON.parse(groupKey);
+    setTopicState({key:groupKey,rows:{}});
+    // Separate latest from sections; bounded parallelism and no query for a
+    // category absent from the real taxonomy. One group request per topic.
+    async function load() {
+      for(let start=0;start<definitions.length;start+=3) {
+        if(!active) return;
+        await Promise.all(definitions.slice(start,start+3).map(async ([key,slugs])=>{
+          let row;
+          try {
+            const response=await articleApi.list({categories:slugs.join(','),limit:20},{signal:controller.signal,cache:false});
+            row={items:newsroomArticleRows(response),error:false};
+          } catch { row={items:[],error:true}; }
+          if(active) setTopicState(previous=>previous.key===groupKey?{key:groupKey,rows:{...previous.rows,[key]:row}}:previous);
+        }));
+      }
+    }
+    void load();
+    return ()=>{active=false;controller.abort();};
+  },[groupKey,topicRevision]);
+
+  const topicRows=topicState.key===groupKey?topicState.rows:{};
+  // Wait for all topic queries to settle before assigning cards: allocation
+  // order is independent of network timing and no article moves between sections.
+  const topicLoading=groups.some(group=>!topicRows[group.key]);
+  const stories=useMemo(()=>allocateNewsroomStories(latest.items,
+    topicLoading?[]:groups.map(group=>({...group,...topicRows[group.key]}))
+  ),[latest.items,groups,topicRows,topicLoading]);
+  const dateLabel=new Intl.DateTimeFormat('vi-VN',{timeZone:'Asia/Ho_Chi_Minh',weekday:'long',day:'numeric',month:'numeric',year:'numeric'}).format(new Date());
+
+  return <div className="newsroom-home">
+    <Seo title="Đô Thị Hòa Lạc – Tin tức địa phương" description="Tin tức Hòa Lạc về quy hoạch, hạ tầng, khoa học, kinh tế và đời sống." canonical="/"/>
+    <div className="editorial-container">
+      <div className="editorial-dateline"><span>Hòa Lạc & vùng lân cận</span><time>{dateLabel}</time></div>
+      <section className="editorial-main-section" aria-label="Tiêu điểm và tin mới">
+        <SectionHeading title="Tiêu điểm" to="/tin-tuc"/>
+        {latest.loading ? <LoadingState/>:latest.error?<ErrorState onRetry={retry}/>:!stories.lead?<EmptyState/>:
+          <div className="editorial-top-grid">
+            <StoryCard item={stories.lead} lead summary/>
+            {stories.secondary.length>0?<div className="editorial-secondary">{stories.secondary.map(item=><StoryCard key={articleKey(item)} item={item}/>)}</div>:null}
+            <aside className="editorial-timeline" aria-label="Tin mới nhất">
+              <div className="editorial-timeline__heading"><Clock3 aria-hidden="true" size={18}/><h2>Tin mới nhất</h2></div>
+              {stories.timeline.length?<ol>{stories.timeline.map(item=><li key={articleKey(item)}>
+                <ArticleMeta item={item} category={false}/>
+                <h3><Link to={articleHref(item)}>{item.title}</Link></h3>
+              </li>)}</ol>:<p className="editorial-muted">Các tin mới hiện có đã được hiển thị ở phần tiêu điểm.</p>}
+              <Link className="editorial-timeline__more" to="/tin-tuc">Xem dòng tin <ArrowRight size={15} aria-hidden="true"/></Link>
+            </aside>
+          </div>}
       </section>
-      <section className="newsroom-isolation__section"><SectionHeader title="Quy hoạch & phát triển đô thị" to="/tin-tuc?category=quy-hoach" />
-        <SectionState loading={state.loading} error={state.planningError} items={state.planning} onRetry={retry} emptyTitle="Chưa có tin quy hoạch">
-          <div className="newsroom-isolation__grid">{state.planning.map((item,index) => <HomeSpotlightStory key={getItemKey(item,'planning',index)} item={item} />)}</div>
-        </SectionState>
-      </section>
-    </div></section>
+      {!initialized || taxonomyLoading&&!groups.length?<LoadingState title="Đang tải chuyên mục…"/>:null}
+      {initialized&&!taxonomyLoading&&!groups.length?<div className="editorial-feed-state">
+        <p>Chưa có chuyên mục phù hợp để hiển thị.</p>
+        <button type="button" onClick={()=>void reloadTaxonomy({fresh:true}).catch(()=>{})}>Tải lại chuyên mục</button>
+      </div>:null}
+      {!latest.loading&&!latest.error&&topicLoading?<LoadingState title="Đang tải tin theo chuyên mục…"/>:null}
+      {!latest.loading&&!latest.error&&!topicLoading?stories.sections.map(section=>{
+        if(!section.items.length&&!section.error) return null;
+        return <section className="editorial-topic" key={section.key}>
+          <SectionHeading title={section.title}>{section.categories.map(category=><Link key={category.slug} to={category.to}>{category.label}</Link>)}</SectionHeading>
+          {section.error?<ErrorState onRetry={retryTopics}/>:<div className="editorial-topic-grid">
+            {section.items.map(item=><StoryCard key={articleKey(item)} item={item}/>)}
+          </div>}
+        </section>;
+      }):null}
+      <div className="editorial-more"><Link to="/tin-tuc">Đọc tất cả tin tức <ArrowRight size={16} aria-hidden="true"/></Link></div>
+    </div>
   </div>;
 }

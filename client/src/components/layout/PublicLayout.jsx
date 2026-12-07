@@ -56,6 +56,7 @@ export default function PublicLayout() {
   const normalizedPath = location.pathname.replace(/\/+$/, '') || '/';
   const authRoute = isAuthenticationPath(normalizedPath);
   const topSlot = pageTopAdSlot(normalizedPath);
+  const isHome = normalizedPath === '/';
 
   useEffect(() => {
     void loadRouteEnhancements(normalizedPath).catch(() => {});
@@ -72,7 +73,7 @@ export default function PublicLayout() {
     >
       <SiteHeader />
 
-      {!authRoute ? (
+      {!authRoute && !isHome ? (
         <>
           <AdSlot slotKey="site_below_header" layout="strip" deferMs={450} />
           {topSlot ? <AdSlot slotKey={topSlot} layout="strip" deferMs={650} /> : null}
@@ -83,7 +84,7 @@ export default function PublicLayout() {
         <Outlet />
       </main>
 
-      {!authRoute ? <AdSlot slotKey="site_before_footer" layout="strip" /> : null}
+      {!authRoute && !isHome ? <AdSlot slotKey="site_before_footer" layout="strip" /> : null}
       <DeferredSiteFooter />
 
     </div>
