@@ -391,7 +391,6 @@ export default function ArticleDetailPage() {
   const authorName = normalizeDisplayText(
     item?.authorId?.displayName || 'Ban biên tập',
   );
-  const authorUsername = item?.authorId?.username || '';
   const authorAvatar =
     item?.authorId?.profile?.avatarMediaId ||
     item?.authorId?.avatarMediaId ||
@@ -540,13 +539,7 @@ export default function ArticleDetailPage() {
                   <div className="article-view-author">
                     <Avatar name={authorName} src={authorAvatar} size="sm" />
                     <div>
-                      {authorUsername ? (
-                        <Link to={`/thanh-vien/${encodeURIComponent(authorUsername)}`}>
-                          {authorName}
-                        </Link>
-                      ) : (
-                        <strong>{authorName}</strong>
-                      )}
+                      <strong>{authorName}</strong>
                       <span>
                         <UserRound size={14} />
                         Ban biên tập

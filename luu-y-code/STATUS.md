@@ -20,6 +20,12 @@
 - Bỏ public mobile bottom nav, community composer/ads/enhancements; nav/header/footer tinh gọn. Không xóa dữ liệu, không đổi backend, admin/auth giữ nguyên.
 - **IN_PROGRESS, chưa merge/release.** CI chưa kiểm chứng. Account/notification/404/byline/comments/contact/CMS/banner/link audit, backend public APIs/search/home-feed, sitemap/HTTP và staging còn mở. Không phát hành trước gate NW01. Tiếp theo NW01A.2, NW01B/C.
 
+### NW01A.2 — account/link boundary
+
+- Gỡ route riêng tư trộn nhiều loại nội dung (my content, saved search, activity, bookmarks, reports) tạm thời trên branch; giữ login/profile/security/sessions/notifications và source/dữ liệu cũ. Phục hồi phần đọc tin cần thiết sau khi lọc loại nội dung phía server.
+- Gỡ liên kết profile tác giả/comment, link cũ trang 404/news tip; notification chỉ mở route tin/gửi tin/thông báo; SEO khu vực đổi sang tin tức. Thêm test newsroomScope. Chưa xác minh CI; còn backend/API, dữ liệu thông báo, contact/static/banner, sitemap/HTTP, staging.
+- PR #89 draft, không merge/deploy bán phần.
+
 ## 0. 2026-11-30 — UI01–UI03: Urban Portal
 
 **Mốc đối chiếu trước thay đổi:** `912477abf86cba47970ef7da15ed7c967c055e19`. Branch `feat/dthl-ui01-03-urban-portal-20261130`.

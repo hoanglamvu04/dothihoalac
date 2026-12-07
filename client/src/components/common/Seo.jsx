@@ -12,7 +12,7 @@ function areaSeoOverrides(title, description) {
   const path = window.location.pathname || '';
   if (!path.startsWith('/khu-vuc/')) return null;
 
-  const missingArea = title === 'Không tìm thấy khu vực';
+  const missingArea = title === 'Không tìm thấy khu vực' || title === 'Không tìm thấy trang';
   if (missingArea) {
     return {
       title,
@@ -23,10 +23,10 @@ function areaSeoOverrides(title, description) {
     };
   }
 
-  const resolvedTitle = `${title} – Tin tức, BĐS & cộng đồng`;
+  const resolvedTitle = `${title} – Tin tức địa phương`;
   const resolvedDescription =
     description ||
-    `Tin tức, cộng đồng, việc làm và thị trường bất động sản tại ${title}, Hòa Lạc – Thạch Thất, Hà Nội.`;
+    `Tin tức, quy hoạch, hạ tầng và đời sống tại ${title}, Hòa Lạc – Thạch Thất, Hà Nội.`;
   const canonicalUrl = `${SITE_ORIGIN}${path}`;
 
   return {

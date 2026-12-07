@@ -47,6 +47,7 @@ import Avatar from '../common/Avatar';
 import { ADMIN_ROLES } from '../../utils/constants';
 
 import PrimaryNavigation from './PrimaryNavigation';
+import { newsroomNotificationDestination } from '../../utils/newsroomScope.mjs';
 
 import './SiteHeader.css';
 
@@ -184,13 +185,7 @@ function getNotificationMessage(notification) {
 }
 
 function getNotificationDestination(notification) {
-  return (
-    notification?.url ||
-    notification?.link ||
-    notification?.actionUrl ||
-    notification?.targetUrl ||
-    '/tai-khoan/thong-bao'
-  );
+  return newsroomNotificationDestination(notification?.url || notification?.link || notification?.actionUrl || notification?.targetUrl);
 }
 
 function formatRelativeTime(value) {

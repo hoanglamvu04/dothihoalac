@@ -9,8 +9,6 @@ import {
 import {
   ArrowLeft,
   ArrowRight,
-  BriefcaseBusiness,
-  Building2,
   FileQuestion,
   Home,
   MapPin,
@@ -39,27 +37,8 @@ const QUICK_LINKS = [
     to: '/tin-tuc',
     icon: Newspaper,
   },
-  {
-    title: 'Cộng đồng',
-    description:
-      'Hỏi đáp và trao đổi thông tin địa phương.',
-    to: '/cong-dong',
-    icon: MessageCircle,
-  },
-  {
-    title: 'Nhà đất',
-    description:
-      'Tìm kiếm tin mua bán và cho thuê bất động sản.',
-    to: '/nha-dat',
-    icon: Building2,
-  },
-  {
-    title: 'Việc làm',
-    description:
-      'Khám phá các cơ hội tuyển dụng tại Hòa Lạc.',
-    to: '/viec-lam',
-    icon: BriefcaseBusiness,
-  },
+  { title: 'Quy hoạch', description: 'Theo dõi tin quy hoạch và phát triển đô thị.', to: '/tin-tuc?category=quy-hoach', icon: MapPin },
+  { title: 'Tìm kiếm', description: 'Tìm tin bài theo từ khóa.', to: '/tim-kiem', icon: Search },
 ];
 
 export default function NotFoundPage() {

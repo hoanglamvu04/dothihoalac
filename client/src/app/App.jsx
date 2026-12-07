@@ -16,7 +16,7 @@ import { TaxonomyProvider } from '../context/TaxonomyContext';
 import { BrandingProvider } from '../context/BrandingContext';
 import ScrollToTop from '../components/layout/ScrollToTop';
 import PublicLayout from '../components/layout/PublicLayout';
-import AccountLayout from '../components/layout/AccountLayout';
+import AccountLayout from '../components/layout/NewsroomAccountLayout';
 import AdminLayout from '../components/layout/AdminLayout';
 import ProtectedRoute from '../components/auth/ProtectedRoute';
 import GuestRoute from '../components/auth/GuestRoute';
@@ -44,16 +44,11 @@ const VerifyPhonePage = lazy(() => import('../pages/auth/VerifyPhonePage'));
 
 const NewsTipPage = lazy(() => import('../pages/create/NewsTipPage'));
 
-const AccountOverviewPage = lazy(() => import('../pages/account/AccountOverviewPage'));
+const AccountOverviewPage = lazy(() => import('../pages/account/NewsroomAccountOverview'));
 const ProfileSettingsPage = lazy(() => import('../pages/account/ProfileSettingsPage'));
 const SecurityPage = lazy(() => import('../pages/account/SecurityPage'));
 const SessionsPage = lazy(() => import('../pages/account/SessionsPage'));
 const NotificationsPage = lazy(() => import('../pages/account/NotificationsPage'));
-const SavedSearchesPage = lazy(() => import('../pages/account/SavedSearchesPage'));
-const MyContentPage = lazy(() => import('../pages/account/MyContentPage'));
-const BookmarksPage = lazy(() => import('../pages/account/BookmarksPage'));
-const ReportsPage = lazy(() => import('../pages/account/ReportsPage'));
-const ActivityPage = lazy(() => import('../pages/account/ActivityPage'));
 
 const AdminDashboardPage = lazy(() => import('../pages/admin/AdminDashboardPage'));
 const ModerationQueuePage = lazy(() => import('../pages/admin/ModerationQueuePage'));
@@ -215,16 +210,6 @@ const router = createBrowserRouter(
           <Route path="bao-mat" element={<SecurityPage />} />
           <Route path="phien-dang-nhap" element={<SessionsPage />} />
           <Route path="thong-bao" element={<NotificationsPage />} />
-          <Route path="tim-kiem-da-luu" element={<SavedSearchesPage />} />
-          <Route path="hoat-dong" element={<ActivityPage mode="all" />} />
-          <Route path="hoat-dong/tim-kiem" element={<ActivityPage mode="search" />} />
-          <Route path="hoat-dong/binh-luan" element={<ActivityPage mode="comment" />} />
-          <Route path="hoat-dong/da-thich" element={<ActivityPage mode="like" />} />
-          <Route path="noi-dung" element={<MyContentPage />} />
-          <Route path="bai-viet" element={<Navigate to="/tai-khoan/noi-dung" replace />} />
-          <Route path="tin-nha-dat" element={<Navigate to="/tai-khoan/noi-dung?type=property" replace />} />
-          <Route path="da-luu" element={<BookmarksPage />} />
-          <Route path="bao-cao" element={<ReportsPage />} />
         </Route>
 
         <Route path="*" element={<NotFoundPage />} />

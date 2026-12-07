@@ -806,7 +806,7 @@ export default function NewsTipPage() {
         return;
       }
 
-      navigate('/dang-bai');
+      navigate('/');
     }, [
       dirty,
       done,
@@ -872,8 +872,8 @@ export default function NewsTipPage() {
 
           <span>/</span>
 
-          <Link to="/dang-bai">
-            Trung tâm đăng nội dung
+          <Link to="/tin-tuc">
+            Tin tức
           </Link>
 
           <span>/</span>

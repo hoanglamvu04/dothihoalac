@@ -10,7 +10,7 @@ export function isArchivedPath(pathname) {
   let path;
   try { path = decodeURIComponent(String(pathname || '')).toLowerCase().replace(/\/+$/, '') || '/'; }
   catch { return true; }
-  return ARCHIVED_PUBLIC_PREFIXES.some(prefix => under(path, prefix)) || (under(path, '/trang') && !isPublicStaticSlug(path.slice('/trang/'.length)));
+  return [...ARCHIVED_PUBLIC_PREFIXES, ...SUSPENDED_ACCOUNT_PREFIXES].some(prefix => under(path, prefix)) || (under(path, '/trang') && !isPublicStaticSlug(path.slice('/trang/'.length)));
 }
 export const NEWSROOM_NAV_ITEMS = Object.freeze([
   { key:'home',label:'Trang chủ',to:'/' }, { key:'news',label:'Mới nhất',to:'/tin-tuc' },
@@ -38,4 +38,21 @@ export function newsSearchLocation(search = '') {
   }
   if (source.get('sort') === 'popular') next.set('sort','popular');
   return { pathname:'/tin-tuc', search:next.size ? '?' + next.toString() : '' };
+}
+
+export const SUSPENDED_ACCOUNT_PREFIXES = Object.freeze([
+  '/tai-khoan/noi-dung','/tai-khoan/bai-viet','/tai-khoan/tin-nha-dat',
+  '/tai-khoan/tim-kiem-da-luu','/tai-khoan/hoat-dong','/tai-khoan/da-luu','/tai-khoan/bao-cao',
+]);
+export function newsroomNotificationDestination(value) {
+  const fallback = '/tai-khoan/thong-bao';
+  if (typeof value !== 'string' || !value.startsWith('/') || value.startsWith('//') ||
+      value.includes('\\') || value.length > 1024 || /[\u0000-\u001f\u007f]/.test(value)) return fallback;
+  try {
+    const url = new URL(value,'https://dothihoalac.vn');
+    if (url.origin !== 'https://dothihoalac.vn' || isArchivedPath(url.pathname)) return fallback;
+    const path = url.pathname.toLowerCase();
+    if (!under(path,'/tin-tuc') && !under(path,'/gui-tin') && path !== fallback) return fallback;
+    return url.pathname + url.search + url.hash;
+  } catch { return fallback; }
 }

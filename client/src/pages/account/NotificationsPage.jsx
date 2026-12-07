@@ -22,7 +22,7 @@ import { notificationApi } from '../../api/interaction.api';
 import { apiErrorMessage } from '../../api/http';
 import { useToast } from '../../context/ToastContext';
 import { formatRelativeTime } from '../../utils/formatters';
-import { safeNotificationDestination } from '../../utils/notificationNavigation.mjs';
+import { newsroomNotificationDestination } from '../../utils/newsroomScope.mjs';
 
 import './AccountPages.css';
 import './NotificationsPage.css';
@@ -154,7 +154,7 @@ export default function NotificationsPage() {
     const marked = await markRead(item);
     if (!marked) return;
 
-    const destination = safeNotificationDestination(item?.url);
+    const destination = newsroomNotificationDestination(item?.url);
 
     if (destination !== '/tai-khoan/thong-bao') {
       navigate(destination);

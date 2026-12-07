@@ -7,7 +7,7 @@
 | ID | Đợt | Trạng thái | Điều kiện hoàn thành |
 | --- | --- | --- | --- |
 | DTHL-NW00 | Chốt định hướng, audit hiện trạng, lập tài liệu | CODE_DONE (docs only) | Tài liệu nguồn chuẩn, matrix route/API/SEO, roadmap, handoff; kiểm chứng commit merge |
-| DTHL-NW01 | Cô lập legacy và kiến trúc công khai news-only | IN_PROGRESS / P0 (NW01A.1 branch) | Contract phạm vi, gỡ route/import/link, thu hẹp home/search/public API/cache/alert, sitemap/HTTP, bảo tồn code/DB; test ma trận; không phát hành bán phần |
+| DTHL-NW01 | Cô lập legacy và kiến trúc công khai news-only | IN_PROGRESS / P0 (NW01A.2, PR #89 draft) | Contract phạm vi, gỡ route/import/link, thu hẹp home/search/public API/cache/alert, sitemap/HTTP, bảo tồn code/DB; test ma trận; không phát hành bán phần |
 | DTHL-NW02 | Taxonomy và header/navigation | TODO | Mapping category thật, menu chuyên mục, mobile news nav, search, giữ auth |
 | DTHL-NW03 | Trang chủ newsroom | TODO | Lead story, dòng mới nhất, section tin, chống trùng, fallback, không quảng bá dịch vụ |
 | DTHL-NW04 | Trang danh sách/chuyên mục/khu vực tin | TODO | Article-only, lọc/pagination, canonical, mobile |

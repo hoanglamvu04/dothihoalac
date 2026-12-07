@@ -8,7 +8,7 @@ const PREFETCH = {
   news: () => import('../../pages/public/ArticlesPage'),
   planning: () => import('../../pages/public/ArticlesPage'),
   search: () => import('../../pages/public/ArticlesPage'),
-  account: () => import('../../pages/account/AccountOverviewPage'),
+  account: () => import('../../pages/account/NewsroomAccountOverview'),
 };
 function warm(key) { void PREFETCH[key]?.().catch(() => {}); }
 export default function PrimaryNavigation({ mobile = false, onNavigate }) {

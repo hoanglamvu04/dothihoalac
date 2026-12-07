@@ -2,6 +2,10 @@
 
 **Quy tắc:** nhật ký mới nhất trên cùng; không xóa lịch sử cũ; ghi link PR/commit/CI thật, không điền PASS khi chưa chạy. Mọi PR sửa code/config/workflow phải **cập nhật cùng PR file này + STATUS.md**.
 
+## 2026-12-07 — DTHL-NW01A.2 — Account/link boundary
+
+- Giữ code cũ, bỏ route account hỗn hợp khỏi app cho tới khi có article-only policy; giữ tài khoản/bảo mật và thông báo, sửa liên kết tác giả/404/news tip/notification. Test newsroomScope chưa chạy. PR #89 draft, còn gate NW01B/C.
+
 ## 2026-12-07 — DTHL-NW01A.1 — Gỡ public routes, home/area/rail news-only
 
 - Branch `feat/dthl-nw01-newsroom-isolation-20261207` từ `5c4b1b442d551574035c5768b43331c3362d578b`: gỡ wiring legacy public, thêm newsroomScope, news-only home/area/rail; chuyển search về article listing; bỏ composer/nav quảng bá module legacy. Giữ source/data cũ.
