@@ -53,6 +53,13 @@
 - CI B.2a SHA `0f6da3f`: frontend 47796164858 và notes 47796164934 PASS; application 47796164823 server/client/VPS helper PASS, Mongo còn chạy tại thời điểm commit. Chưa xác minh CI commit này.
 - Còn saved-search API article-only, account mixed data/report/activity, notification payload/list/count, contact/leads/banner/taxonomy/static links, HTTP origin/staging. Chưa release PR #89.
 
+### NW01B.2c — notification and account API isolation (08/12/2026)
+
+- CI B.2b SHA `9d8325d` PASS: frontend 47796446190, application 47796446185, notes 47796446183. B.2a 47796164823/47796164858/47796164934 cũng PASS.
+- Saved searches HTTP chỉ nhận/list/sửa/xóa all/article, quota giữ nguyên; worker chỉ match bài viết. Legacy service/model và dữ liệu giữ nguyên. My posts giới hạn article; suspend mixed activity/report listing, giữ privacy clear-search, báo cáo bài viết và admin.
+- Notification HTTP join target thật (content/comment/report), trước pagination/count, không tin payload URL lịch sử; giữ system/account notice, bài của tác giả, kết quả report article, tương tác tin công khai. Read/delete/read-all scope tương tự, không sửa archive; private no-store, lọc preferences. Thêm Mongo E2E; chuyển các fixture HTTP alert sang bài viết, giữ test service legacy, index/dedupe/tenant/lease assertions. CI commit mới chưa xác minh.
+- Còn contact/banner/taxonomy/HTML links và origin HTTP/staging. PR #89 draft, không deploy.
+
 ## 0. 2026-11-30 — UI01–UI03: Urban Portal
 
 **Mốc đối chiếu trước thay đổi:** `912477abf86cba47970ef7da15ed7c967c055e19`. Branch `feat/dthl-ui01-03-urban-portal-20261130`.

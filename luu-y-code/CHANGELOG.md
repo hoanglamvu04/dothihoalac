@@ -2,6 +2,11 @@
 
 **Quy tắc:** nhật ký mới nhất trên cùng; không xóa lịch sử cũ; ghi link PR/commit/CI thật, không điền PASS khi chưa chạy. Mọi PR sửa code/config/workflow phải **cập nhật cùng PR file này + STATUS.md**.
 
+## 2026-12-08 — DTHL-NW01B.2c — Saved search / notification / account boundary
+
+- Article-only saved-search HTTP, notification scope theo target thật và ownership (list/count/mutations), my posts article-only, mixed report/activity lists dormant; legacy source và dữ liệu giữ nguyên. Regression Mongo fixtures bài viết + kiểm thử legacy denial/retention; CI mới chưa xác minh.
+- B.2b SHA 9d8325d PASS 47796446190/47796446185/47796446183. B.2a CI hoàn tất PASS. Còn contact/banner/taxonomy/HTML và staging/HTTP.
+
 ## 2026-12-07 — DTHL-NW01B.2b — Scheduler and private list cache
 
 - Dừng expiration legacy, article-only publish/alert runtime, giữ job code và cờ env. Tách cache bookmark khỏi global list, no-store; unmount follows và marketplace listings account. Thêm regression tests worker. Không thay dữ liệu production.

@@ -243,6 +243,7 @@ async function listContents(userId, query, contentType) {
 }
 
 export const listMyPosts = (userId, query) => listContents(userId, query);
+export const listMyNewsroomPosts = (userId, query) => listContents(userId, query, 'article');
 
 export async function listMyListings(userId, query) {
   const result = await listContents(userId, query, 'property');

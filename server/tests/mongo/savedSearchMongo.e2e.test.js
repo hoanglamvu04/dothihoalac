@@ -88,12 +88,12 @@ test('MongoDB E2E: saved searches, index constraints, tenant isolation, alerts',
 
   let savedA;
   await t.test('account A creates a followed filter and synonyms resolve to the same filter', async () => {
-    const body = { query: 'BĐS', contentType: 'property', area: area.slug };
+    const body = { query: 'BĐS', contentType: 'article', area: area.slug };
     const first = await request(app).post(endpoint).set(a).send(body).expect(201);
     assert.equal(first.body.data.queryNormalized, 'bat dong san');
     assert.equal(String(first.body.data.areaId), String(area._id));
     const second = await request(app).post(endpoint).set(a).send({
-      query: 'Nhà đất', contentType: 'property', area: String(area._id),
+      query: 'Nhà đất', contentType: 'article', area: String(area._id),
     }).expect(201);
     assert.equal(second.body.data._id, first.body.data._id);
     assert.equal(await SavedSearch.countDocuments({ userId: userA._id }), 1);
@@ -102,7 +102,7 @@ test('MongoDB E2E: saved searches, index constraints, tenant isolation, alerts',
   let savedB;
   await t.test('account B owns an independent copy of that search', async () => {
     const created = await request(app).post(endpoint).set(b).send({
-      query: 'BĐS', contentType: 'property', area: area.slug,
+      query: 'BĐS', contentType: 'article', area: area.slug,
     }).expect(201);
     assert.notEqual(created.body.data._id, savedA._id);
     const listA = await request(app).get(endpoint).set(a).expect(200);
@@ -139,7 +139,7 @@ test('MongoDB E2E: saved searches, index constraints, tenant isolation, alerts',
     lastScannedAt: new Date(now - 60000), lastScannedContentId: null,
   } });
   const match = await Content.create({
-    authorId: userA._id, contentType: 'property', title: 'Bất động sản Hòa Lạc đang bán',
+    authorId: userA._id, contentType: 'article', title: 'Bất động sản Hòa Lạc đang bán',
     slug: 'e2e-bat-dong-san-hoa-lac', summary: 'Chính chủ đăng bán nhà đất Hòa Lạc',
     primaryAreaId: area._id, status: 'published', visibility: 'public',
     publishedAt: new Date(now - 10000),
@@ -147,45 +147,45 @@ test('MongoDB E2E: saved searches, index constraints, tenant isolation, alerts',
 
   await Promise.all([
     Content.create({
-      authorId: userA._id, contentType: 'property', title: 'Bất động sản chưa duyệt',
+      authorId: userA._id, contentType: 'article', title: 'Bất động sản chưa duyệt',
       slug: 'e2e-unapproved-property', primaryAreaId: area._id,
       status: 'pending_review', visibility: 'public', publishedAt: new Date(now - 10000),
     }),
     Content.create({
-      authorId: userA._id, contentType: 'property', title: 'Bất động sản không công khai',
+      authorId: userA._id, contentType: 'article', title: 'Bất động sản không công khai',
       slug: 'e2e-private-property', primaryAreaId: area._id,
       status: 'published', visibility: 'private', publishedAt: new Date(now - 10000),
     }),
     Content.create({
-      authorId: userA._id, contentType: 'property', title: 'Bất động sản ở Quốc Oai',
+      authorId: userA._id, contentType: 'article', title: 'Bất động sản ở Quốc Oai',
       slug: 'e2e-other-location', primaryAreaId: otherArea._id,
       status: 'published', visibility: 'public', publishedAt: new Date(now - 10000),
     }),
     Content.create({
-      authorId: userA._id, contentType: 'property', title: 'Bất động sản quá cũ',
+      authorId: userA._id, contentType: 'article', title: 'Bất động sản quá cũ',
       slug: 'e2e-old-property', primaryAreaId: area._id,
       status: 'published', visibility: 'public', publishedAt: new Date(now - 120000),
     }),
   ]);
 
   await t.test('scanner notifies both accounts, never private/unapproved, and dedupes overlapping filters', async () => {
-    await sendSavedSearchAlerts();
+    await sendSavedSearchAlerts({ articleOnly: true });
     const notificationsA = await Notification.find({ recipientId: userA._id });
     const notificationsB = await Notification.find({ recipientId: userB._id });
     assert.equal(notificationsA.length, 1);
     assert.equal(notificationsB.length, 1);
     assert.equal(String(notificationsA[0].targetId), String(match._id));
     assert.equal(String(notificationsB[0].targetId), String(match._id));
-    assert.equal(notificationsA[0].payload.url, '/bat-dong-san/e2e-bat-dong-san-hoa-lac');
+    assert.equal(notificationsA[0].payload.url, '/tin-tuc/e2e-bat-dong-san-hoa-lac');
 
-    await sendSavedSearchAlerts();
+    await sendSavedSearchAlerts({ articleOnly: true });
     assert.equal(await Notification.countDocuments({ recipientId: userA._id }), 1);
     assert.equal(await Notification.countDocuments({ recipientId: userB._id }), 1);
     // Reset cursor as would happen on a retry after a worker crash.
     await SavedSearch.updateMany({}, { $set: {
       lastScannedAt: new Date(now - 60000), lastScannedContentId: null,
     } });
-    await sendSavedSearchAlerts();
+    await sendSavedSearchAlerts({ articleOnly: true });
     assert.equal(await Notification.countDocuments({ recipientId: userA._id }), 1);
     assert.equal(await Notification.countDocuments({ recipientId: userB._id }), 1);
   });
@@ -197,7 +197,7 @@ test('MongoDB E2E: saved searches, index constraints, tenant isolation, alerts',
     const unreadB = await request(app).get('/api/v1/notifications?unread=true').set(b).expect(200);
     assert.equal(unreadA.body.meta.total, 1);
     assert.equal(unreadB.body.meta.total, 1);
-    assert.equal(unreadA.body.data[0].url, '/bat-dong-san/e2e-bat-dong-san-hoa-lac');
+    assert.equal(unreadA.body.data[0].url, '/tin-tuc/e2e-bat-dong-san-hoa-lac');
     await request(app).patch('/api/v1/notifications/' + id + '/read').set(b).expect(404);
     await request(app).delete('/api/v1/notifications/' + id).set(b).expect(404);
     const read = await request(app).patch('/api/v1/notifications/' + id + '/read').set(a).expect(200);
@@ -211,14 +211,14 @@ test('MongoDB E2E: saved searches, index constraints, tenant isolation, alerts',
       userId: userA._id, notificationType: 'saved_search_match', inAppEnabled: false,
     });
     const next = await Content.create({
-      authorId: userA._id, contentType: 'property', title: 'Bất động sản Hòa Lạc tin thứ hai',
+      authorId: userA._id, contentType: 'article', title: 'Bất động sản Hòa Lạc tin thứ hai',
       slug: 'e2e-next-property', primaryAreaId: area._id,
       status: 'published', visibility: 'public', publishedAt: new Date(Date.now() - 1000),
     });
     await SavedSearch.updateMany({}, { $set: {
       lastScannedAt: new Date(now - 60000), lastScannedContentId: null,
     } });
-    await sendSavedSearchAlerts();
+    await sendSavedSearchAlerts({ articleOnly: true });
     assert.equal(await Notification.countDocuments({ recipientId: userA._id }), 1);
     assert.equal(await Notification.countDocuments({ recipientId: userB._id }), 2);
     assert.equal(await Notification.countDocuments({ recipientId: userB._id, targetId: next._id }), 1);
@@ -227,7 +227,7 @@ test('MongoDB E2E: saved searches, index constraints, tenant isolation, alerts',
   await t.test('leased search is skipped across workers, expired lease recovers and pause clears lease', async () => {
     const initialCount = await Notification.countDocuments({ recipientId: userB._id });
     const pending = await Content.create({
-      authorId: userA._id, contentType: 'property', title: 'Bất động sản Hòa Lạc tin mới có khóa quét',
+      authorId: userA._id, contentType: 'article', title: 'Bất động sản Hòa Lạc tin mới có khóa quét',
       slug: 'e2e-leased-property', primaryAreaId: area._id,
       status: 'published', visibility: 'public', publishedAt: new Date(Date.now() - 1500),
     });
@@ -239,7 +239,7 @@ test('MongoDB E2E: saved searches, index constraints, tenant isolation, alerts',
         scanLeaseUntil: new Date(Date.now() + 60000),
       },
     });
-    await sendSavedSearchAlerts();
+    await sendSavedSearchAlerts({ articleOnly: true });
     assert.equal(await Notification.countDocuments({ recipientId: userB._id }), initialCount);
     assert.equal((await SavedSearch.findById(savedB._id).select('+scanLeaseToken')).scanLeaseToken, 'another-pm2-process');
 
@@ -247,7 +247,7 @@ test('MongoDB E2E: saved searches, index constraints, tenant isolation, alerts',
     await SavedSearch.updateOne({ _id: savedB._id }, {
       $set: { scanLeaseUntil: new Date(Date.now() - 1000) },
     });
-    await sendSavedSearchAlerts();
+    await sendSavedSearchAlerts({ articleOnly: true });
     assert.equal(await Notification.countDocuments({
       recipientId: userB._id, targetId: pending._id,
     }), 1);
@@ -267,15 +267,15 @@ test('MongoDB E2E: saved searches, index constraints, tenant isolation, alerts',
     assert.equal(paused.scanLeaseUntil, null);
     const before = await Notification.countDocuments({ recipientId: userB._id });
     await Content.create({
-      authorId: userA._id, contentType: 'property', title: 'Bất động sản Hòa Lạc khi tạm dừng',
+      authorId: userA._id, contentType: 'article', title: 'Bất động sản Hòa Lạc khi tạm dừng',
       slug: 'e2e-paused-property', primaryAreaId: area._id,
       status: 'published', visibility: 'public', publishedAt: new Date(Date.now() - 100),
     });
-    await sendSavedSearchAlerts();
+    await sendSavedSearchAlerts({ articleOnly: true });
     assert.equal(await Notification.countDocuments({ recipientId: userB._id }), before);
 
     await request(app).patch(endpoint + '/' + savedB._id).set(b).send({ isActive: true }).expect(200);
-    await sendSavedSearchAlerts();
+    await sendSavedSearchAlerts({ articleOnly: true });
     // Resume starts at "now", it must not backfill paused content.
     assert.equal(await Notification.countDocuments({ recipientId: userB._id }), before);
   });
@@ -283,7 +283,7 @@ test('MongoDB E2E: saved searches, index constraints, tenant isolation, alerts',
   await t.test('backlog of 20 items with identical publishedAt is fully paged without losing the cursor', async () => {
     const timestamp = new Date(Date.now() - 500);
     const batch = await Content.insertMany(Array.from({ length: 20 }, (_, i) => ({
-      authorId: userA._id, contentType: 'property',
+      authorId: userA._id, contentType: 'article',
       title: 'Bất động sản Hòa Lạc lô test ' + i,
       slug: 'e2e-backlog-property-' + i, primaryAreaId: area._id,
       status: 'published', visibility: 'public', publishedAt: timestamp,
@@ -292,7 +292,7 @@ test('MongoDB E2E: saved searches, index constraints, tenant isolation, alerts',
       lastScannedAt: new Date(timestamp.getTime() - 1000),
       lastScannedContentId: null,
     } });
-    for (let i = 0; i < 3; i += 1) await sendSavedSearchAlerts();
+    for (let i = 0; i < 3; i += 1) await sendSavedSearchAlerts({ articleOnly: true });
     const matching = await Notification.find({
       recipientId: userB._id,
       targetId: { $in: batch.map((item) => item._id) },
@@ -309,7 +309,7 @@ test('MongoDB E2E: saved searches, index constraints, tenant isolation, alerts',
   await t.test('read-only preflight finds duplicate keys and worker pauses until both MongoDB unique indexes are present', async () => {
     const publishedAt = new Date(Date.now() - 1000);
     const content = await Content.create({
-      authorId: userA._id, contentType: 'property',
+      authorId: userA._id, contentType: 'article',
       title: 'Bất động sản Hòa Lạc tin cần khóa unique index',
       slug: 'e2e-index-gated-property',
       primaryAreaId: area._id, status: 'published', visibility: 'public',
@@ -324,7 +324,7 @@ test('MongoDB E2E: saved searches, index constraints, tenant isolation, alerts',
 
     // This CI database is disposable and contains only test fixtures.
     await Notification.collection.dropIndex('unique_notification_dedupe');
-    await sendSavedSearchAlerts();
+    await sendSavedSearchAlerts({ articleOnly: true });
     assert.equal(await Notification.countDocuments({ recipientId: userB._id }), before);
     assert.equal((await SavedSearch.findById(savedB._id).lean()).lastScannedAt.getTime(), cursorBefore.getTime());
     let report = await readDiscoveryPreflight(mongoose.connection.db);
@@ -357,9 +357,9 @@ test('MongoDB E2E: saved searches, index constraints, tenant isolation, alerts',
     );
     report = await readDiscoveryPreflight(mongoose.connection.db);
     assert.equal(report.status, 'PASS');
-    await sendSavedSearchAlerts();
+    await sendSavedSearchAlerts({ articleOnly: true });
     assert.equal(await Notification.countDocuments({ recipientId: userB._id, targetId: content._id }), 1);
-    await sendSavedSearchAlerts();
+    await sendSavedSearchAlerts({ articleOnly: true });
     assert.equal(await Notification.countDocuments({ recipientId: userB._id, targetId: content._id }), 1);
   });
 
@@ -702,5 +702,36 @@ test('MongoDB E2E: saved searches, index constraints, tenant isolation, alerts',
       await SavedSearch.deleteMany({ _id: { $in: rows.map(row => row._id) } });
       await SavedSearch.updateMany({ _id: { $in: activeIds } }, { $set: { isActive: true } });
     }
+  });
+
+  await t.test('newsroom notification and saved-search scope preserve hidden historical data', async () => {
+    const legacy = await Content.create({ authorId: userA._id, title: 'Archived notification target', slug: 'nw01-notify-legacy', contentType: 'property', status: 'published', visibility: 'public' });
+    const news = await Content.create({ authorId: userA._id, title: 'Public notification target', slug: 'nw01-notify-news', contentType: 'article', status: 'published', visibility: 'public' });
+    const hidden = await SavedSearch.create({ userId: userB._id, query: 'Archived subscription', queryNormalized: 'archived subscription', contentType: 'property' });
+    await request(app).post(endpoint).set(b).send({ query: 'Archived subscription', contentType: 'property' }).expect(404);
+    await request(app).patch(endpoint + '/' + hidden._id).set(b).send({ isActive: false }).expect(404);
+    await request(app).delete(endpoint + '/' + hidden._id).set(b).expect(404);
+    assert.ok((await request(app).get(endpoint).set(b).expect(200)).body.data.every(item => ['article','all'].includes(item.contentType)));
+    assert.equal((await SavedSearch.findById(hidden._id)).isActive, true);
+    const before = (await request(app).get('/api/v1/notifications/unread-count').set(b).expect(200)).body.data.count;
+    const [oldNote, goodNote] = await Notification.create([
+      { recipientId: userB._id, notificationType: 'saved_search_match', targetType: 'content', targetId: legacy._id, title: 'Archived notification title', payload: { url: '/bat-dong-san/old' } },
+      { recipientId: userB._id, notificationType: 'saved_search_match', targetType: 'content', targetId: news._id, title: 'Newsroom notification title', payload: { url: '/bat-dong-san/spoof' } },
+    ]);
+    const notes = await request(app).get('/api/v1/notifications?limit=100').set(b).expect(200);
+    assert.ok(!JSON.stringify(notes.body).includes('Archived notification title'));
+    const visible = notes.body.data.find(item => String(item._id) === String(goodNote._id));
+    assert.equal(visible.url, '/tin-tuc/nw01-notify-news');
+    assert.equal(visible.payload, undefined);
+    assert.equal((await request(app).get('/api/v1/notifications/unread-count').set(b).expect(200)).body.data.count, before + 1);
+    await request(app).patch('/api/v1/notifications/' + oldNote._id + '/read').set(b).expect(404);
+    await request(app).delete('/api/v1/notifications/' + oldNote._id).set(b).expect(404);
+    await request(app).patch('/api/v1/notifications/read-all').set(b).expect(200);
+    assert.equal((await Notification.findById(oldNote._id)).readAt, null);
+    assert.equal((await Notification.findById(oldNote._id)).deletedAt, null);
+    assert.ok((await Notification.findById(goodNote._id)).readAt);
+    const posts = await request(app).get('/api/v1/users/me/posts?type=property&limit=100').set(a).expect(200);
+    assert.ok(posts.body.data.every(item => item.contentType === 'article'));
+    for (const path of ['/me/activity', '/me/reports', '/me/listings']) await request(app).get('/api/v1/users'+path).set(a).expect(404);
   });
 });
