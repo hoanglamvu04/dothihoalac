@@ -26,6 +26,13 @@
 - Gỡ liên kết profile tác giả/comment, link cũ trang 404/news tip; notification chỉ mở route tin/gửi tin/thông báo; SEO khu vực đổi sang tin tức. Thêm test newsroomScope. Chưa xác minh CI; còn backend/API, dữ liệu thông báo, contact/static/banner, sitemap/HTTP, staging.
 - PR #89 draft, không merge/deploy bán phần.
 
+### NW01B.1 — direct API and public discovery
+
+- Unmount public /community, /properties, /jobs, /drafts; gỡ public /users/:username. Source/controller/service và admin RBAC giữ nguyên.
+- Search HTTP article-only, từ chối legacy type/price filters, facet legacy không query; autocomplete article-only, no-store. Giữ search service mặc định cho kiểm thử/nghiệp vụ nội bộ. /system/home-feed dùng article list, trả keys legacy rỗng; /system/pages allowlist. Không đổi DB.
+- Đưa test newsroomScope vào CI; thêm unit/integration archive tests, chuyển E2E legacy assertions sang service nội bộ và thêm HTTP assertions 404/không lộ. Chưa xác minh CI commit này.
+- Còn NW01B.2 shared content endpoints, account data/notification/worker, contact/leads, taxonomy/banner/static content/media audit; NW01C sitemap/HTTP/staging. PR #89 draft, không merge/deploy bán phần.
+
 ## 0. 2026-11-30 — UI01–UI03: Urban Portal
 
 **Mốc đối chiếu trước thay đổi:** `912477abf86cba47970ef7da15ed7c967c055e19`. Branch `feat/dthl-ui01-03-urban-portal-20261130`.

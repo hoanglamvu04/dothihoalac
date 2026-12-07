@@ -4,7 +4,6 @@ import { requireAuth } from '../../middlewares/auth.middleware.js';
 import { validate } from '../../middlewares/validate.middleware.js';
 import asyncHandler from '../../utils/asyncHandler.js';
 import {
-  usernameParamSchema,
   updateProfileSchema,
   changeUsernameSchema,
   sessionParamSchema,
@@ -37,6 +36,6 @@ r.delete(
   requireAuth,
   asyncHandler(c.clearMySearchActivity),
 );
-r.get('/:username', validate(usernameParamSchema), asyncHandler(c.publicProfile));
+// Public member profiles are archived; authenticated profile/security routes remain.
 
 export default r;

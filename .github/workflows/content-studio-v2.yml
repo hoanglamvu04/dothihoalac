@@ -121,7 +121,7 @@ jobs:
           src/components/community/CommunitySocialEditor.jsx
           src/components/forms/PropertyGalleryUploader.jsx
       - name: Test article images and featured news
-        run: node --test tests/articleMedia.test.mjs tests/homeHero.test.mjs tests/propertyMap.test.mjs tests/sitemapOutputDir.test.mjs tests/savedSearchMatch.test.mjs tests/notificationNavigation.test.mjs tests/xhubWa002.test.mjs tests/searchQueryParams.test.mjs tests/searchActiveFilters.test.mjs tests/portalNavigation.test.mjs tests/homeMediaFallback.test.mjs
+        run: node --test tests/articleMedia.test.mjs tests/homeHero.test.mjs tests/propertyMap.test.mjs tests/sitemapOutputDir.test.mjs tests/savedSearchMatch.test.mjs tests/notificationNavigation.test.mjs tests/xhubWa002.test.mjs tests/searchQueryParams.test.mjs tests/searchActiveFilters.test.mjs tests/portalNavigation.test.mjs tests/homeMediaFallback.test.mjs tests/newsroomScope.test.mjs
 
       - name: Validate safe production sitemap refresh script
         run: bash -n scripts/refresh-sitemap-production.sh

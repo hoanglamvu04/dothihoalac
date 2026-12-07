@@ -2,6 +2,11 @@
 
 **Quy tắc:** nhật ký mới nhất trên cùng; không xóa lịch sử cũ; ghi link PR/commit/CI thật, không điền PASS khi chưa chạy. Mọi PR sửa code/config/workflow phải **cập nhật cùng PR file này + STATUS.md**.
 
+## 2026-12-07 — DTHL-NW01B.1 — Direct API and discovery isolation
+
+- Unmount 4 legacy routers và public profile, server search/suggest/article home-feed/slug allowlist; giữ service/DB cũ. Bổ sung test public contract + giữ assertions nội bộ E2E legacy search/related; chưa có CI ở thời điểm ghi.
+- NW01 vẫn IN_PROGRESS. Còn shared API/cache/worker/contact/banner/taxonomy và SEO/HTTP. Không merge/deploy bán phần.
+
 ## 2026-12-07 — DTHL-NW01A.2 — Account/link boundary
 
 - Giữ code cũ, bỏ route account hỗn hợp khỏi app cho tới khi có article-only policy; giữ tài khoản/bảo mật và thông báo, sửa liên kết tác giả/404/news tip/notification. Test newsroomScope chưa chạy. PR #89 draft, còn gate NW01B/C.

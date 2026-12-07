@@ -44,7 +44,7 @@ export function spellingSuggestion(value) {
   return best?.term || null;
 }
 
-export async function suggestSearch(input = '') {
+export async function suggestSearch(input = '', { articleOnly = false } = {}) {
   const q = String(input || '').trim().replace(/\s+/g, ' ');
   if (q.length > 60) throw new ApiError(422, 'Từ khóa gợi ý quá dài.', 'SEARCH_SUGGEST_TOO_LONG');
   if (q.length < 2) return { items: [], correction: null };
@@ -57,7 +57,7 @@ export async function suggestSearch(input = '') {
       .select('name slug').sort({ name: 1 }).limit(4).maxTimeMS(2500).lean(),
     Content.find({
       status: 'published', visibility: 'public', deletedAt: null,
-      contentType: { $in: Object.keys(PATHS) },
+      contentType: articleOnly ? 'article' : { $in: Object.keys(PATHS) },
       $or: [{ title: regex }, { summary: regex }],
     })
       .select('title slug contentType')

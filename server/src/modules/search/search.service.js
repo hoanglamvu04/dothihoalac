@@ -65,7 +65,7 @@ function buildAreaFilter(regex) {
   };
 }
 
-export async function search(query) {
+export async function search(query, { articleOnly = false } = {}) {
   const q = String(query.q || '').trim();
   if (q.length > 100) throw new ApiError(422, 'Từ khóa quá dài.', 'SEARCH_QUERY_TOO_LONG');
 
@@ -104,13 +104,14 @@ export async function search(query) {
     throw new ApiError(422, 'Từ khóa không hợp lệ.', 'SEARCH_QUERY_INVALID');
   }
   const regex = q ? vietnameseSearchRegex(q) : null;
-  const requestedType = String(query.type || 'all');
+  const requestedType = articleOnly ? 'article' : String(query.type || 'all');
   const sort = normalizeSort(query.sort);
   const searchesContent = requestedType === 'all' || CONTENT_TYPE_SET.has(requestedType);
   // Mongo text-index search is the fast path. A bounded, escaped Vietnamese
   // regex fallback handles prefix searches and older content that text search misses.
   const useTextIndex = Boolean(!propertyListingFilter && sort !== 'popular' && searchesContent && q && expanded === foldVietnamese(q) && expanded.length >= 2 && await Content.exists({
     status: 'published', visibility: 'public', deletedAt: null,
+    ...(articleOnly ? { contentType: 'article' } : {}),
     ...(area ? { primaryAreaId: area } : {}),
     $text: { $search: expanded },
   }));
@@ -157,13 +158,13 @@ export async function search(query) {
       : Promise.resolve(0);
 
   const contentFacetPromises = CONTENT_TYPES.map((contentType) =>
-    Content.countDocuments({ ...baseContentFilter, contentType }),
+    articleOnly && contentType !== 'article' ? Promise.resolve(0) : Content.countDocuments({ ...baseContentFilter, contentType }),
   );
 
-  const userTotalPromise = q ? User.countDocuments(userFilter) : Promise.resolve(0);
-  const areaTotalPromise = q ? Area.countDocuments(areaFilter) : Promise.resolve(0);
+  const userTotalPromise = q && !articleOnly ? User.countDocuments(userFilter) : Promise.resolve(0);
+  const areaTotalPromise = q && !articleOnly ? Area.countDocuments(areaFilter) : Promise.resolve(0);
 
-  const usersPromise = q && (requestedType === 'all' || requestedType === 'user')
+  const usersPromise = !articleOnly && q && (requestedType === 'all' || requestedType === 'user')
     ? User.find(userFilter)
         .select('username displayName emailVerifiedAt phoneVerifiedAt')
         .sort({ displayName: 1, username: 1, _id: 1 })
@@ -172,7 +173,7 @@ export async function search(query) {
         .lean()
     : Promise.resolve([]);
 
-  const areasPromise = q && (requestedType === 'all' || requestedType === 'area')
+  const areasPromise = !articleOnly && q && (requestedType === 'all' || requestedType === 'area')
     ? Area.find(areaFilter)
         .select('name slug areaType parentId description')
         .sort({ name: 1, _id: 1 })

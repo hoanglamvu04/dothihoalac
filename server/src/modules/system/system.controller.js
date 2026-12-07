@@ -1,18 +1,19 @@
 import * as s from './system.service.js';
-import { homeFeed as loadHomeFeed } from './homeFeed.service.js';
+import { list as listArticles } from '../articles/article.service.js';
+import { assertPublicStaticSlug } from '../../utils/newsroomPublicPolicy.js';
 import { sendCreated, sendSuccess } from '../../utils/apiResponse.js';
 import * as observability from './observability.service.js';
 import { discoveryOverview } from './discoveryOverview.service.js';
 
 export async function homeFeed(req, res) {
-  res.set(
-    'Cache-Control',
-    'public, max-age=30, stale-while-revalidate=300, stale-if-error=600',
-  );
-  return sendSuccess(res, { data: await loadHomeFeed() });
+  res.set('Cache-Control', 'no-store');
+  const [latest, planning] = await Promise.all([listArticles({ limit: 8 }), listArticles({ category: 'quy-hoach', limit: 4 })]);
+  // Preserve the response envelope for old clients without querying or returning archived cards.
+  return sendSuccess(res, { data: { articles: [...latest.items, ...planning.items], community: [], properties: [], jobs: [] } });
 }
 
 export async function page(req, res) {
+  assertPublicStaticSlug(req.params.slug);
   return sendSuccess(res, { data: await s.page(req.params.slug) });
 }
 

@@ -386,7 +386,7 @@ test('MongoDB E2E: saved searches, index constraints, tenant isolation, alerts',
     assert.equal(report.status, 'PASS');
   });
 
-  await t.test('public autocomplete cannot leak private titles and property filters return exact pages', async () => {
+  await t.test('newsroom public discovery excludes archived listings; internal legacy search retains correct filters', async () => {
     const publishedAt = new Date(Date.now() - 2000);
     const fixtures = await Content.insertMany([
       {
@@ -422,7 +422,11 @@ test('MongoDB E2E: saved searches, index constraints, tenant isolation, alerts',
     ]);
     const fromPublic = await request(app).get('/api/v1/search/suggest')
       .query({ q: 'Đất nền Thạch Thất' }).expect(200);
-    assert.ok(fromPublic.body.data.items.some((entry) => entry.label.includes('hai tỷ')));
+    assert.ok(fromPublic.body.data.items.every((entry) => !entry.label.includes('hai tỷ') && entry.type !== 'property'));
+    const { suggestSearch } = await import('../../src/modules/search/search.suggestions.js');
+    const legacySuggestions = await suggestSearch('Đất nền Thạch Thất');
+    assert.ok(legacySuggestions.items.some((entry) => entry.label.includes('hai tỷ')));
+    assert.ok(legacySuggestions.items.every((entry) => !entry.label.includes('Mật danh riêng')));
     assert.ok(fromPublic.body.data.items.every((entry) =>
       entry.href.startsWith('/') && !entry.label.includes('Mật danh riêng')));
 
@@ -435,25 +439,27 @@ test('MongoDB E2E: saved searches, index constraints, tenant isolation, alerts',
 
     // No keyword/area: filter-only searches must work and exclude private and
     // out-of-range listings without loading a capped subset into memory.
-    const filtered = await request(app).get('/api/v1/search').query({
-      type: 'property', minPrice: '1000000000', maxPrice: '3000000000',
-      minArea: '100', maxArea: '200', propertyType: 'land',
-      sort: 'price_asc', limit: 10,
-    }).expect(200);
-    assert.equal(filtered.body.data.contents.length, 1);
-    assert.equal(filtered.body.data.contents[0].slug, 'v2-search-sale-two-billion');
-    assert.equal(filtered.body.meta.total, 1);
-    assert.equal(filtered.body.data.contents[0].bodyText, undefined);
-    assert.equal(filtered.body.data.contents[0].listing, undefined);
-    assert.equal(filtered.body.data.contents[0].contactPhone, undefined);
-
-    const invalid = await request(app).get('/api/v1/search')
-      .query({ type: 'property', minPrice: 400, maxPrice: 200 }).expect(422);
-    assert.equal(invalid.body.code, 'SEARCH_FILTER_RANGE');
-
-    const byTime = await request(app).get('/api/v1/search')
-      .query({ q: 'Đất nền Thạch Thất', type: 'property', days: 7 }).expect(200);
-    assert.ok(byTime.body.data.contents.some((item) => item.slug === 'v2-search-sale-two-billion'));
+    const { search } = await import('../../src/modules/search/search.service.js');
+    const filters = { type: 'property', minPrice: '1000000000', maxPrice: '3000000000', minArea: '100', maxArea: '200', propertyType: 'land', sort: 'price_asc', limit: 10 };
+    await request(app).get('/api/v1/search').query(filters).expect(404);
+    await request(app).get('/api/v1/search').set(a).query(filters).expect(404);
+    const filtered = await search(filters);
+    assert.equal(filtered.items.length, 1);
+    assert.equal(filtered.items[0].slug, 'v2-search-sale-two-billion');
+    assert.equal(filtered.meta.total, 1);
+    assert.equal(filtered.items[0].bodyText, undefined);
+    assert.equal(filtered.items[0].listing, undefined);
+    assert.equal(filtered.items[0].contactPhone, undefined);
+    await assert.rejects(() => search({type:'property',minPrice:400,maxPrice:200}), error => error.code === 'SEARCH_FILTER_RANGE');
+    const byTime = await search({q:'Đất nền Thạch Thất',type:'property',days:7});
+    assert.ok(byTime.items.some(item=>item.slug==='v2-search-sale-two-billion'));
+    const publicNews = await request(app).get('/api/v1/search').query({q:'Đất nền Thạch Thất',type:'all'}).expect(200);
+    assert.ok(publicNews.body.data.contents.every(item=>item.contentType==='article'));
+    assert.equal(publicNews.body.data.facets.property,0);
+    assert.equal(publicNews.body.data.facets.community,0);
+    assert.equal(publicNews.body.data.facets.job,0);
+    assert.equal(publicNews.body.data.facets.user,0);
+    assert.deepEqual(publicNews.body.data.users,[]);
   });
 
   await t.test('on-demand saved-search preview does not create implicit search-history events', async () => {
@@ -461,7 +467,7 @@ test('MongoDB E2E: saved searches, index constraints, tenant isolation, alerts',
       userId: userB._id, activityType: 'search',
     });
     await request(app).get('/api/v1/search').set(b).query({
-      q: 'Đất nền Thạch Thất', type: 'property',
+      q: 'Đất nền Thạch Thất', type: 'article',
       preview: 'saved-search', sort: 'newest',
     }).expect(200);
     const after = await UserActivity.countDocuments({
@@ -471,9 +477,10 @@ test('MongoDB E2E: saved searches, index constraints, tenant isolation, alerts',
   });
 
   await t.test('related properties only return active published public cards without contact PII', async () => {
-    const response = await request(app)
-      .get('/api/v1/properties/v2-search-sale-two-billion/related').expect(200);
-    const cards = response.body.data || [];
+    await request(app).get('/api/v1/properties/v2-search-sale-two-billion/related').expect(404);
+    await request(app).get('/api/v1/properties/v2-search-sale-two-billion/related').set(a).expect(404);
+    const { relatedProperties } = await import('../../src/modules/properties/property.related.service.js');
+    const cards = await relatedProperties('v2-search-sale-two-billion');
     assert.ok(cards.some((entry) => entry.slug === 'v2-search-sale-four-billion'));
     assert.ok(cards.every((entry) =>
       entry.slug !== 'v2-search-private-secret' &&
