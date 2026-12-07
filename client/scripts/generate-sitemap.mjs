@@ -16,15 +16,8 @@ const SKIP_DYNAMIC_FETCH =
 const STATIC_ROUTES = [
   { path: '/', priority: '1.0', changefreq: 'daily' },
   { path: '/tin-tuc', priority: '0.9', changefreq: 'hourly' },
-  { path: '/cong-dong', priority: '0.9', changefreq: 'hourly' },
-  { path: '/bat-dong-san', priority: '0.9', changefreq: 'hourly' },
-  { path: '/viec-lam', priority: '0.9', changefreq: 'hourly' },
   { path: '/gioi-thieu', priority: '0.7', changefreq: 'monthly' },
   { path: '/lien-he', priority: '0.6', changefreq: 'monthly' },
-  { path: '/tu-van-kien-truc', priority: '0.6', changefreq: 'monthly' },
-  { path: '/uoc-tinh-chi-phi-xay-dung', priority: '0.6', changefreq: 'monthly' },
-  { path: '/tim-homestay', priority: '0.5', changefreq: 'monthly' },
-  { path: '/dat-villa', priority: '0.5', changefreq: 'monthly' },
   { path: '/dieu-khoan-su-dung', priority: '0.2', changefreq: 'yearly' },
   { path: '/chinh-sach-quyen-rieng-tu', priority: '0.2', changefreq: 'yearly' },
   { path: '/quy-dinh-dang-bai', priority: '0.2', changefreq: 'yearly' },
@@ -229,11 +222,8 @@ const apiBase = normalizeApiBase();
 console.log(`[sitemap] Site: ${SITE_ORIGIN}`);
 console.log(`[sitemap] API: ${apiBase || 'disabled'}`);
 
-const [articles, community, properties, jobs, areas] = await Promise.all([
+const [articles, areas] = await Promise.all([
   safeCollection(apiBase, '/articles', 'news'),
-  safeCollection(apiBase, '/community', 'community'),
-  safeCollection(apiBase, '/properties', 'properties'),
-  safeCollection(apiBase, '/jobs', 'jobs'),
   fetchAreas(apiBase),
 ]);
 
@@ -246,9 +236,11 @@ const sitemapSets = {
     lastmod: item.updatedAt || '',
   })),
   news: articles.map((item) => dynamicEntry('/tin-tuc', item, '0.8')),
-  community: community.map((item) => dynamicEntry('/cong-dong', item, '0.7')),
-  properties: properties.map((item) => dynamicEntry('/bat-dong-san', item, '0.8')),
-  jobs: jobs.map((item) => dynamicEntry('/viec-lam', item, '0.8')),
+  // Overwrite any previously deployed legacy split sitemap with an empty urlset.
+  // Compatibility files are not public content routes and contain no indexed URLs.
+  community: [],
+  properties: [],
+  jobs: [],
 };
 
 const allEntries = uniqueEntries(Object.values(sitemapSets).flat());

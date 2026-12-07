@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { isArchivedPath } from '../src/utils/newsroomScope.mjs';
 
 const currentFile = fileURLToPath(import.meta.url);
 // A custom output directory permits atomic refreshes without modifying Git files.
@@ -58,7 +59,7 @@ const status = JSON.parse(
 );
 const counts = status?.counts || {};
 
-if (Number(counts.pages || 0) < 8) {
+if (Number(counts.pages || 0) < 7) {
   throw new Error(`[seo] Too few static pages in sitemap: ${counts.pages || 0}.`);
 }
 
@@ -70,20 +71,11 @@ if (Number(counts.total || 0) < Number(counts.pages || 0) + Number(counts.areas 
   throw new Error(`[seo] Combined sitemap total is invalid: ${counts.total || 0}.`);
 }
 
-if (strict) {
-  for (const key of ['news', 'community', 'properties']) {
-    if (Number(counts[key] || 0) < 1) {
-      throw new Error(
-        `[seo] Strict sitemap validation failed: ${key} has no dynamic URLs.`,
-      );
-    }
-  }
-
-  if (Number(counts.jobs || 0) < 1) {
-    console.warn(
-      '[seo] Jobs sitemap has no dynamic URLs; keeping the public /viec-lam route only.',
-    );
-  }
+if (strict && Number(counts.news || 0) < 1) {
+  throw new Error('[seo] Strict sitemap validation failed: news has no dynamic URLs.');
+}
+for (const key of ['community', 'properties', 'jobs']) {
+  if (Number(counts[key] || 0) !== 0) throw new Error(`[seo] Archived sitemap count must be zero: ${key}`);
 }
 
 const privatePrefixes = [
@@ -98,26 +90,38 @@ const privatePrefixes = [
   '/xac-thuc-email',
   '/xac-thuc-so-dien-thoai',
   '/tim-kiem',
-  '/cong-dong/create',
+  '/gui-tin',
 ];
 
-for (const prefix of privatePrefixes) {
-  if (sitemap.includes(`${siteOrigin}${prefix}`)) {
-    throw new Error(`[seo] Private/noindex route leaked into sitemap.xml: ${prefix}`);
-  }
-}
-
-for (const requiredRoute of ['/', '/tin-tuc', '/cong-dong', '/bat-dong-san', '/viec-lam']) {
-  const expected = `${siteOrigin}${requiredRoute}`;
-  if (!sitemap.includes(`<loc>${expected}</loc>`)) {
-    throw new Error(`[seo] sitemap.xml is missing required URL: ${expected}`);
-  }
-}
-
-for (const file of diagnosticFiles) {
+for (const file of ['sitemap.xml', ...diagnosticFiles]) {
   const xml = await readFile(path.join(publicDir, file), 'utf8');
   if (!xml.includes('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">')) {
     throw new Error(`[seo] ${file} is not a valid urlset.`);
+  }
+  const locations = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)];
+  if (['sitemap-community.xml', 'sitemap-properties.xml', 'sitemap-jobs.xml'].includes(file) && locations.length) {
+    throw new Error(`[seo] Archived sitemap must contain zero URLs: ${file}`);
+  }
+  for (const [, location] of locations) {
+    const url = new URL(location.replaceAll('&amp;', '&'));
+    let route;
+    try { route = decodeURIComponent(url.pathname).toLowerCase().replace(/\/+$/, '') || '/'; }
+    catch { throw new Error(`[seo] Invalid URL in ${file}: ${location}`); }
+    if (url.origin !== new URL(siteOrigin).origin || url.search || url.hash ||
+      isArchivedPath(route) || privatePrefixes.some(prefix => route === prefix || route.startsWith(prefix + '/'))) {
+      throw new Error(`[seo] Archived/private/noncanonical URL in ${file}: ${location}`);
+    }
+    const staticRoutes = ['/', '/tin-tuc', '/gioi-thieu', '/lien-he', '/dieu-khoan-su-dung', '/chinh-sach-quyen-rieng-tu', '/quy-dinh-dang-bai'];
+    if (!staticRoutes.includes(route) && !/^\/(?:tin-tuc|khu-vuc)\/[^/]+$/.test(route)) {
+      throw new Error(`[seo] Unexpected public URL in ${file}: ${location}`);
+    }
+  }
+}
+
+for (const requiredRoute of ['/', '/tin-tuc', '/gioi-thieu', '/lien-he', '/dieu-khoan-su-dung', '/chinh-sach-quyen-rieng-tu', '/quy-dinh-dang-bai']) {
+  const expected = `${siteOrigin}${requiredRoute}`;
+  if (!sitemap.includes(`<loc>${expected}</loc>`)) {
+    throw new Error(`[seo] sitemap.xml is missing required URL: ${expected}`);
   }
 }
 

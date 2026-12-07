@@ -33,6 +33,12 @@
 - Đưa test newsroomScope vào CI; thêm unit/integration archive tests, chuyển E2E legacy assertions sang service nội bộ và thêm HTTP assertions 404/không lộ. Chưa xác minh CI commit này.
 - Còn NW01B.2 shared content endpoints, account data/notification/worker, contact/leads, taxonomy/banner/static content/media audit; NW01C sitemap/HTTP/staging. PR #89 draft, không merge/deploy bán phần.
 
+### NW01C.1 — news-only sitemap
+
+- CI của NW01B.1 trên SHA `9380861b22dadd6a68fbbec3358eb2bb538b4b71` đã SUCCESS cả ba: [frontend](https://github.com/hoanglamvu04/dothihoalac/actions/runs/47788362574), [application](https://github.com/hoanglamvu04/dothihoalac/actions/runs/47788362559), [Code Notes](https://github.com/hoanglamvu04/dothihoalac/actions/runs/47788362671).
+- Generator chỉ fetch articles và taxonomy, 7 static pages; legacy split sitemap giữ file rỗng để ghi đè URL đã deploy trước đây. Validator chặn archived/private/noncanonical routes ở cả combined và split, giữ strict news; test thêm trường hợp stale split. Chưa xác minh CI của commit mới.
+- NW01 còn shared endpoint/worker/contact/CMS/banner/taxonomy/account audit và HTTP 404/410 thật trên staging; PR #89 draft, không merge/deploy bán phần.
+
 ## 0. 2026-11-30 — UI01–UI03: Urban Portal
 
 **Mốc đối chiếu trước thay đổi:** `912477abf86cba47970ef7da15ed7c967c055e19`. Branch `feat/dthl-ui01-03-urban-portal-20261130`.

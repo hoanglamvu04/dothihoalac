@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -47,4 +47,21 @@ test('sitemap generation and strict validator can share an isolated staging dire
   assert.ok(metadata.dynamicFetchSkipped);
   assert.equal(metadata.counts.news, 0);
   assert.ok(metadata.counts.areas >= 6);
+  assert.equal(metadata.counts.pages, 7);
+  for (const group of ['community', 'properties', 'jobs']) {
+    assert.equal(metadata.counts[group], 0);
+    assert.doesNotMatch(readFileSync(path.join(outputDir, `sitemap-${group}.xml`), 'utf8'), /<loc>/);
+  }
+  assert.doesNotMatch(xml, /\/(?:cong-dong|bat-dong-san|viec-lam|gui-tin|tim-homestay|dat-villa|tu-van)(?:<|\/)/);
+
+  // Even if the combined sitemap is clean, fail closed on a stale split.
+  const archivedFile = path.join(outputDir, 'sitemap-properties.xml');
+  const empty = readFileSync(archivedFile, 'utf8');
+  writeFileSync(archivedFile, empty.replace('</urlset>', '<url><loc>https://dothihoalac.vn/bat-dong-san/old</loc></url></urlset>'));
+  const stale = spawnSync(process.execPath, ['scripts/verify-sitemap.mjs'], {
+    cwd: clientDir, env, timeout: 20000, encoding: 'utf8',
+  });
+  assert.notEqual(stale.status, 0);
+  assert.match(stale.stderr, /Archived sitemap must contain zero URLs/);
+
 });

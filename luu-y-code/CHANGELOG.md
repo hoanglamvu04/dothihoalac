@@ -2,6 +2,11 @@
 
 **Quy tắc:** nhật ký mới nhất trên cùng; không xóa lịch sử cũ; ghi link PR/commit/CI thật, không điền PASS khi chưa chạy. Mọi PR sửa code/config/workflow phải **cập nhật cùng PR file này + STATUS.md**.
 
+## 2026-12-07 — DTHL-NW01C.1 — Sitemap news-only
+
+- Gỡ URL và API fetch legacy khỏi sitemap; giữ ba split XML rỗng để ghi đè file cũ, thêm validator kiểm tra từng file và test stale split. Static sitemap chỉ còn các trang tin/chính sách hợp lệ.
+- CI B.1 tại `9380861` PASS: frontend 47788362574, application 47788362559, notes 47788362671. Chưa xác minh commit sitemap mới. Shared APIs và staging/HTTP gate vẫn mở; PR #89 draft.
+
 ## 2026-12-07 — DTHL-NW01B.1 — Direct API and discovery isolation
 
 - Unmount 4 legacy routers và public profile, server search/suggest/article home-feed/slug allowlist; giữ service/DB cũ. Bổ sung test public contract + giữ assertions nội bộ E2E legacy search/related; chưa có CI ở thời điểm ghi.
