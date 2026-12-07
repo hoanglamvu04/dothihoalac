@@ -1,0 +1,67 @@
+# DTHL NEWSROOM V1 — Định hướng sản phẩm chính thức
+
+**Chốt với chủ dự án: 07/12/2026 (UTC+07).**  
+**Repository:** hoanglamvu04/dothihoalac. **Website:** https://dothihoalac.vn/  
+**Mốc code trước tái định hướng:** `f7a8dc88f15eb6fd6d46a575d14917546ac2c63d` (PR #87).  
+**Trạng thái:** định hướng được chốt; chuyển đổi runtime chưa bắt đầu.  
+**Ưu tiên:** tài liệu này và roadmap NEWSROOM mới nhất thay thế định hướng Urban Portal đa dịch vụ; lịch sử UI01–UI13 được giữ để tham khảo, không tự tiếp tục kế hoạch cũ.
+
+## 1. Sản phẩm
+
+Đô Thị Hòa Lạc là nền tảng thông tin địa phương tập trung vào tin tức, quy hoạch, hạ tầng, đời sống và phát triển Hòa Lạc/vùng lân cận. Trải nghiệm tham chiếu là trang tin biên tập chuyên nghiệp, không phải marketplace hoặc mạng xã hội. Không sao chép nhận diện của báo khác hoặc tự nhận tư cách cơ quan báo chí. Xác minh phạm vi giấy phép, quyền nguồn và quyền sử dụng ảnh trước khi mở các luồng nội dung mới.
+
+- Tin tức là sản phẩm chính; giao diện trang chủ dành đại đa số diện tích (mục tiêu 85–90% trở lên) cho nội dung tin, chuyên mục, chủ đề và ảnh/video.
+- Không hiển thị intro quảng bá, lưới 6 dịch vụ, luồng rao vặt, việc làm, cộng đồng hoặc CTA dịch vụ trên trang chủ.
+- Ba trụ cột khác biệt: Quy hoạch, Hạ tầng, Khoa học & Công nghệ. Tin tức bám thực tế địa phương, ghi nguồn, ngày sự kiện và ngày đăng; không tạo thông tin, hình ảnh hoặc lượt xem giả.
+- Giữ logo/nhận diện hiện có, màu xanh đậm/đỏ tiết chế; nền đọc sáng, ảnh rõ, đường phân cách mảnh, ít card đổ bóng/bo góc lớn. Giữ quy chuẩn chữ mobile 16px cho title cùng cấp và 12px metadata theo PR #86; tạo phân cấp bằng vị trí, khoảng cách, weight, không ép viết hoa hoặc phóng chữ quá mức. Ảnh thiếu/lỗi dùng minh họa được ghi rõ, không lấy ảnh địa điểm/công trình không liên quan.
+
+## 2. Phạm vi công khai mới và lưu trữ module
+
+**Giữ:** trang chủ, danh sách tin, bài viết, chuyên mục, tìm kiếm tin, hồ sơ chủ đề/dự án dạng biên tập, ảnh/video; giới thiệu, liên hệ, chính sách. Giữ đăng nhập, khôi phục tài khoản, bảo mật và các phần tài khoản cần thiết phục vụ đọc tin; giữ luồng gửi thông tin tới biên tập (không tự xuất bản), CMS, SEO, media, RBAC, kiểm duyệt, audit, Google Workspace và consent X-HUB.
+
+**Ngừng công khai:** cộng đồng/mạng xã hội, sàn rao bán/cho thuê, tuyển dụng, hồ sơ thành viên công khai, content studio/đăng bài đa loại, landing dịch vụ tư vấn/xây dựng/homestay/villa và các view cá nhân chỉ phục vụ module ngừng hoạt động. Bất động sản với tư cách **chuyên mục bài viết thị trường** vẫn được phát triển dưới /tin-tuc, không phải sàn /bat-dong-san. Liên kết website độc lập (ví dụ HOLA Maps, Kiến trúc Hòa Lạc) không phải route nội bộ; không đưa lại các khối dịch vụ vào luồng tin, chỉ cân nhắc liên kết phụ tách biệt theo phê duyệt.
+
+**ARCHIVED_DORMANT (quy ước bắt buộc):**
+1. Giữ file source/component/service/model, database, lịch sử Git; không xóa bản ghi, không drop collection/index, không xóa file media hàng loạt, không tự chuyển quyền riêng tư của dữ liệu.
+2. Gỡ import/lazy import/prefetch và khai báo route của trang ngừng hoạt động khỏi App.jsx và shell công khai; không dùng display:none, không giữ route ẩn rồi cho truy cập trực tiếp; không tự bật lại bằng query/hash/tài khoản thông thường.
+3. Gỡ mọi liên kết nội bộ tới URL đã archive trong menu desktop/mobile, footer, home, search/suggest/facets, hồ sơ/tài khoản, tin liên quan, 404, breadcrumb, thông báo, banner, nội dung CMS và route enhancements. Dữ liệu lịch sử có thể giữ nội bộ nhưng không trỏ ra route chết. Không sửa nội dung bài viết hàng loạt khi chưa có quy trình review.
+4. Dừng public API đọc/ghi của module archive, loại dữ liệu khỏi API tổng hợp, cache, autocomplete, faceted search, related/recommendations, profile, public static pages, background notification/alert phát sinh từ loại nội dung cũ. Kiểm tra không bypass bằng slug/id, filter, đăng nhập thường hoặc endpoint dùng chung. Giữ service/model và quyền admin nội bộ thật sự cần thiết; module admin cũ không cần vận hành thì gỡ route/nav admin, không gỡ RBAC hoặc tự mở lại endpoint. API dùng chung cho bài viết/biên tập phải được kiểm tra theo contentType, không chặn cả router dùng chung.
+5. Dọn sitemap tổng + sitemap con + file sitemap đang phục vụ + job refresh; bỏ URL cũ khỏi canonical, schema, feed, link. URL cũ trả HTTP 404/410 phù hợp tại origin/CDN (SPA 404/noindex chỉ là lớp UI, chưa đủ). Không redirect đại trà sang trang chủ hoặc chỉ robots Disallow; chỉ 301 khi có nội dung tương đương thực sự và được duyệt. Giữ URL bài viết thật, canonical, nguồn và metadata. Không xóa hay purge media/CDN chưa được phê duyệt; kiểm kê URL tài sản cũ nếu cần ngừng truy cập tài sản trực tiếp.
+6. Dùng một hợp đồng phạm vi thống nhất và test chống hồi quy. Không phát hành phần gỡ route mà vẫn quảng bá route chết, hoặc gỡ link nhưng API vẫn công khai. Chuyển đổi phải qua gate NW01; thực hiện trên branch, chỉ release sau kiểm tra UI/API/SEO cùng nhau.
+
+Chi tiết kiểm kê mã nguồn: [NEWSROOM_LEGACY_MATRIX.md](NEWSROOM_LEGACY_MATRIX.md).
+
+## 3. Hệ thống chuyên mục
+
+Bản đề xuất taxonomy V1 (slug bên dưới là đề xuất, chưa tạo dữ liệu). Xác minh category thực tế và mapping trước khi đổi slug. Không tạo liên kết đến category chưa tồn tại; không đổi/xóa category gốc hoặc URL tin đang được index.
+
+| Chuyên mục | Slug đề xuất | Nội dung |
+| --- | --- | --- |
+| Mới nhất | /tin-tuc (sort mới nhất theo contract hiện có) | Tin cập nhật |
+| Thời sự | thoi-su | Chính sách, thông báo, đời sống địa phương |
+| Quy hoạch | quy-hoach (đã thấy dùng trong source) | Quy hoạch, sử dụng đất, phát triển đô thị |
+| Hạ tầng | ha-tang | Giao thông, công trình, tiến độ |
+| Kinh tế | kinh-te | Doanh nghiệp, đầu tư, thương mại |
+| Bất động sản | bat-dong-san | Bài phân tích thị trường/dự án, không rao vặt |
+| Khoa học & Công nghệ | khoa-hoc-cong-nghe | Khu công nghệ cao, nghiên cứu |
+| Giáo dục | giao-duc | Trường học, đại học, sinh viên |
+| Đời sống | doi-song | Dân cư, y tế, văn hóa |
+| Khám phá | kham-pha | Cảnh quan, ẩm thực, du lịch |
+| Ảnh & Video | anh-video | Phóng sự ảnh/video, quyền sử dụng được xác minh |
+
+Menu desktop/mobile lấy từ taxonomy đã kiểm chứng + navigation contract; tìm kiếm tin và tài khoản nhỏ gọn. Tiện ích cũ không mặc nhiên có menu mới. Các chuyên mục có URL /tin-tuc?category=<slug> cho tới khi duyệt route/canonical mới; tránh nhân đôi URL.
+
+## 4. Trải nghiệm công khai mục tiêu
+
+- Header kiểu trang tin: logo, tìm kiếm, mục Mới nhất, menu chuyên mục; thông tin thời gian nếu hiển thị phải lấy đúng múi giờ. Không ưu tiên Đăng bài rao vặt. Mobile ưu tiên đọc, menu/chuyên mục/tìm kiếm; không giữ bottom nav mạng xã hội.
+- Home: tin chính (ảnh, title, tóm tắt), dòng tin mới theo thời gian, Quy hoạch & Hạ tầng, Kinh tế & BĐS, Khoa học & Giáo dục, Đời sống & Khám phá, Ảnh & Video; có tin đọc nhiều nếu số liệu thật. Mỗi bài link canonical, ưu tiên dữ liệu thật; chống trùng giữa các khối, trạng thái rỗng/lỗi/tải hợp lý, không placeholder trắng.
+- Tin/chuyên mục: bộ lọc ngắn gọn theo taxonomy/khu vực/thời gian, phân trang, ảnh fallback, metadata đồng nhất; tìm kiếm chỉ nội dung tin.
+- Bài viết: headline, sapo, nguồn/biên tập, ngày đăng/cập nhật, ảnh & chú thích/quyền sử dụng, nội dung đọc thoáng, related articles, chia sẻ, tin đính chính; không lẫn card rao vặt.
+- CMS: dashboard biên tập, nháp/chờ duyệt/xuất bản theo RBAC; ghim tin, hẹn giờ xuất bản, nguồn tin, hồ sơ chủ đề/dự án, SEO, lịch sử chỉnh sửa; đánh giá hiện trạng trước khi thêm chức năng trùng. Không tự thay đổi quyền publish.
+- Hệ thống dịch vụ và dữ liệu lịch sử vẫn ở code, không phải feature công khai. Khôi phục một module chỉ bằng task riêng, approval và kiểm thử lại quyền, route, API, SEO.
+
+## 5. Nghiệm thu phát hành
+
+NW01 là nền tảng: không có route UI hợp lệ tới archive; không còn public discovery/API của loại đã archive; sitemap chính/phụ không có URL archive; kiểm tra logged-out, user thường, admin được phân quyền; kiểm tra direct URL và cache; build/lint, test hồi quy bài viết, auth/RBAC, CMS, X-HUB; browser mobile 320/360/390/768 và desktop 1024/1440; kiểm tra HTTP thật tại staging và production sau duyệt. Không đánh dấu PASS nếu chỉ đọc code. Không bật saved-search alerts/X-HUB trái release gates hiện có. Giữ rollback về release trước; không tự deploy production.
+
+Xem thứ tự và trạng thái các đợt tại [ROADMAP.md](ROADMAP.md#newsroom-v1--lộ-trình-hiện-hành), bằng chứng tại [STATUS.md](STATUS.md), nhật ký tại [CHANGELOG.md](CHANGELOG.md).

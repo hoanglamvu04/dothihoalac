@@ -2,6 +2,13 @@
 
 **Quy tắc:** nhật ký mới nhất trên cùng; không xóa lịch sử cũ; ghi link PR/commit/CI thật, không điền PASS khi chưa chạy. Mọi PR sửa code/config/workflow phải **cập nhật cùng PR file này + STATUS.md**.
 
+## 2026-12-07 — DTHL-NW00 — Chốt NEWSROOM V1 và kiểm kê legacy
+
+- Chủ dự án chốt chuyển DTHL từ cổng đa dịch vụ sang nền tảng tin tức địa phương. Code/dữ liệu cũ bảo tồn nhưng sẽ gỡ route/import/link/public API/discovery/sitemap theo NW01; không xóa database.
+- Base `f7a8dc88f15eb6fd6d46a575d14917546ac2c63d`; branch `docs/dthl-newsroom-v1-20261207`; thêm NEWSROOM_V1 và NEWSROOM_LEGACY_MATRIX, đưa roadmap mới NW00–NW13 lên đầu, cập nhật AGENTS/README/STATUS/HANDOFF. Kế hoạch UI cũ lưu lịch sử.
+- Source audit: App.jsx, PrimaryNavigation, MobileBottomNav, SiteFooter, SiteHeader, PublicLayout, HomePage, SearchPage, AreaPage, ArticleDetail, NotFound, AccountLayout, server routes/homeFeed/search, sitemap generator/verifier/refresh. Đã xác nhận vẫn còn legacy links/routes/API; chưa xử lý runtime.
+- CI main của #87 (47783141785, 47783141797, 47783141773) đều success; NW00 chỉ tài liệu, chưa chạy test mới và không deploy. NW01 là bước tiếp theo; kiểm tra phạm vi public end-to-end và release gates.
+
 ## 2026-12-07 — DTHL-UI03-COMPACT — Bỏ intro và lưới hệ sinh thái trên Home
 - Base `d665ac21cee94081a436cbfe7b2014fa085698d2`, branch `fix/dthl-ui03-simplify-home-20261207`. Xóa hai khối được khoanh đỏ trên cả desktop/mobile và dọn import/CSS không còn dùng. Tiêu điểm hôm nay đứng đầu, tiếp theo là tiêu điểm phát triển đô thị/việc làm như bố cục hiện hành.
 - Không xóa trang hay chức năng: vẫn có liên kết HOLA Maps/Kiến trúc trong điều hướng/footer, giữ các luồng và ảnh fallback. Không thay backend/API/DB.

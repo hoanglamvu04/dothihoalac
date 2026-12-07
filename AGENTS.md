@@ -2,6 +2,11 @@
 
 **Đây là quy ước làm việc trong repository `hoanglamvu04/dothihoalac`.** Thư mục chuẩn quản lý tiến độ là [`luu-y-code/`](luu-y-code/README.md) (tên hiển thị: **LƯU Ý CODE**).
 
+## Định hướng sản phẩm hiện hành (bắt buộc)
+
+Từ 07/12/2026, **DTHL NEWSROOM V1** là hướng phát triển chính thức thay cho Urban Portal đa dịch vụ. Đọc trước [NEWSROOM_V1](luu-y-code/NEWSROOM_V1.md) và [NEWSROOM_LEGACY_MATRIX](luu-y-code/NEWSROOM_LEGACY_MATRIX.md), sau đó đọc ROADMAP mục Newsroom. Không tự tiếp tục UI04–UI13 cũ.
+Giữ source và dữ liệu legacy; loại route/import/link/public API/discovery/sitemap theo NW01, không xóa dữ liệu hoặc chỉ ẩn CSS. Chưa nghiệm thu NW01 thì không tự phát hành runtime chuyển đổi.
+
 ## Trước khi sửa code
 
 1. Đọc lần lượt [README](luu-y-code/README.md), [STATUS](luu-y-code/STATUS.md), [ROADMAP](luu-y-code/ROADMAP.md), [HANDOFF](luu-y-code/HANDOFF.md), [VPS_COMMANDS](luu-y-code/VPS_COMMANDS.md) và các mục mới nhất của [CHANGELOG](luu-y-code/CHANGELOG.md).

@@ -2,6 +2,10 @@
 
 > Mọi phiên AI mới phải đọc file này và [AGENTS.md](../AGENTS.md). Tài liệu ở GitHub giúp chuyển giao giữa các phiên ChatGPT; **không phải bộ nhớ tự đồng bộ ngoài repo**.
 
+## 0. Bắt buộc — định hướng mới từ 07/12/2026
+
+Đọc [NEWSROOM_V1.md](NEWSROOM_V1.md), [NEWSROOM_LEGACY_MATRIX.md](NEWSROOM_LEGACY_MATRIX.md) rồi ROADMAP phần Newsroom và STATUS. **DTHL-NW01 là nhiệm vụ tiếp theo**, không làm UI04 theo hướng portal cũ. Bảo tồn source/DB nhưng gỡ các module cũ khỏi route/import/prefetch/link công khai, public API, discovery, sitemap và HTTP. Không phát hành bán phần, không phá CMS/auth/RBAC, không xóa dữ liệu. Giữ định hướng tin tức là trung tâm; chỉ phục hồi module archive nếu được duyệt riêng. Cập nhật tiến độ đúng evidence sau mỗi PR.
+
 ## 1. Ngữ cảnh dự án
 
 - Repo: [hoanglamvu04/dothihoalac](https://github.com/hoanglamvu04/dothihoalac), website Đô Thị Hòa Lạc.
