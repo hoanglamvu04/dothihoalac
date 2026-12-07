@@ -2,6 +2,10 @@
 
 **Quy tắc:** nhật ký mới nhất trên cùng; không xóa lịch sử cũ; ghi link PR/commit/CI thật, không điền PASS khi chưa chạy. Mọi PR sửa code/config/workflow phải **cập nhật cùng PR file này + STATUS.md**.
 
+## 2026-12-08 — DTHL-NW06A — Public discovery backend
+
+- Real positive-view popular lists, taxonomy-aware bounded related ranking, unknown tag fails closed, thumbnail visibility filter, new server/Mongo tests. NW04/NW05 CI PASS. NW06 UI/cache pending; PR #91 draft.
+
 ## 2026-12-08 — DTHL-NW05 — Reader and attribution
 
 - New reading layout, source, Vietnam timestamps, tags, cover and comments/share preserved; preview private/noindex/no tracking, public detail excludes CMS connector fields and views do not modify updatedAt. Tests added, CI pending. PR #91 draft, no release.

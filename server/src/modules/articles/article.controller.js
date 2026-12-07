@@ -219,6 +219,7 @@ export async function detail(req, res) {
 }
 
 export async function related(req, res) {
+  res.set('Cache-Control', 'no-store');
   return sendSuccess(res, { data: await relatedArticles(req.params.slug) });
 }
 

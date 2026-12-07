@@ -141,11 +141,16 @@ export async function listPublicArticles(query = {}) {
     };
   }
 
+  if (splitValues(query.tag).length && !tagIds.length) {
+    return { items: [], meta: buildPaginationMeta({ page, limit, total: 0 }) };
+  }
+
   const filter = {
     contentType: 'article',
     status: 'published',
     visibility: 'public',
     deletedAt: null,
+    ...(query.sort === 'popular' ? { viewCount: { $gt: 0 } } : {}),
   };
 
   const and = [];
@@ -237,6 +242,7 @@ export async function listPublicArticles(query = {}) {
       })
       .populate({
         path: 'thumbnailMediaId',
+        match: { status: 'active', deletedAt: null },
         select: 'provider publicId assetId url secureUrl resourceType format width height fileSize altText status',
       })
       .lean(),

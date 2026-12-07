@@ -783,4 +783,30 @@ test('MongoDB E2E: saved searches, index constraints, tenant isolation, alerts',
     const after=await Content.findById(article._id);
     assert.equal(after.updatedAt.toISOString(),original.updatedAt.toISOString());
   });
+
+  await t.test('NW06: latest, popular and related use actual public articles and fail closed on unknown topic',async()=>{
+    const Category=(await import('../../src/modules/taxonomy/category.model.js')).default;
+    const category=await Category.create({name:'NW06 chuyên mục',slug:'nw06-test-category',contentScope:'article'});
+    const base={authorId:userA._id,contentType:'article',status:'published',visibility:'public',primaryCategoryId:category._id,publishedAt:new Date('2026-11-01')};
+    const [source,older,recent,hidden,archived,zero]=await Content.create([
+      {...base,title:'NW06 source article',slug:'nw06-source',viewCount:0},
+      {...base,title:'NW06 related older article',slug:'nw06-older',viewCount:9,publishedAt:new Date('2026-10-01')},
+      {...base,title:'NW06 related recent article',slug:'nw06-recent',viewCount:3,publishedAt:new Date('2026-12-01')},
+      {...base,title:'NW06 private article',slug:'nw06-private',viewCount:900,visibility:'private'},
+      {...base,title:'NW06 archived content',slug:'nw06-archived',viewCount:1000,contentType:'community'},
+      {...base,title:'NW06 zero views article',slug:'nw06-zero',viewCount:0,publishedAt:new Date('2026-12-02')},
+    ]);
+    const latest=await request(app).get('/api/v1/articles').query({category:category.slug,limit:10}).expect(200);
+    assert.equal(latest.body.data[0].slug,zero.slug);
+    const popular=await request(app).get('/api/v1/articles').query({category:category.slug,sort:'popular',limit:10}).expect(200);
+    assert.deepEqual(popular.body.data.map(item=>item.slug),[older.slug,recent.slug]);
+    assert.equal(popular.body.meta.total,2);
+    const recommendations=await request(app).get('/api/v1/articles/'+source.slug+'/related').expect(200);
+    const slugs=recommendations.body.data.map(item=>item.slug);
+    assert.ok(slugs.includes(older.slug)&&slugs.includes(recent.slug));
+    assert.ok(!slugs.includes(source.slug)&&!slugs.includes(hidden.slug)&&!slugs.includes(archived.slug));
+    assert.ok(recommendations.body.data.every(item=>item.contentType==='article'));
+    assert.equal(new Set(slugs).size,slugs.length);
+    assert.deepEqual((await request(app).get('/api/v1/articles?tag=nw06-tag-not-found').expect(200)).body.data,[]);
+  });
 });

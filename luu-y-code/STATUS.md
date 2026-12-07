@@ -108,6 +108,11 @@
 
 - PR #91 draft; NW04 SHA 32f7764. Rebuild article reading layout (headline, sapo, explicit source link/note/date, real byline/time, tags, responsive rich text/caption, comments/reaction/share). Preserve sanitized ArticleBody, inline-cover detection and preview permissions. No fake captions; only actual thumbnail or labeled fallback. Auth keyed remount/abort; preview noindex/no analytics/no comments/related; preview API private no-store and X-Robots-Tag. Public share canonical. Public article projection excludes internal Google Docs/draft connector fields, hydrate active tags; source URLs still archived-filtered. View increment timestamps:false; display update only from article/body timestamps, not counter updatedAt. E2E tests projection/view count and client source/dedup/date. Removed obsolete route-level CSS imports (files preserved). CI pending, NW06 will complete rail and related API scope.
 
+### NW06A — Public discovery backend (08/12/2026)
+
+- NW04 SHA 32f7764 CI PASS (frontend 47882159845, app 47882159438, notes 47882159445). NW05 SHA f234c4b CI PASS (frontend 47882567971, app 47882568284, notes 47882568242). PR #91 draft depends #89/#90.
+- Popular lists count only positive recorded views; related queries are bounded, ranked by actual taxonomy/title overlap, exclude self/duplicates and nonpublic records; no unrelated fallback. Unknown tag returns empty; exclude inactive/deleted media. Unit/Mongo fixtures. NW06B UI/dedup/cache pending; CI new SHA pending. No production deploy.
+
 ## 0. 2026-11-30 — UI01–UI03: Urban Portal
 
 **Mốc đối chiếu trước thay đổi:** `912477abf86cba47970ef7da15ed7c967c055e19`. Branch `feat/dthl-ui01-03-urban-portal-20261130`.
