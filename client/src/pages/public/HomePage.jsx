@@ -19,10 +19,6 @@ import {
   Eye,
   Heart,
   MapPin,
-  Map,
-  Hammer,
-  House,
-  ExternalLink,
   Maximize2,
   MessageCircle,
   MessageSquareText,
@@ -57,7 +53,7 @@ import {
 import { COMMUNITY_TYPES, JOB_TYPES } from '../../utils/constants';
 import { getPropertyTypeLabel } from '../../utils/propertyPosting';
 
-import { PORTAL_LINKS, PROPERTY_HOME_TABS } from '../../utils/portalNavigation.mjs';
+import { PROPERTY_HOME_TABS } from '../../utils/portalNavigation.mjs';
 import './HomePage.css';
 import './HomeUrbanPortal.css';
 
@@ -568,40 +564,6 @@ function HomePropertyStory({ item }) {
   );
 }
 
-const ECOSYSTEM = [
-  { label: 'HOLA Maps', description: 'Bản đồ và dữ liệu địa phương', href: PORTAL_LINKS.maps, icon: Map },
-  { label: 'Kiến trúc Hòa Lạc', description: 'Thiết kế và xây dựng', href: PORTAL_LINKS.architecture, icon: Hammer },
-  { label: 'Bất động sản', description: 'Tìm nhà, đất và mặt bằng', to: '/bat-dong-san', icon: Building2 },
-  { label: 'Việc làm', description: 'Cơ hội nghề nghiệp', to: '/viec-lam', icon: BriefcaseBusiness },
-  { label: 'Cộng đồng', description: 'Kết nối và chia sẻ', to: '/cong-dong', icon: UsersRound },
-  { label: 'Homestay & villa', description: 'Khám phá nơi lưu trú', to: '/tim-homestay', icon: House },
-];
-
-function UrbanEcosystem() {
-  return (
-    <section className="urban-ecosystem" aria-labelledby="urban-ecosystem-title">
-      <div className="urban-home-section-label">
-        <h2 id="urban-ecosystem-title">Khám phá hệ sinh thái</h2>
-        <Link to="/gioi-thieu">Về chúng tôi <ArrowRight size={15} aria-hidden="true" /></Link>
-      </div>
-      <div className="urban-ecosystem-grid">
-        {ECOSYSTEM.map(({ label, description, href, to, icon: Icon }) => {
-          const content = (
-            <>
-              <span className="urban-ecosystem-icon"><Icon size={22} aria-hidden="true" /></span>
-              <span className="urban-ecosystem-copy"><strong>{label}</strong><small>{description}</small></span>
-              {href ? <ExternalLink size={14} aria-hidden="true" /> : <ArrowRight size={15} aria-hidden="true" />}
-            </>
-          );
-          return href
-            ? <a key={label} className="urban-ecosystem-card" href={href} target="_blank" rel="noopener noreferrer">{content}</a>
-            : <Link key={label} className="urban-ecosystem-card" to={to}>{content}</Link>;
-        })}
-      </div>
-    </section>
-  );
-}
-
 function HomeCta({ tone, icon: Icon, eyebrow, title, text, to, action }) {
   return (
     <article className={`home-reference-cta home-reference-cta--${tone}`}>
@@ -692,16 +654,6 @@ export default function HomePage() {
 
       <section className="home-reference-main">
         <div className="container">
-          <div className="urban-home-intro">
-            <div>
-              <p className="urban-home-kicker">Cổng thông tin đô thị · Hòa Lạc</p>
-              <p className="urban-home-title">Một điểm đến, mọi thông tin về Hòa Lạc.</p>
-              <p className="urban-home-description">Theo dõi quy hoạch, tin tức, cơ hội và kết nối với các dịch vụ địa phương.</p>
-            </div>
-            <a className="urban-home-map-action" href={PORTAL_LINKS.maps} target="_blank" rel="noopener noreferrer">
-              <Map size={19} aria-hidden="true" /> Mở HOLA Maps <ExternalLink size={14} aria-hidden="true" />
-            </a>
-          </div>
           <div className="urban-home-section-label">
             <h2>Tiêu điểm hôm nay</h2>
             <Link to="/tin-tuc">Tất cả tin tức <ArrowRight size={15} aria-hidden="true" /></Link>
@@ -722,8 +674,6 @@ export default function HomePage() {
               </div>
             </div>
           </SectionState>
-
-          <UrbanEcosystem />
 
           <div className="home-reference-dashboard">
             <section className="home-reference-panel home-reference-panel--spotlight">

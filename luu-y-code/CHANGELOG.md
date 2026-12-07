@@ -2,6 +2,12 @@
 
 **Quy tắc:** nhật ký mới nhất trên cùng; không xóa lịch sử cũ; ghi link PR/commit/CI thật, không điền PASS khi chưa chạy. Mọi PR sửa code/config/workflow phải **cập nhật cùng PR file này + STATUS.md**.
 
+## 2026-12-07 — DTHL-UI03-COMPACT — Bỏ intro và lưới hệ sinh thái trên Home
+- Base `d665ac21cee94081a436cbfe7b2014fa085698d2`, branch `fix/dthl-ui03-simplify-home-20261207`. Xóa hai khối được khoanh đỏ trên cả desktop/mobile và dọn import/CSS không còn dùng. Tiêu điểm hôm nay đứng đầu, tiếp theo là tiêu điểm phát triển đô thị/việc làm như bố cục hiện hành.
+- Không xóa trang hay chức năng: vẫn có liên kết HOLA Maps/Kiến trúc trong điều hướng/footer, giữ các luồng và ảnh fallback. Không thay backend/API/DB.
+- CI mới chưa có kết quả lúc commit; kiểm tra build/lint và nghiệm thu mobile/desktop sau cập nhật. Rollback bằng revert commit.
+- PR #86 đã merge `d665ac2`, CI PR 46604337210/46604337272/46604337317 đều success.
+
 ## 2026-12-01 — DTHL-UI03-FIX — Typography và minh họa ảnh thiếu
 - Base `c1057f02651b575c787b4f07c44f51fc9b07d298`, branch `fix/dthl-ui03-home-type-media-20261201`. Mobile home dùng một thang chữ: title/heading 16px, metadata 12px, title không uppercase cưỡng bức; ảnh tiêu điểm 16:9 và padding đồng đều.
 - HomeMediaFallback dùng icon và nền theo category, ghi rõ minh họa, không gắn ảnh không liên quan; ContentImage nhận fallback cho thiếu ảnh hoặc lỗi CDN, áp dụng cả BĐS/cộng đồng.

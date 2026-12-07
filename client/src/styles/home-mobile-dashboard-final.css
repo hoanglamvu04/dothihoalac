@@ -305,9 +305,7 @@
     .home-ref-section-header h2,
     .home-reference-wide-heading h2,
     .urban-home-section-label h2,
-    .urban-home-title,
-    .home-reference-cta h2,
-    .urban-ecosystem-copy strong
+    .home-reference-cta h2
   ) {
     font-size: var(--home-mobile-title-size) !important;
     font-weight: 700 !important;

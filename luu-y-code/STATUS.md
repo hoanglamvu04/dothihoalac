@@ -2,7 +2,7 @@
 
 **Cập nhật lần đầu:** 2026-11-25 (Asia/Bangkok, UTC+07).  
 **Repository:** `hoanglamvu04/dothihoalac`  
-**Mốc code trên GitHub trước UI03-fix:** `main` tại `c1057f02651b575c787b4f07c44f51fc9b07d298` sau merge [PR #85](https://github.com/hoanglamvu04/dothihoalac/pull/85). Đối chiếu lại HEAD khi đọc.  
+**Mốc code trên GitHub trước UI03-compact:** `main` tại `d665ac21cee94081a436cbfe7b2014fa085698d2` sau merge [PR #86](https://github.com/hoanglamvu04/dothihoalac/pull/86). Đối chiếu lại HEAD khi đọc.  
 **Mốc CI PR gần nhất đã xác minh:** F01 [45535284175](https://github.com/hoanglamvu04/dothihoalac/actions/runs/45535284175) PASS; F07 [45535697220](https://github.com/hoanglamvu04/dothihoalac/actions/runs/45535697220) PASS. CI push `main` commit merge #82 **PASS toàn bộ**: [ứng dụng run 45535845423](https://github.com/hoanglamvu04/dothihoalac/actions/runs/45535845423) (server/client/MongoDB), [frontend 45535845436](https://github.com/hoanglamvu04/dothihoalac/actions/runs/45535845436), [Code Notes Gate 45535845546](https://github.com/hoanglamvu04/dothihoalac/actions/runs/45535845546).
 **Trạng thái tổng thể:** F01/F07/F08 `CODE_MERGED` + `CI_PASS`; OPS01 `CODE_MERGED` + `CI_PASS` trên GitHub, **VPS_NOT_RUN**; **STAGING_CHƯA_NGHIỆM_THU**; **PRODUCTION_CHƯA_TRIỂN_KHAI_BẢN_MỚI**.
 
@@ -18,8 +18,13 @@
 ### 2026-12-01 — DTHL-UI03-FIX: chữ và ảnh Home mobile
 - Phản hồi từ ảnh mobile: chữ hero quá lớn so với card, ảnh thiếu tạo khung trống. Dùng chung 16px / line-height 1.4 / weight 700 cho title và heading trên mobile, metadata 12px, bỏ uppercase tự động. Card tiêu điểm tỷ lệ 16:9, padding nội dung.
 - HomeMediaFallback minh họa chuyên mục từ dữ liệu thật, dùng cho hero, side/spotlight, BĐS và ảnh cộng đồng lỗi; không dùng ảnh công trình không liên quan. ContentImage giữ retry ảnh gốc trước fallback.
-- Branch `fix/dthl-ui03-home-type-media-20261201`, test homeMediaFallback 4 trường hợp, workflow frontend/application. CODE_DONE khi commit được tạo; CI_PENDING; chưa kiểm thử browser/VPS.
+- PR #86 đã merge `d665ac2`, CI PR đúng SHA `6d1a664` thành công: [frontend](https://github.com/hoanglamvu04/dothihoalac/actions/runs/46604337210), [application](https://github.com/hoanglamvu04/dothihoalac/actions/runs/46604337272), [Code Notes](https://github.com/hoanglamvu04/dothihoalac/actions/runs/46604337317). Người dùng gửi ảnh mobile thực tế cho thấy typography và fallback xuất hiện; chưa có nghiệm thu đầy đủ.
 - Nghiệm thu: 320/360/390/760px; không ảnh, ObjectId, CDN lỗi, title dài; kiểm tra tiêu đề đồng cỡ, không khung trắng, không ảnh giả; giữ card clickable.
+
+### 2026-12-07 — DTHL-UI03-COMPACT: bỏ hai khối trên trang chủ
+- Theo ảnh và yêu cầu chủ dự án, bỏ khối giới thiệu đầu trang (gồm nút HOLA Maps) và lưới Khám phá hệ sinh thái 6 thẻ trên mọi breakpoint. Bỏ JSX và CSS riêng, không dùng display:none để che.
+- Giữ tiêu điểm hôm nay, tiêu điểm phát triển đô thị, việc làm, cộng đồng, BĐS, CTA cuối trang, header/footer và các đường dẫn chức năng. Giữ typography 16px mobile và fallback ảnh của PR #86.
+- Branch `fix/dthl-ui03-simplify-home-20261207`; CI của bản mới chưa xác nhận tại thời điểm ghi. Nghiệm thu trực quan mobile/desktop sau build; không thay API, dữ liệu hay tự deploy.
 
 ## 1. Bằng chứng có thể kiểm tra
 
