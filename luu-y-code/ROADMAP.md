@@ -10,9 +10,9 @@
 | DTHL-NW01 | Cô lập legacy và kiến trúc công khai news-only | CODE_DONE / CI_PASS (295294a) / STAGING_BLOCKED (PR #89 draft) | Contract phạm vi, gỡ route/import/link, thu hẹp home/search/public API/cache/alert, sitemap/HTTP, bảo tồn code/DB; test ma trận; không phát hành bán phần |
 | DTHL-NW02 | Taxonomy và header/navigation | CODE_DONE / CI_PASS (471a0a7) / STAGING_BLOCKED (PR #90 draft) | Mapping category thật, menu chuyên mục, mobile news nav, search, giữ auth |
 | DTHL-NW03 | Trang chủ newsroom | CODE_DONE / CI_PASS (471a0a7) / STAGING_BLOCKED (PR #90 draft) | Lead story, dòng mới nhất, section tin, chống trùng, fallback, không quảng bá dịch vụ |
-| DTHL-NW04 | Trang danh sách/chuyên mục/khu vực tin | TODO | Article-only, lọc/pagination, canonical, mobile |
-| DTHL-NW05 | Chi tiết bài viết | TODO | Đọc tốt, sapo, tác giả/nguồn, timestamp, caption, related |
-| DTHL-NW06 | Mới nhất/đọc nhiều/liên quan | TODO | Dữ liệu thật, cache, relevance, không số liệu giả |
+| DTHL-NW04 | Trang danh sách/chuyên mục/khu vực tin | CODE_DONE / CI_PENDING (dependent branch) | Article-only, lọc/pagination, canonical, mobile |
+| DTHL-NW05 | Chi tiết bài viết | IN_PROGRESS | Đọc tốt, sapo, tác giả/nguồn, timestamp, caption, related |
+| DTHL-NW06 | Mới nhất/đọc nhiều/liên quan | IN_PROGRESS | Dữ liệu thật, cache, relevance, không số liệu giả |
 | DTHL-NW07 | Hồ sơ chủ đề và dự án | TODO | Tập hợp bài, timeline, taxonomy, editorial links |
 | DTHL-NW08 | Ảnh/video/longform | TODO | Quyền sử dụng, caption, lazyload, layout |
 | DTHL-NW09 | Bàn biên tập/CMS | TODO | Review hiện có, editorial workflow, ghim, lịch xuất bản, RBAC, audit |

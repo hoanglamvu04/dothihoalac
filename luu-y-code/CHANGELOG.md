@@ -2,6 +2,10 @@
 
 **Quy tắc:** nhật ký mới nhất trên cùng; không xóa lịch sử cũ; ghi link PR/commit/CI thật, không điền PASS khi chưa chạy. Mọi PR sửa code/config/workflow phải **cập nhật cùng PR file này + STATUS.md**.
 
+## 2026-12-08 — DTHL-NW04 — Editorial listing and area
+
+- Shared article-only listing with URL filters, real taxonomy, local date, canonical and pagination, consistent media fallback and flat responsive design. Tests added; dependent development branch from #90, CI pending. No staging or release.
+
 ## 2026-12-08 — DTHL-NW02/NW03 — CI evidence
 
 - NW02 b8008f4 all CI PASS (47879417562/47879417613/47879417648). NW03 471a0a7 all CI PASS (47879750326/47879750250/47879750239), including MongoDB and Nginx. Notes-only evidence record; PR #90 draft, staging blocked; do not merge before NW01 gate.

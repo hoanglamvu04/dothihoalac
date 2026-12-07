@@ -99,6 +99,11 @@
 - NW03 code SHA 471a0a7692a9e83fce9b6ab80b2dc130cb2da037: [frontend](https://github.com/hoanglamvu04/dothihoalac/actions/runs/47879750326), [application](https://github.com/hoanglamvu04/dothihoalac/actions/runs/47879750250) (client/server/MongoDB/VPS/Nginx all success), [notes](https://github.com/hoanglamvu04/dothihoalac/actions/runs/47879750239) SUCCESS. CODE_DONE / CI_PASS. This evidence is for the code SHA, subsequent notes-only record does not change runtime.
 - PR #90 draft, depends on PR #89. NW01 origin/staging acceptance still BLOCKED; no merge, no production deployment, no real browser screenshot/DB taxonomy validation. Next: stage NW01 and NW02/03, then NW04 article listing and NW05 article detail; keep new work on dependent branch without release if staging remains unavailable.
 
+### NW04 — Unified editorial listing / area (08/12/2026)
+
+- User yêu cầu 3 đợt/lần: NW04/05/06 branch `feat/dthl-nw04-06-reading-discovery-20261208` based on PR #90 notes SHA 7e7c6df (CI 47880012695/47880012698/47880019137 PASS). Dependency #89/#90 still draft, staging blocked; no deployment.
+- NW04 acceptance: URL-based article filters/category/area/tag/date/sort/search/page, shared listing for area and news, real taxonomy, timezone +07 date range, clickable pagination and filter chips, canonical category/page and noindex filtered/unknown, abort/cache by query and remount results, labeled missing/broken media. Retain X-HUB consent events without values; no schema changes. Dedicated CSS; no route change. Test URL/SEO/date. CI pending. NW05/06 follow.
+
 ## 0. 2026-11-30 — UI01–UI03: Urban Portal
 
 **Mốc đối chiếu trước thay đổi:** `912477abf86cba47970ef7da15ed7c967c055e19`. Branch `feat/dthl-ui01-03-urban-portal-20261130`.

@@ -24,11 +24,7 @@ function loadRouteEnhancements(pathname) {
       import('../../styles/news-project-tracker-rail.css'),
     ];
 
-    modules.push(
-      pathname === '/tin-tuc'
-        ? import('../../styles/news-listing-readable-polish.css')
-        : import('../../pages/public/ArticleDetailReadablePolish.css'),
-    );
+    if (pathname !== '/tin-tuc') modules.push(import('../../pages/public/ArticleDetailReadablePolish.css'));
 
     return Promise.all(modules);
   }

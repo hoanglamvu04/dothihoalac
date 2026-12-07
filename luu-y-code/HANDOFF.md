@@ -125,3 +125,5 @@ Khi chỉnh trang `/tim-kiem`, dùng `client/src/utils/searchQueryParams.mjs` đ
 NW01 CI PASS tại 295294a nhưng staging chưa có. Chủ dự án yêu cầu tiếp tục code; dùng `feat/dthl-nw02-03-editorial-home-20261208` dựa trên PR #89, draft target main để CI thực thi. Không merge nhánh sau trước NW01 staging và tích hợp; sau khi #89 merge, rebase/retarget và xác nhận diff chỉ NW02/NW03. Menu và section dùng taxonomy active thật, đối chiếu seed slug; không chạy normalizeCategories/seed hoặc đổi slug trên VPS. Kiểm tra header scroll/keyboard, drawer/auth, 320–1440px và data loading/error trên staging.
 
 **CI đã xác minh:** PR #90 code SHA `471a0a7` cả ba workflow PASS; chi tiết STATUS. Đợt tiếp theo NW04/NW05 sau khi đọc lại route/list/detail hiện hành. Chưa nghiệm thu browser/staging; không tuyên bố production PASS.
+
+NW04–06: phát triển branch phụ thuộc #90; giữ gate NW01–03. NW04 URL filters dùng newsroomListing.mjs, area dùng chung ArticlesPage. NW05 phải giữ pending-preview authorization, editor markup/cover detection, comment/reaction and canonical; NW06 chỉ dùng viewCount thực, bài public và không trùng. Không merge/release khi chưa staging.
