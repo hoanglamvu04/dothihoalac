@@ -2,6 +2,10 @@
 
 **Quy tắc:** nhật ký mới nhất trên cùng; không xóa lịch sử cũ; ghi link PR/commit/CI thật, không điền PASS khi chưa chạy. Mọi PR sửa code/config/workflow phải **cập nhật cùng PR file này + STATUS.md**.
 
+## 2026-12-08 — DTHL-NW02 — Editorial taxonomy and navigation
+
+- NW01 final 295294a PASS 47878252681/47878252863/47878252690; staging blocked. Dependent draft branch NW02/03, no release. Active real taxonomy order, shared desktop/mobile/drawer and listing links, no new DB slugs; preserve search/auth and old modules dormant. Tests added; CI pending.
+
 ## 2026-12-08 — DTHL-NW01C.3 — Final sitemap and deployment guard
 
 - C.2 SHA d4e5ad0 all CI PASS (47877897413/47877897639/47877897442), including actual disposable Nginx. B.2d2 also PASS. Tighten live sitemap validation, align initial SEO/robots, require manual workflow origin gate before backend restart and full smoke after deployment. New CI pending; production not touched. Staging still blocked.

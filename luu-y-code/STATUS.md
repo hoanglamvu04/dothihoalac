@@ -82,6 +82,12 @@
 - Final hardening: reject private/noncanonical static URLs in live sitemap smoke, initial HTML/meta news-only, robots allows crawl of retired studio/dang-bai HTTP 410 and disallows private gui-tin. Manual deploy workflow preflight checks origin 404/410 before PM2 restart and full smoke at end; no auto-install/reload Nginx. No production deploy performed.
 - CI final hardening pending when recorded. Staging/vhost/browser/media acceptance BLOCKED by missing staging environment/SSH access. Code changes committed in PR #89; do not merge before the staging gate. No schema/data deletion.
 
+### NW02 — Editorial taxonomy and navigation (08/12/2026)
+
+- NW01 final SHA 295294a CI PASS: [frontend](https://github.com/hoanglamvu04/dothihoalac/actions/runs/47878252681), [application incl. Mongo/Nginx](https://github.com/hoanglamvu04/dothihoalac/actions/runs/47878252863), [notes](https://github.com/hoanglamvu04/dothihoalac/actions/runs/47878252690). PR #89 vẫn draft, staging blocked.
+- Chủ dự án yêu cầu tiếp tục NW02/NW03; làm trước trên nhánh phụ thuộc `feat/dthl-nw02-03-editorial-home-20261208` từ NW01 SHA 295294a, không merge/release vượt gate. PR draft target main để CI chạy đầy đủ; sau NW01 staging/merge phải rebase/retarget và kiểm lại diff/CI.
+- NW02 acceptance: chỉ category active article/all từ bootstrap, slug thật không đổi; nav desktop cuộn, rail mobile và drawer dùng chung taxonomy, giữ search/auth/notification/preferences, listing filter cùng thứ tự. Mapping đọc seedCategories/normalizeCategories (không chạy seed/migration), category chưa tồn tại không link. Test fixture/active state thêm. API production taxonomy chưa kiểm trực tiếp; UI runtime lấy dữ liệu thật. NW03 tiếp theo. CI mới chưa xác minh.
+
 ## 0. 2026-11-30 — UI01–UI03: Urban Portal
 
 **Mốc đối chiếu trước thay đổi:** `912477abf86cba47970ef7da15ed7c967c055e19`. Branch `feat/dthl-ui01-03-urban-portal-20261130`.

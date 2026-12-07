@@ -37,6 +37,7 @@ import { articleApi } from '../../api/content.api';
 import { trackXHubEvent } from '../../utils/xhubAnalytics.mjs';
 import { useListPage } from '../../hooks/useListPage';
 import { useTaxonomy } from '../../context/TaxonomyContext';
+import { newsroomCategories } from '../../utils/newsroomEditorial.mjs';
 import { contentPath } from '../../utils/content';
 import { truncate } from '../../utils/formatters';
 import {
@@ -499,16 +500,7 @@ export default function ArticlesPage() {
     [categories],
   );
 
-  const navigationCategories = useMemo(
-    () =>
-      articleCategories
-        .map((item) => ({
-          slug: String(item?.slug || ''),
-          label: String(item?.name || '').trim(),
-        }))
-        .filter((item) => item.slug && item.label),
-    [articleCategories],
-  );
+  const navigationCategories = useMemo(() => newsroomCategories(articleCategories), [articleCategories]);
 
   const categoryOptions = useMemo(
     () => [

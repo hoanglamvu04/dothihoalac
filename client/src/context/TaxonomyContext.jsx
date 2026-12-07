@@ -138,7 +138,7 @@ export function TaxonomyProvider({ children }) {
       } catch {
         // Ignore storage failures and still refresh from API.
       }
-      void reload({ fresh: true });
+      void reload({ fresh: true }).catch(() => {});
     };
 
     const handleStorage = (event) => {
@@ -196,7 +196,7 @@ export function useTaxonomy() {
 
   useEffect(() => {
     if (!context.initialized && !context.loading) {
-      void context.reload();
+      void context.reload().catch(() => {});
     }
   }, [context.initialized, context.loading, context.reload]);
 

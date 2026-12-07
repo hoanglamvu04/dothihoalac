@@ -1,0 +1,80 @@
+// NW02. Keep the existing taxonomy identifiers. These definitions are editorial
+// ordering/grouping only; do not seed or migrate categories from the frontend.
+export const EDITORIAL_TOPICS = Object.freeze([
+  { key:'planning', title:'Quy hoạch & Hạ tầng', categories:[
+    { label:'Quy hoạch', slugs:['quy-hoach','quy-hoach-ha-tang'] },
+    { label:'Hạ tầng', slugs:['ha-tang-giao-thong','ha-tang'] },
+    { label:'Dự án', slugs:['du-an-dtxd','kien-truc-xay-dung'] },
+  ] },
+  { key:'economy', title:'Kinh tế & Bất động sản', categories:[
+    { label:'Kinh tế', slugs:['kinh-te-doanh-nghiep','kinh-te'] },
+    { label:'Bất động sản', slugs:['bat-dong-san-hoa-lac','bat-dong-san'] },
+  ] },
+  { key:'science', title:'Khoa học & Giáo dục', categories:[
+    { label:'Khoa học - Công nghệ', slugs:['khoa-hoc-cong-nghe','khu-cong-nghe-cao'] },
+    { label:'Giáo dục', slugs:['giao-duc'] },
+  ] },
+  { key:'current', title:'Thời sự & Chính sách', categories:[
+    { label:'Thời sự', slugs:['thoi-su'] },
+    { label:'Hành chính', slugs:['hanh-chinh','chinh-sach-hanh-chinh'] },
+    { label:'Chính sách', slugs:['chinh-sach'] },
+  ] },
+  { key:'life', title:'Đời sống & Đô thị', categories:[
+    { label:'Đời sống', slugs:['doi-song-dan-cu','doi-song','doi-song-cu-dan'] },
+    { label:'Môi trường', slugs:['moi-truong-do-thi'] },
+    { label:'Khám phá', slugs:['kham-pha','du-lich-nghi-duong'] },
+  ] },
+  { key:'visual', title:'Ảnh & Video', categories:[
+    { label:'Ảnh & Video', slugs:['anh-video'] },
+  ] },
+]);
+
+export function categoryHref(slug) {
+  return '/tin-tuc?category=' + encodeURIComponent(slug);
+}
+const preferred = EDITORIAL_TOPICS.flatMap(topic => topic.categories.flatMap(category =>
+  category.slugs.map((slug,index) => ({ slug, label: index === 0 ? category.label : null, topic:topic.key }))
+));
+const order = new Map(preferred.map((entry,index)=>[entry.slug,{...entry,index}]));
+
+// Accept only the active article/all taxonomy actually returned by the API.
+// Distinct active slugs remain distinct (including old aliases still in use).
+export function newsroomCategories(items = []) {
+  const bySlug = new Map();
+  for (const item of Array.isArray(items) ? items : []) {
+    const slug = typeof item?.slug === 'string' ? item.slug.trim() : '';
+    const name = typeof item?.name === 'string' ? item.name.trim() : '';
+    if (!slug || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || !name ||
+        item.isActive === false || !['article','all'].includes(item.contentScope)) continue;
+    const previous = bySlug.get(slug);
+    if (previous && (previous.contentScope === 'article' || item.contentScope !== 'article')) continue;
+    const meta = order.get(slug);
+    bySlug.set(slug,{ slug, name, label:meta?.label || name, topic:meta?.topic || 'other', contentScope:item.contentScope, displayOrder:Number(item.displayOrder)||0, to:categoryHref(slug) });
+  }
+  return [...bySlug.values()].sort((a,b)=>
+    (order.get(a.slug)?.index ?? 999) - (order.get(b.slug)?.index ?? 999) ||
+    a.displayOrder - b.displayOrder || a.name.localeCompare(b.name,'vi') || a.slug.localeCompare(b.slug)
+  );
+}
+export function newsroomTopics(items) {
+  const categories = newsroomCategories(items);
+  return EDITORIAL_TOPICS.map(({key,title})=>({key,title,categories:categories.filter(category=>category.topic===key)})).filter(group=>group.categories.length);
+}
+export function newsroomNavigation(items, { compact = false } = {}) {
+  const links = [
+    {key:'home',label:'Trang chủ',to:'/'},
+    {key:'news',label:'Mới nhất',to:'/tin-tuc'},
+    ...newsroomCategories(items).map(category=>({...category,key:'category:'+category.slug})),
+  ];
+  if (!compact) links.push({key:'search',label:'Tìm kiếm',to:'/tim-kiem'},{key:'account',label:'Tài khoản',to:'/tai-khoan'});
+  return links;
+}
+export function newsroomNavActive(item, pathname, search = '') {
+  const path = String(pathname || '/').replace(/\/+$/,'') || '/';
+  const category = new URLSearchParams(search).get('category') || '';
+  if (item.key === 'home') return path === '/';
+  if (item.key === 'news') return (path === '/tin-tuc' && !category) || path.startsWith('/tin-tuc/');
+  if (item.key === 'search') return path === '/tim-kiem';
+  if (item.key === 'account') return path === '/tai-khoan' || path.startsWith('/tai-khoan/');
+  return Boolean(item.slug && ((path === '/tin-tuc' && category===item.slug) || (path === '/quy-hoach' && item.slug==='quy-hoach')));
+}

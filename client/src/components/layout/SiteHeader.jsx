@@ -971,7 +971,7 @@ export default function SiteHeader() {
       <div className="dthl-header-top">
         <div className="dthl-container dthl-header-top__inner">
           <span>
-            Trung Tâm Phát Triển Đô Thị Hòa Lạc
+            Thông tin địa phương · Hòa Lạc và vùng lân cận
           </span>
 
           <div className="dthl-header-top__links">
@@ -1007,7 +1007,7 @@ export default function SiteHeader() {
               </strong>
 
               <small>
-                Thông tin · Kết nối · Phát triển
+                Tin tức · Quy hoạch · Đời sống
               </small>
             </span>
           </Link>
@@ -1659,6 +1659,8 @@ export default function SiteHeader() {
         </div>
       </div>
 
+      <div className="newsroom-mobile-nav-wrap"><PrimaryNavigation compact /></div>
+
       {mobileOpen ? (
         <div className="dthl-mobile-nav">
           <button
@@ -1672,7 +1674,7 @@ export default function SiteHeader() {
 
           <div className="dthl-mobile-nav__panel">
             <div className="dthl-mobile-nav__header">
-              <strong>Danh mục</strong>
+              <strong>Chuyên mục</strong>
 
               <button
                 type="button"
