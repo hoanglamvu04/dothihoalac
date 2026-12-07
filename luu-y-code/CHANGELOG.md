@@ -2,6 +2,10 @@
 
 **Quy tắc:** nhật ký mới nhất trên cùng; không xóa lịch sử cũ; ghi link PR/commit/CI thật, không điền PASS khi chưa chạy. Mọi PR sửa code/config/workflow phải **cập nhật cùng PR file này + STATUS.md**.
 
+## 2026-12-08 — DTHL-NW06B — Discovery UI and cache
+
+- Shared distinct latest/popular rails, home positive views only, article detail excludes related cards, bounded public cache/abort/refresh. Client tests; CI pending. PR #91 draft and staging blocked.
+
 ## 2026-12-08 — DTHL-NW06A — Public discovery backend
 
 - Real positive-view popular lists, taxonomy-aware bounded related ranking, unknown tag fails closed, thumbnail visibility filter, new server/Mongo tests. NW04/NW05 CI PASS. NW06 UI/cache pending; PR #91 draft.

@@ -1,6 +1,7 @@
 import { api, unwrap, unwrapList } from './http';
 
 const PUBLIC_LIST_CACHE_TTL = 15000;
+const PUBLIC_LIST_CACHE_MAX_ENTRIES = 80;
 const publicListCache = new Map();
 const publicListInFlight = new Map();
 let publicListCacheEpoch = 0;
@@ -102,10 +103,15 @@ function getList(url, params = {}, config = {}) {
       // Mutation có thể xảy ra trong lúc request list đang bay. Không cho
       // response thuộc thế hệ cache cũ ghi dữ liệu stale trở lại sau clear().
       if (requestEpoch === publicListCacheEpoch) {
-        publicListCache.set(key, {
-          createdAt: Date.now(),
-          response,
-        });
+        const now = Date.now();
+        for (const [entryKey, entry] of publicListCache) {
+          if (now - entry.createdAt >= PUBLIC_LIST_CACHE_TTL) publicListCache.delete(entryKey);
+        }
+        publicListCache.delete(key);
+        publicListCache.set(key, { createdAt: now, response });
+        while (publicListCache.size > PUBLIC_LIST_CACHE_MAX_ENTRIES) {
+          publicListCache.delete(publicListCache.keys().next().value);
+        }
       }
       return response;
     });

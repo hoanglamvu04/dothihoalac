@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { newsroomCategories,newsroomTopics,newsroomNavigation,newsroomNavActive,newsroomArticleRows,allocateNewsroomStories,newsroomPublishedTime,uniqueNewsroomStories,editorialSourceUrl,articleEditorialUpdatedAt } from '../src/utils/newsroomEditorial.mjs';
+import { newsroomCategories,newsroomTopics,newsroomNavigation,newsroomNavActive,newsroomArticleRows,allocateNewsroomStories,newsroomPublishedTime,uniqueNewsroomStories,editorialSourceUrl,articleEditorialUpdatedAt,allocateNewsroomRail } from '../src/utils/newsroomEditorial.mjs';
 const fixtures=[
   {slug:'ha-tang-giao-thong',name:'Hạ tầng - Giao thông',contentScope:'article',isActive:true},
   {slug:'quy-hoach',name:'Quy hoạch',contentScope:'article',isActive:true},
@@ -75,4 +75,11 @@ test('reader hides invalid source URLs and avoids treating views as editorial ed
 test('reader discovery excludes current and duplicate articles by both identities',()=>{
   const items=[story('a',1),story('b',2,{slug:'news-a'}),story('c',3,{viewCount:0}),story('d',4,{viewCount:5}),story('e',5,{contentType:'property',viewCount:99})];
   assert.deepEqual(uniqueNewsroomStories(items,{excludeIds:['a'],excludeSlugs:['news-a'],positiveViews:true}).map(row=>row._id),['d']);
+});
+
+test('popular and latest rails never duplicate the page or each other; zero views are not popular',()=>{
+  const a=story('a',1,{viewCount:10}),b=story('b',2,{viewCount:0}),c=story('c',3,{viewCount:8}),d=story('d',4);
+  const result=allocateNewsroomRail([a,b,c],[a,b,c,d],{excludeSlugs:['news-a']});
+  assert.deepEqual(result.popular.map(row=>row._id),['c']);
+  assert.deepEqual(result.latest.map(row=>row._id),['b','d']);
 });

@@ -39,20 +39,26 @@ function ArticleSource({article}) {
     {original?<ArticleTime value={original} label="Ngày đăng tại nguồn:"/>:null}
   </section>;
 }
-function RelatedNews({item}) {
+function useRelatedNews(item, enabled) {
   const [state,setState]=useState({items:[],loading:true,error:null});
   const [revision,setRevision]=useState(0);
+  const slug=item?.slug;
+  const id=item?._id;
   useEffect(()=>{
+    if(!enabled||!slug)return undefined;
     const controller=new AbortController();let active=true;
     setState({items:[],loading:true,error:null});
-    articleApi.related(item.slug,{signal:controller.signal}).then(items=>{
-      if(active)setState({items:uniqueNewsroomStories(items,{excludeIds:[item._id],excludeSlugs:[item.slug],limit:4}),loading:false,error:null});
+    articleApi.related(slug,{signal:controller.signal}).then(items=>{
+      if(active)setState({items:uniqueNewsroomStories(items,{excludeIds:[id],excludeSlugs:[slug],limit:4}),loading:false,error:null});
     },error=>{if(active)setState({items:[],loading:false,error});});
     return()=>{active=false;controller.abort();};
-  },[item._id,item.slug,revision]);
+  },[id,slug,enabled,revision]);
+  return {...state,reload:()=>setRevision(value=>value+1)};
+}
+function RelatedNews({state}) {
   return <section className="nr-related" aria-label="Bài viết liên quan">
     <header><h2>Bài viết liên quan</h2><Link to="/tin-tuc">Xem tất cả</Link></header>
-    {state.loading?<p role="status">Đang tải bài liên quan…</p>:state.error?<ErrorState compact error={state.error} onRetry={()=>setRevision(value=>value+1)}/>:state.items.length?<div>{state.items.map(article=><NewsroomStoryCard key={article._id||article.slug} item={article} summary={false}/>)}</div>:<p>Chưa có bài liên quan. <Link to="/tin-tuc">Xem tin mới</Link></p>}
+    {state.loading?<p role="status">Đang tải bài liên quan…</p>:state.error?<ErrorState compact error={state.error} onRetry={state.reload}/>:state.items.length?<div>{state.items.map(article=><NewsroomStoryCard key={article._id||article.slug} item={article} summary={false}/>)}</div>:<p>Chưa có bài liên quan. <Link to="/tin-tuc">Xem tin mới</Link></p>}
   </section>;
 }
 function ArticleReading({slug}) {
@@ -70,6 +76,7 @@ function ArticleReading({slug}) {
   const item=state.item;
   const preview=Boolean(item?.viewerAccess?.preview);
   const publicArticle=Boolean(item?.contentType==='article'&&item.status==='published'&&item.visibility==='public'&&!preview);
+  const related=useRelatedNews(item,publicArticle);
   useEffect(()=>{
     if(publicArticle&&item?.slug)trackXHubEvent('content_view',{entityKey:item.slug});
   },[publicArticle,item?.slug]);
@@ -114,9 +121,9 @@ function ArticleReading({slug}) {
           <ArticleSource article={item.article}/>
           {Array.isArray(item.tagIds)&&item.tagIds.some(tag=>tag?.slug&&tag?.name)?<nav className="nr-tags" aria-label="Chủ đề bài viết">{item.tagIds.filter(tag=>tag?.slug&&tag?.name).map(tag=><Link key={tag.slug} to={'/tin-tuc?tag='+encodeURIComponent(tag.slug)}>{tag.name}</Link>)}</nav>:null}
           <div className="nr-reactions"><ReactionBar key={item._id} content={item}/></div>
-          {publicArticle?<><RelatedNews item={item}/><section className="nr-comments"><CommentsSection contentId={item._id} allowComments={item.allowComments}/></section></>:null}
+          {publicArticle?<><RelatedNews state={related}/><section className="nr-comments"><CommentsSection contentId={item._id} allowComments={item.allowComments}/></section></>:null}
         </article>
-        {publicArticle?<NewsContextRail excludeIds={[item._id]} excludeSlugs={[item.slug]}/>:null}
+        {publicArticle&&!related.loading?<NewsContextRail excludeIds={[item._id,...related.items.map(article=>article._id)]} excludeSlugs={[item.slug,...related.items.map(article=>article.slug)]}/>:null}
       </div>
     </div>
   </section>;

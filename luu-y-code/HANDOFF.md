@@ -127,3 +127,5 @@ NW01 CI PASS tại 295294a nhưng staging chưa có. Chủ dự án yêu cầu t
 **CI đã xác minh:** PR #90 code SHA `471a0a7` cả ba workflow PASS; chi tiết STATUS. Đợt tiếp theo NW04/NW05 sau khi đọc lại route/list/detail hiện hành. Chưa nghiệm thu browser/staging; không tuyên bố production PASS.
 
 NW04–06: phát triển branch phụ thuộc #90; giữ gate NW01–03. NW04 URL filters dùng newsroomListing.mjs, area dùng chung ArticlesPage. NW05 phải giữ pending-preview authorization, editor markup/cover detection, comment/reaction and canonical; NW06 chỉ dùng viewCount thực, bài public và không trùng. Không merge/release khi chưa staging.
+
+PR #91 target main for CI only, stacked on #90/#89. NW04–06 code: URL filters + reader + discovery. Verify exact head CI; ensure Nginx origin gate and previous PR staging/rebase before merging. View counts are cumulative request counts, not unique people or time-window trending. Related requires topic/title relevance; no unrelated fallback. Next NW07–09, no legacy restoration or destructive migration.

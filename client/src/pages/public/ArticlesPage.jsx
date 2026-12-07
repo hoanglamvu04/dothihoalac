@@ -30,7 +30,7 @@ function FilterForm({filters,categories,areas,tags,fixedArea,onApply,busy,onRefr
       <label className="nr-search-field"><Search aria-hidden="true" size={18}/><input type="search" aria-label="Tìm tin tức" placeholder="Tìm tin tức, quy hoạch, hạ tầng…" maxLength={200} value={draft.q} onChange={event=>change('q',event.target.value)}/></label>
       <button className="nr-submit" type="submit">Tìm kiếm</button>
     </div>
-    <details className="nr-filter-details" open={undefined}>
+    <details className="nr-filter-details">
       <summary><SlidersHorizontal size={16} aria-hidden="true"/> Bộ lọc{count?' ('+count+')':''}</summary>
       <div className="nr-filter-fields">
         <label>Chuyên mục<select value={draft.category} onChange={event=>change('category',event.target.value)}><option value="">Tất cả chuyên mục</option>{selectOptions(categories,draft.category).map(item=><option key={item.slug} value={item.slug}>{item.label||item.name}</option>)}</select></label>

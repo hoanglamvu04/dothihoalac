@@ -113,6 +113,11 @@
 - NW04 SHA 32f7764 CI PASS (frontend 47882159845, app 47882159438, notes 47882159445). NW05 SHA f234c4b CI PASS (frontend 47882567971, app 47882568284, notes 47882568242). PR #91 draft depends #89/#90.
 - Popular lists count only positive recorded views; related queries are bounded, ranked by actual taxonomy/title overlap, exclude self/duplicates and nonpublic records; no unrelated fallback. Unknown tag returns empty; exclude inactive/deleted media. Unit/Mongo fixtures. NW06B UI/dedup/cache pending; CI new SHA pending. No production deploy.
 
+### NW06B — Shared discovery UI and bounded cache (08/12/2026)
+
+- PR #91 draft; backend NW06A SHA 2db7da2. Popular/latest rail uses article ID+slug exclusion across listing/detail/related and home; popular is cumulative positive recorded viewCount, not unique readers or trending. No fabricated metrics. Home popular only when distinct real items exist. Responsive shared cards, topic/area links, retry. API public list cache max 80 entries / 15s, expired rows removed; requests abort on scope change, refresh on content-changed; preview/detail not cached. Client regression tests and CI lint coverage. CI pending for new SHA.
+- Acceptance remains staging browser/auth/CMS/API/SEO, NW01 origin gate and dependent #89/#90 before #91. No migration or deploy. Next NW07–09 after exact CI and current source review.
+
 ## 0. 2026-11-30 — UI01–UI03: Urban Portal
 
 **Mốc đối chiếu trước thay đổi:** `912477abf86cba47970ef7da15ed7c967c055e19`. Branch `feat/dthl-ui01-03-urban-portal-20261130`.

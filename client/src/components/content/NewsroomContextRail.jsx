@@ -1,19 +1,40 @@
 import { Link } from 'react-router-dom';
-import { articleApi } from '../../api/content.api';
-import { useListPage } from '../../hooks/useListPage';
-import { contentPath } from '../../utils/content';
-import ContentImage from './ContentImage';
-import HomeMediaFallback from './HomeMediaFallback';
-import '../../pages/public/HomeUrbanPortal.css';
-export default function NewsroomContextRail({category='',excludeIds=[],areas=[]}) {
-  const result = useListPage(articleApi.list,{limit:8,sort:'popular',...(category?{category}:{})});
-  const excluded = new Set(excludeIds.map(String));
-  const stories = (result.items||[]).filter(item => item?.contentType==='article'&&!excluded.has(String(item._id||item.id))).slice(0,4);
-  return <aside className="news-context-rail" aria-label="Tin tức liên quan">
-    <section className="news-rail-card"><header className="news-rail-card__head"><h2>Đọc nhiều</h2><Link to="/tin-tuc?sort=popular">Xem thêm</Link></header>
-      {result.loading?<p role="status">Đang tải tin…</p>:stories.map(item=><Link className="news-rail-article" to={contentPath(item)} key={item._id||item.slug}><ContentImage media={item.thumbnailMediaId} alt="" ratio="wide" fallback={<HomeMediaFallback item={item}/>} /><strong>{item.title}</strong></Link>)}
-    </section>
-    <section className="news-rail-card"><header className="news-rail-card__head"><h2>Tin theo khu vực</h2></header>{areas.filter(area=>area?.slug).slice(0,8).map(area=><p key={area.slug}><Link to={`/khu-vuc/${encodeURIComponent(area.slug)}`}>{area.name}</Link></p>)}</section>
-    <section className="news-tip-cta"><div><strong>Bạn có tin mới?</strong><p>Gửi nguồn tin để ban biên tập kiểm tra.</p></div><Link to="/gui-tin">Gửi tin</Link></section>
+import { useTaxonomy } from '../../context/TaxonomyContext';
+import useNewsroomFeed from '../../hooks/useNewsroomFeed';
+import { NewsroomStoryMedia, NewsroomStoryMeta } from './NewsroomStoryCard';
+import { uniqueNewsroomStories, allocateNewsroomRail } from '../../utils/newsroomEditorial.mjs';
+
+function feedLink({category='',area='',sort=''}) {
+  const params=new URLSearchParams();
+  if(category)params.set('category',category);
+  if(area)params.set('area',area);
+  if(sort)params.set('sort',sort);
+  return '/tin-tuc'+(params.size?'?'+params.toString():'');
+}
+function RailStory({item,views=false}) {
+  return <article className="nr-rail-story"><Link to={'/tin-tuc/'+encodeURIComponent(item.slug)} aria-label={item.title}><NewsroomStoryMedia item={item}/></Link><div><h3><Link to={'/tin-tuc/'+encodeURIComponent(item.slug)}>{item.title}</Link></h3><NewsroomStoryMeta item={item} showCategory={false} showViews={views}/></div></article>;
+}
+function RailSection({title,to,result,items,views=false}) {
+  return <section className="nr-rail-section">
+    <header><h2>{title}</h2><Link to={to}>Xem thêm</Link></header>
+    {views?<p className="nr-rail-caption">Theo tổng lượt xem ghi nhận</p>:null}
+    {result.loading?<p role="status">Đang tải tin…</p>:result.error?<div role="alert"><p>Chưa thể tải tin.</p><button type="button" onClick={result.reload}>Thử lại</button></div>:items.length?items.map(item=><RailStory key={item._id||item.slug} item={item} views={views}/>):<p>{views?'Chưa có thêm tin có lượt xem phù hợp.':'Bạn đã xem các tin hiện có.'}</p>}
+  </section>;
+}
+export default function NewsroomContextRail({category='',area='',excludeIds=[],excludeSlugs=[]}) {
+  const {areas}=useTaxonomy();
+  const popular=useNewsroomFeed({category,area,sort:'popular'});
+  const latest=useNewsroomFeed({category,area});
+  const selected=allocateNewsroomRail(popular.items,latest.items,{excludeIds,excludeSlugs});
+  return <aside className="nr-reading-rail" aria-label="Đọc thêm tin tức">
+    <RailSection title="Đọc nhiều" to={feedLink({category,area,sort:'popular'})} result={popular} items={selected.popular} views/>
+    <RailSection title="Tin mới" to={feedLink({category,area})} result={latest} items={selected.latest}/>
+    {areas.length?<section className="nr-rail-section"><header><h2>Tin theo khu vực</h2></header><div className="nr-rail-areas">{areas.filter(item=>item.slug&&item.isActive!==false).slice(0,8).map(item=><Link key={item.slug} to={'/khu-vuc/'+encodeURIComponent(item.slug)}>{item.name}</Link>)}</div></section>:null}
   </aside>;
+}
+export function NewsroomPopularSection({excludeIds=[],excludeSlugs=[]}) {
+  const result=useNewsroomFeed({sort:'popular',limit:36});
+  const items=uniqueNewsroomStories(result.items,{excludeIds,excludeSlugs,positiveViews:true,limit:4});
+  if(!result.loading&&!result.error&&!items.length)return null;
+  return <div className="nr-home-popular"><RailSection title="Đọc nhiều" to="/tin-tuc?sort=popular" result={result} items={items} views/></div>;
 }

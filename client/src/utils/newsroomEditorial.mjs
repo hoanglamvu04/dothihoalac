@@ -158,3 +158,13 @@ export function articleEditorialUpdatedAt(item) {
   const last=dates.length?Math.max(...dates):NaN;
   return Number.isFinite(last)&&Number.isFinite(published)&&last>published+60000?new Date(last).toISOString():null;
 }
+
+export function allocateNewsroomRail(popularRows,latestRows,options={}) {
+  const popular=uniqueNewsroomStories(popularRows,{...options,positiveViews:true,limit:4});
+  const latest=uniqueNewsroomStories(latestRows,{
+    excludeIds:[...(options.excludeIds||[]),...popular.map(item=>item._id||item.id)],
+    excludeSlugs:[...(options.excludeSlugs||[]),...popular.map(item=>item.slug)],
+    limit:4,
+  });
+  return {popular,latest};
+}

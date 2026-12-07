@@ -72,6 +72,7 @@ jobs:
           src/components/layout/SiteHeader.jsx
           src/utils/newsroomEditorial.mjs
           src/utils/newsroomListing.mjs
+          src/hooks/useNewsroomFeed.js
           src/components/content/NewsroomStoryCard.jsx
           src/components/common/Seo.jsx
           src/hooks/useDocumentTitle.js

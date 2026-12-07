@@ -4,6 +4,7 @@ import { ArrowRight, Clock3, Newspaper, RefreshCw } from 'lucide-react';
 import Seo from '../../components/common/Seo';
 import ContentImage from '../../components/content/ContentImage';
 import HomeMediaFallback from '../../components/content/HomeMediaFallback';
+import { NewsroomPopularSection } from '../../components/content/NewsroomContextRail';
 import { articleApi } from '../../api/content.api';
 import { useTaxonomy } from '../../context/TaxonomyContext';
 import { newsroomTopics, newsroomArticleRows, allocateNewsroomStories, newsroomPublishedTime } from '../../utils/newsroomEditorial.mjs';
@@ -116,6 +117,7 @@ export default function NewsroomHomePage() {
   const stories=useMemo(()=>allocateNewsroomStories(latest.items,
     topicLoading?[]:groups.map(group=>({...group,...topicRows[group.key]}))
   ),[latest.items,groups,topicRows,topicLoading]);
+  const occupied=[stories.lead,...stories.secondary,...stories.timeline,...stories.sections.flatMap(section=>section.items)].filter(Boolean);
   const dateLabel=new Intl.DateTimeFormat('vi-VN',{timeZone:'Asia/Ho_Chi_Minh',weekday:'long',day:'numeric',month:'numeric',year:'numeric'}).format(new Date());
 
   return <div className="newsroom-home">
@@ -153,6 +155,7 @@ export default function NewsroomHomePage() {
           </div>}
         </section>;
       }):null}
+      {!latest.loading&&!latest.error&&!topicLoading&&initialized?<NewsroomPopularSection excludeIds={occupied.map(item=>item._id||item.id)} excludeSlugs={occupied.map(item=>item.slug)}/>:null}
       <div className="editorial-more"><Link to="/tin-tuc">Đọc tất cả tin tức <ArrowRight size={16} aria-hidden="true"/></Link></div>
     </div>
   </div>;
