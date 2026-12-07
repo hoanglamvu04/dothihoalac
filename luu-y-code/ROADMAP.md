@@ -8,8 +8,8 @@
 | --- | --- | --- | --- |
 | DTHL-NW00 | Chốt định hướng, audit hiện trạng, lập tài liệu | CODE_DONE (docs only) | Tài liệu nguồn chuẩn, matrix route/API/SEO, roadmap, handoff; kiểm chứng commit merge |
 | DTHL-NW01 | Cô lập legacy và kiến trúc công khai news-only | CODE_DONE / CI_PASS (295294a) / STAGING_BLOCKED (PR #89 draft) | Contract phạm vi, gỡ route/import/link, thu hẹp home/search/public API/cache/alert, sitemap/HTTP, bảo tồn code/DB; test ma trận; không phát hành bán phần |
-| DTHL-NW02 | Taxonomy và header/navigation | CODE_DONE / CI_PENDING (PR #90 draft) | Mapping category thật, menu chuyên mục, mobile news nav, search, giữ auth |
-| DTHL-NW03 | Trang chủ newsroom | CODE_DONE / CI_PENDING (PR #90 draft) | Lead story, dòng mới nhất, section tin, chống trùng, fallback, không quảng bá dịch vụ |
+| DTHL-NW02 | Taxonomy và header/navigation | CODE_DONE / CI_PASS (471a0a7) / STAGING_BLOCKED (PR #90 draft) | Mapping category thật, menu chuyên mục, mobile news nav, search, giữ auth |
+| DTHL-NW03 | Trang chủ newsroom | CODE_DONE / CI_PASS (471a0a7) / STAGING_BLOCKED (PR #90 draft) | Lead story, dòng mới nhất, section tin, chống trùng, fallback, không quảng bá dịch vụ |
 | DTHL-NW04 | Trang danh sách/chuyên mục/khu vực tin | TODO | Article-only, lọc/pagination, canonical, mobile |
 | DTHL-NW05 | Chi tiết bài viết | TODO | Đọc tốt, sapo, tác giả/nguồn, timestamp, caption, related |
 | DTHL-NW06 | Mới nhất/đọc nhiều/liên quan | TODO | Dữ liệu thật, cache, relevance, không số liệu giả |

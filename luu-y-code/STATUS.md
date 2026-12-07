@@ -93,6 +93,12 @@
 - PR #90 draft, branch phụ thuộc #89; NW02 commit b8008f4. NW03: replace transitional carousel with static lead (CMS isFeatured within latest 36, otherwise newest), two secondary cards, chronological list of 8 distinct additional articles, topic sections mapped from active taxonomy. No fake views/date/stock photography. Group requests use existing categories CSV support, batches of 3, independent latest/error, abort on unmount; wait until group requests settle to allocate deterministic global ID/slug deduplication. Empty category sections omitted; real links only. No home ad slots, marketplace, community or service promo. Dedicated scoped layout CSS, 16px same-tier mobile headline, 12px meta, labeled HomeMediaFallback for missing/broken media. Existing HomePage/source and carousel utilities/tests preserved. 
 - Tests for taxonomy, selection, dedupe, invalid data, Vietnam date, sparse feed; CI new SHA pending. Header/home visual and real published data/browser acceptance remain blocked on staging. Do not merge PR #90 ahead of #89.
 
+### NW02/NW03 — CI acceptance record (08/12/2026)
+
+- NW02 b8008f4: [frontend](https://github.com/hoanglamvu04/dothihoalac/actions/runs/47879417562), [application](https://github.com/hoanglamvu04/dothihoalac/actions/runs/47879417613), [notes](https://github.com/hoanglamvu04/dothihoalac/actions/runs/47879417648) SUCCESS.
+- NW03 code SHA 471a0a7692a9e83fce9b6ab80b2dc130cb2da037: [frontend](https://github.com/hoanglamvu04/dothihoalac/actions/runs/47879750326), [application](https://github.com/hoanglamvu04/dothihoalac/actions/runs/47879750250) (client/server/MongoDB/VPS/Nginx all success), [notes](https://github.com/hoanglamvu04/dothihoalac/actions/runs/47879750239) SUCCESS. CODE_DONE / CI_PASS. This evidence is for the code SHA, subsequent notes-only record does not change runtime.
+- PR #90 draft, depends on PR #89. NW01 origin/staging acceptance still BLOCKED; no merge, no production deployment, no real browser screenshot/DB taxonomy validation. Next: stage NW01 and NW02/03, then NW04 article listing and NW05 article detail; keep new work on dependent branch without release if staging remains unavailable.
+
 ## 0. 2026-11-30 — UI01–UI03: Urban Portal
 
 **Mốc đối chiếu trước thay đổi:** `912477abf86cba47970ef7da15ed7c967c055e19`. Branch `feat/dthl-ui01-03-urban-portal-20261130`.

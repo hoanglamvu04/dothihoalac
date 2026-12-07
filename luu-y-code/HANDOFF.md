@@ -123,3 +123,5 @@ Khi chỉnh trang `/tim-kiem`, dùng `client/src/utils/searchQueryParams.mjs` đ
 ### NW02/NW03 — phát triển trên nhánh phụ thuộc (08/12/2026)
 
 NW01 CI PASS tại 295294a nhưng staging chưa có. Chủ dự án yêu cầu tiếp tục code; dùng `feat/dthl-nw02-03-editorial-home-20261208` dựa trên PR #89, draft target main để CI thực thi. Không merge nhánh sau trước NW01 staging và tích hợp; sau khi #89 merge, rebase/retarget và xác nhận diff chỉ NW02/NW03. Menu và section dùng taxonomy active thật, đối chiếu seed slug; không chạy normalizeCategories/seed hoặc đổi slug trên VPS. Kiểm tra header scroll/keyboard, drawer/auth, 320–1440px và data loading/error trên staging.
+
+**CI đã xác minh:** PR #90 code SHA `471a0a7` cả ba workflow PASS; chi tiết STATUS. Đợt tiếp theo NW04/NW05 sau khi đọc lại route/list/detail hiện hành. Chưa nghiệm thu browser/staging; không tuyên bố production PASS.
