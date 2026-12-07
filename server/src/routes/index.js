@@ -13,7 +13,6 @@ import mediaAdminRoutes from '../modules/media/media.admin.routes.js';
 import commentRoutes from '../modules/comments/comment.routes.js';
 import reactionRoutes from '../modules/reactions/reaction.routes.js';
 import bookmarkRoutes from '../modules/bookmarks/bookmark.routes.js';
-import followRoutes from '../modules/follows/follow.routes.js';
 import {
   notificationRoutes,
   preferenceRoutes,
@@ -46,7 +45,6 @@ router.use('/media', mediaRoutes);
 router.use(commentRoutes);
 router.use('/reactions', reactionRoutes);
 router.use('/bookmarks', bookmarkRoutes);
-router.use('/follows', followRoutes);
 router.use('/notifications', notificationRoutes);
 router.use('/notification-preferences', preferenceRoutes);
 router.use('/reports', reportRoutes);

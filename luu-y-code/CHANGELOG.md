@@ -2,6 +2,11 @@
 
 **Quy tắc:** nhật ký mới nhất trên cùng; không xóa lịch sử cũ; ghi link PR/commit/CI thật, không điền PASS khi chưa chạy. Mọi PR sửa code/config/workflow phải **cập nhật cùng PR file này + STATUS.md**.
 
+## 2026-12-07 — DTHL-NW01B.2b — Scheduler and private list cache
+
+- Dừng expiration legacy, article-only publish/alert runtime, giữ job code và cờ env. Tách cache bookmark khỏi global list, no-store; unmount follows và marketplace listings account. Thêm regression tests worker. Không thay dữ liệu production.
+- CI B.2a frontend/notes và server/client/VPS helper PASS; Mongo đang chạy lúc ghi. Còn các endpoint dùng chung và staging/HTTP; PR #89 draft.
+
 ## 2026-12-07 — DTHL-NW01B.2a — Article interaction boundary
 
 - Guard public interactions theo article + visibility/status, cả comment target và ID direct, giữ quyền hiện có. Khôi phục saved articles với query lọc trước pagination, không lộ bodyText; giữ bản ghi legacy. Thêm Mongo E2E negative/positive. CI mới chưa xác minh.

@@ -43,6 +43,7 @@ export async function myListings(req, res) {
 }
 
 export async function myBookmarks(req, res) {
+  res.set('Cache-Control', 'private, no-store');
   const r = await service.listMyNewsroomBookmarks(req.user._id, req.query);
   return sendSuccess(res, { data: r.items, meta: r.meta });
 }

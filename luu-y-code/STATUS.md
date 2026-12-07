@@ -46,6 +46,13 @@
 - Khôi phục /tai-khoan/da-luu bằng component chỉ bài viết; query join trước phân trang, chỉ projection tối thiểu và đúng user. Thêm E2E Mongo direct access khách/user, private/legacy comment/article, ownership, bookmark pagination và bảo tồn dữ liệu. Chưa có kết quả CI commit này.
 - Còn NW01B.2b worker/saved searches/account mixed reads/notification/lead/banner/taxonomy/CMS links và NW01C.2 HTTP/staging. PR #89 draft.
 
+### NW01B.2b — scheduler boundary + private saved-news cache
+
+- Runtime scheduler chỉ publish scheduled article; dừng job expiry nhà đất/việc làm; alert nếu đã được bật hợp lệ chỉ claim all/article và chỉ match article. Không thay env, giữ các job/service legacy để phục hồi; test mode nội bộ giữ nghiệp vụ cũ. Bổ sung test filter và Mongo claim/publish.
+- Tin đã lưu dùng request local + AbortController + key account ID, không cache danh sách công khai; HTTP private/no-store. Unmount /follows và /users/me/listings; không xóa hồ sơ hoặc bookmark cũ.
+- CI B.2a SHA `0f6da3f`: frontend 47796164858 và notes 47796164934 PASS; application 47796164823 server/client/VPS helper PASS, Mongo còn chạy tại thời điểm commit. Chưa xác minh CI commit này.
+- Còn saved-search API article-only, account mixed data/report/activity, notification payload/list/count, contact/leads/banner/taxonomy/static links, HTTP origin/staging. Chưa release PR #89.
+
 ## 0. 2026-11-30 — UI01–UI03: Urban Portal
 
 **Mốc đối chiếu trước thay đổi:** `912477abf86cba47970ef7da15ed7c967c055e19`. Branch `feat/dthl-ui01-03-urban-portal-20261130`.

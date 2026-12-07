@@ -27,7 +27,7 @@ r.delete(
   asyncHandler(c.revokeSession),
 );
 r.get('/me/posts', requireAuth, asyncHandler(c.myPosts));
-r.get('/me/listings', requireAuth, asyncHandler(c.myListings));
+// Legacy marketplace account view is unmounted; historical data stays in storage.
 r.get('/me/bookmarks', requireAuth, asyncHandler(c.myBookmarks));
 r.get('/me/reports', requireAuth, asyncHandler(c.myReports));
 r.get('/me/activity', requireAuth, asyncHandler(c.myActivity));

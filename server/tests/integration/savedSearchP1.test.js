@@ -93,3 +93,17 @@ test('all pause/resume operations invalidate an existing scan lease', async (t) 
   }
   assert.equal(stub.mock.callCount(), 2);
 });
+
+
+test('newsroom alert mode narrows all searches to news and excludes archived subscriptions', () => {
+  const now = new Date('2026-12-07T00:00:00Z');
+  for (const contentType of ['all', 'article']) {
+    const filter = buildSavedSearchContentFilter({ contentType }, now, { articleOnly: true });
+    assert.equal(filter.contentType, 'article');
+    assert.equal(filter.visibility, 'public');
+    assert.equal(filter.status, 'published');
+  }
+  for (const contentType of ['job', 'property', 'community']) {
+    assert.deepEqual(buildSavedSearchContentFilter({ contentType }, now, { articleOnly: true }).contentType, { $in: [] });
+  }
+});

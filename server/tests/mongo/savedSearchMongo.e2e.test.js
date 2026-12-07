@@ -675,4 +675,32 @@ test('MongoDB E2E: saved searches, index constraints, tenant isolation, alerts',
     assert.equal(await Bookmark.countDocuments({ userId: userB._id }), 2, 'archived rows remain untouched');
     assert.equal(await Bookmark.countDocuments({ userId: userA._id, contentId: article._id }), 1);
   });
+
+  await t.test('newsroom scheduler leaves archived records and subscriptions unchanged', async () => {
+    const { publishScheduledContent } = await import('../../src/jobs/publishScheduledContent.job.js');
+    const scheduledAt = new Date(Date.now() - 1000);
+    const [news, legacy] = await Content.create([
+      { authorId: userA._id, title: 'Newsroom scheduled article', slug: 'nw01-schedule-article', contentType: 'article', status: 'scheduled', scheduledAt },
+      { authorId: userA._id, title: 'Newsroom scheduled archive', slug: 'nw01-schedule-legacy', contentType: 'community', status: 'scheduled', scheduledAt },
+    ]);
+    await publishScheduledContent({ articleOnly: true });
+    assert.equal((await Content.findById(news._id)).status, 'published');
+    assert.equal((await Content.findById(legacy._id)).status, 'scheduled');
+    // Isolate the scheduler claim test from the pre-existing fairness fixtures.
+    const activeIds = (await SavedSearch.find({ isActive: true }).select('_id').lean()).map(item => item._id);
+    await SavedSearch.updateMany({ _id: { $in: activeIds } }, { $set: { isActive: false } });
+    const rows = await SavedSearch.create([
+      { userId: userA._id, query: 'NW01 worker only', queryNormalized: 'nw01 worker only', contentType: 'property', lastScannedAt: scheduledAt },
+      { userId: userA._id, query: 'NW01 worker only', queryNormalized: 'nw01 worker only', contentType: 'all', lastScannedAt: scheduledAt },
+    ]);
+    try {
+      const claim = await claimNextSavedSearch(new Date(), { articleOnly: true });
+      assert.equal(String(claim._id), String(rows[1]._id));
+      assert.equal(await claimNextSavedSearch(new Date(), { articleOnly: true }), null);
+      assert.equal((await SavedSearch.findById(rows[0]._id).select('+lastScanAttemptAt')).lastScanAttemptAt, null);
+    } finally {
+      await SavedSearch.deleteMany({ _id: { $in: rows.map(row => row._id) } });
+      await SavedSearch.updateMany({ _id: { $in: activeIds } }, { $set: { isActive: true } });
+    }
+  });
 });
