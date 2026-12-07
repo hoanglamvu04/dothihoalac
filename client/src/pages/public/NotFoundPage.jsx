@@ -76,6 +76,7 @@ export default function NotFoundPage() {
     <section className="not-found-page">
       <Seo
         title="Không tìm thấy trang"
+        noindex
         description="Đường dẫn bạn đang truy cập không tồn tại, đã thay đổi hoặc nội dung đã được gỡ."
       />
 

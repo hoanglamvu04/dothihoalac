@@ -56,3 +56,21 @@ Không in `server/.env`, token, cookie hay URI MongoDB vào tin nhắn/log. Ch�
 ## 6. Quy tắc tiếp tục phát triển
 
 Khi nâng cấp code phải cập nhật `luu-y-code/STATUS.md` và `luu-y-code/CHANGELOG.md` cùng PR; khi thay đổi kế hoạch hoặc cách triển khai, cập nhật `ROADMAP.md`, `HANDOFF.md` và file VPS này.
+
+## 7. NEWSROOM V1 — origin gate NW01 (không tự động cài trên VPS)
+
+Repo chưa chứa vhost Nginx đang chạy; không giả định tên file /etc/nginx/sites-enabled. Sau khi được duyệt, trên **staging riêng**: người vận hành sao lưu vhost DTHL và kiểm tra `sudo nginx -T` tại máy (không gửi toàn bộ cấu hình/bí mật lên chat). Thêm dòng sau vào server block phục vụ SPA DTHL, trước các rewrite/SPA fallback, không vào server block site khác:
+
+```nginx
+include /var/www/dothihoalac/deploy/nginx/newsroom-archive.inc;
+```
+
+Đường dẫn staging phải là checkout của chính staging, không trỏ sang production. File include chỉ return HTTP 410 cho route archive và generic static slug không allowlist; không đụng API, assets, CMS hoặc route tin. Kiểm tra `sudo nginx -t` trước reload; nếu thất bại hoàn nguyên vhost từ backup, không reload. Với approval staging mới `sudo systemctl reload nginx`. Kiểm tra CDN không cache HTML 200 cũ; không purge toàn CDN tùy tiện.
+
+Sau khi staging đã chạy đúng SHA và có bài viết thật, chạy read-only từ checkout:
+
+```bash
+node scripts/check-newsroom-origin.mjs https://STAGING-DTHL-HOST --canonical=https://dothihoalac.vn
+```
+
+Thay hostname bằng URL staging thật; nếu sitemap staging canonical theo staging thì bỏ --canonical; nếu API riêng thêm --api=https://API-STAGING/api/v1/. Script kiểm tra HTTP 404/410 (kể cả encoded/case/HEAD), route giữ lại, API archive, bài viết thật, sitemap tổng và split. Không gọi production deploy chỉ để test. Nghiệm thu thêm browser/auth/admin và asset URL audit; nếu còn lỗi không merge. Sau khi được duyệt release, áp dụng vhost production tương ứng và chạy cùng smoke với https://dothihoalac.vn; khôi phục vhost + release trước nếu lỗi. Không chạy script deploy frontend-only cho thay đổi NW01 full-stack.

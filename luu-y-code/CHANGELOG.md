@@ -2,6 +2,10 @@
 
 **Quy tắc:** nhật ký mới nhất trên cùng; không xóa lịch sử cũ; ghi link PR/commit/CI thật, không điền PASS khi chưa chạy. Mọi PR sửa code/config/workflow phải **cập nhật cùng PR file này + STATUS.md**.
 
+## 2026-12-08 — DTHL-NW01C.2 — Real HTTP archive gate
+
+- Nginx include returns 410 for archive prefixes/static slugs; test disposable Nginx and read-only stage smoke; remove canonical/OG/schema on retired pages. B.2d1 CI PASS 47877255319/47877255327/47877255306. Final commit CI pending, actual staging blocked (no SSH/staging URL). No merge/deploy or DB changes.
+
 ## 2026-12-08 — DTHL-NW01B.2d2 — Taxonomy and editorial contact
 
 - Article-only category scope and counts, editorial contact form/API, preserved CRM/data. Regression Mongo and unit tests. C.2 origin/staging still open; CI pending.

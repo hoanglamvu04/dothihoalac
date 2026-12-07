@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { isArchivedPath } from '../utils/newsroomScope.mjs';
 
 const SITE_ORIGIN = String(
   import.meta.env.VITE_SITE_URL || 'https://dothihoalac.vn',
@@ -7,7 +8,7 @@ const SITE_ORIGIN = String(
   .replace(/\/+$/, '');
 const SITE_NAME = 'Đô Thị Hòa Lạc';
 const DEFAULT_DESCRIPTION =
-  'Thông tin, cộng đồng, bất động sản và việc làm tại khu vực Hòa Lạc.';
+  'Tin tức địa phương, quy hoạch, hạ tầng, kinh tế và đời sống tại Hòa Lạc.';
 const DEFAULT_SOCIAL_IMAGE = `${SITE_ORIGIN}/Logo2.png`;
 const ORGANIZATION_ID = `${SITE_ORIGIN}/#organization`;
 const WEBSITE_ID = `${SITE_ORIGIN}/#website`;
@@ -23,7 +24,7 @@ const PRIVATE_PATH_PREFIXES = [
   '/dat-lai-mat-khau',
   '/xac-thuc-email',
   '/xac-thuc-so-dien-thoai',
-  '/cong-dong/create',
+  '/gui-tin',
 ];
 
 const CANONICAL_ALIASES = new Map([
@@ -50,28 +51,9 @@ function normalizeCanonicalPath(pathname = '/') {
   let path = String(pathname || '/').replace(/\/{2,}/g, '/');
   if (!path.startsWith('/')) path = `/${path}`;
 
-  if (path === '/nha-dat' || path.startsWith('/nha-dat/')) {
-    path = `/bat-dong-san${path.slice('/nha-dat'.length)}`;
-  }
-
   const articleAlias = path.match(/^\/tin-tuc\/[^/]+\/([^/]+)\/?$/);
   if (articleAlias?.[1]) {
     path = `/tin-tuc/${articleAlias[1]}`;
-  }
-
-  const communityAlias = path.match(/^\/cong-dong\/[^/]+\/([^/]+)\/?$/);
-  if (communityAlias?.[1]) {
-    path = `/cong-dong/${communityAlias[1]}`;
-  }
-
-  const propertyAlias = path.match(/^\/(?:bat-dong-san|nha-dat)\/[^/]+\/([^/]+)\/?$/);
-  if (propertyAlias?.[1]) {
-    path = `/bat-dong-san/${propertyAlias[1]}`;
-  }
-
-  const jobAlias = path.match(/^\/viec-lam\/[^/]+\/([^/]+)\/?$/);
-  if (jobAlias?.[1]) {
-    path = `/viec-lam/${jobAlias[1]}`;
   }
 
   if (path.length > 1) path = path.replace(/\/+$/, '');
@@ -277,14 +259,16 @@ export function useDocumentTitle(
     const fullTitle = plainTitle.includes(SITE_NAME)
       ? plainTitle
       : areaPage
-        ? `${plainTitle}: Tin tức, BĐS & cộng đồng | ${SITE_NAME}`
+        ? `${plainTitle} | ${SITE_NAME}`
         : `${plainTitle} | ${SITE_NAME}`;
     const resolvedDescription = String(description || DEFAULT_DESCRIPTION).trim();
     const canonicalPath = normalizeCanonicalPath(currentPath);
     const canonicalUrl = absoluteUrl(canonical || canonicalPath) || SITE_ORIGIN;
     const customImageUrl = absoluteUrl(image);
     const imageUrl = customImageUrl || DEFAULT_SOCIAL_IMAGE;
+    const removedPage = isArchivedPath(currentPath) || plainTitle === 'Không tìm thấy trang' || plainTitle === 'Không tìm thấy khu vực';
     const effectiveNoindex = Boolean(
+      removedPage ||
       noindex ||
       shouldNoindexPath(currentPath) ||
       plainTitle === 'Không tìm thấy khu vực',
@@ -300,14 +284,16 @@ export function useDocumentTitle(
         : 'index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1',
     );
 
-    setCanonical(canonicalUrl);
+    if (removedPage) document.head.querySelector('link[rel="canonical"]')?.remove();
+    else setCanonical(canonicalUrl);
 
     setPropertyMeta('og:locale', 'vi_VN');
     setPropertyMeta('og:site_name', SITE_NAME);
     setPropertyMeta('og:type', openGraphType);
     setPropertyMeta('og:title', fullTitle);
     setPropertyMeta('og:description', resolvedDescription);
-    setPropertyMeta('og:url', canonicalUrl);
+    if (removedPage) document.head.querySelector('meta[property="og:url"]')?.remove();
+    else setPropertyMeta('og:url', canonicalUrl);
     setPropertyMeta('og:image', imageUrl);
 
     setNamedMeta('twitter:card', customImageUrl ? 'summary_large_image' : 'summary');
@@ -315,6 +301,10 @@ export function useDocumentTitle(
     setNamedMeta('twitter:description', resolvedDescription);
     setNamedMeta('twitter:image', imageUrl);
 
+    if (removedPage) {
+      document.head.querySelector('script[data-dthl-seo-jsonld="true"]')?.remove();
+      return;
+    }
     const pageStructuredData = defaultPageStructuredData({
       title: plainTitle,
       description: resolvedDescription,

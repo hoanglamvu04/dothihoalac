@@ -70,6 +70,12 @@
 - Taxonomy public categories chỉ all/article; hierarchy active, bỏ community count; tag usage chỉ tính published public article. Giữ shared tag definitions/editor choices và admin taxonomy. Cache key mới. Form liên hệ chỉ partnership/advertising, xác thực source content và bỏ referral public. CRM/service legacy giữ nguyên.
 - Thêm Mongo regression taxonomy/banner/CMS/contact, không thay dữ liệu production. CI B.2d1/B.2d2 pending khi ghi. Còn C.2 origin config/smoke và staging.
 
+### NW01C.2 — origin HTTP and release gate (08/12/2026)
+
+- CI B.2d1 SHA 93a3e3e PASS: frontend 47877255319, application 47877255327, notes 47877255306. B.2d2 CI đang chạy lúc ghi.
+- Thêm Nginx server-context return 410 cho archive route và static slug ngoài allowlist, CI kiểm tra Nginx thật trong container riêng + unit test chống soft 404/sitemap split cũ. Origin smoke read-only cho staging, production sau approval. Gỡ canonical/OG/JSON-LD của trang archive, noindex, mặc định metadata chỉ tin; thêm lint cho file newsroom mới. Cập nhật hướng dẫn VPS và matrix.
+- CODE_DONE khi commit được tạo, CI_PENDING. **BLOCKED STAGING**: không có SSH/vhost staging/URL staging trong phiên; chưa áp dụng include hoặc nghiệm thu browser/HTTP/CDN thật, chưa xác minh media asset URLs. Không merge/release PR #89 trước gate; không xóa source/data. NW02/NW03 tiếp sau staging acceptance.
+
 ## 0. 2026-11-30 — UI01–UI03: Urban Portal
 
 **Mốc đối chiếu trước thay đổi:** `912477abf86cba47970ef7da15ed7c967c055e19`. Branch `feat/dthl-ui01-03-urban-portal-20261130`.

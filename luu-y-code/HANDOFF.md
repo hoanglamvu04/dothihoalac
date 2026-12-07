@@ -4,7 +4,7 @@
 
 ## 0. Bắt buộc — định hướng mới từ 07/12/2026
 
-Đọc [NEWSROOM_V1.md](NEWSROOM_V1.md), [NEWSROOM_LEGACY_MATRIX.md](NEWSROOM_LEGACY_MATRIX.md) rồi ROADMAP phần Newsroom và STATUS. **DTHL-NW01 là nhiệm vụ tiếp theo**, không làm UI04 theo hướng portal cũ. Bảo tồn source/DB nhưng gỡ các module cũ khỏi route/import/prefetch/link công khai, public API, discovery, sitemap và HTTP. Không phát hành bán phần, không phá CMS/auth/RBAC, không xóa dữ liệu. Giữ định hướng tin tức là trung tâm; chỉ phục hồi module archive nếu được duyệt riêng. Cập nhật tiến độ đúng evidence sau mỗi PR.
+Đọc [NEWSROOM_V1.md](NEWSROOM_V1.md), [NEWSROOM_LEGACY_MATRIX.md](NEWSROOM_LEGACY_MATRIX.md) rồi ROADMAP phần Newsroom và STATUS. **DTHL-NW01 đang ở gate CI/staging (PR #89 draft)**, không làm UI04 theo hướng portal cũ. Bảo tồn source/DB nhưng gỡ các module cũ khỏi route/import/prefetch/link công khai, public API, discovery, sitemap và HTTP. Không phát hành bán phần, không phá CMS/auth/RBAC, không xóa dữ liệu. Giữ định hướng tin tức là trung tâm; chỉ phục hồi module archive nếu được duyệt riêng. Cập nhật tiến độ đúng evidence sau mỗi PR.
 
 ## 1. Ngữ cảnh dự án
 
@@ -115,3 +115,7 @@ Khi chỉnh trang `/tim-kiem`, dùng `client/src/utils/searchQueryParams.mjs` đ
 - PrimaryNavigation được render trực tiếp trong SiteHeader; config public route/alias ở utils/portalNavigation.mjs. Không khôi phục portal/idle delay hoặc menu mobile trùng.
 - HomeUrbanPortal.css chỉ dành cho trang chủ. Footer dùng SiteFooter.css mới và giữ XHubConsentControls/contact tracking; footer-mobile-final.css không còn global import.
 - CI test portalNavigation; trước phát hành kiểm tra desktop/mobile và accessibility với dữ liệu thật trên staging. Không tự bật X-HUB hoặc deploy.
+
+### Bàn giao NW01 08/12/2026
+
+Đọc STATUS mới nhất, xác minh CI đúng PR #89 HEAD. Khi CI PASS, chuẩn bị staging riêng, áp dụng Nginx include được mô tả tại VPS_COMMANDS mục 7 và chạy scripts/check-newsroom-origin.mjs. Nghiệm thu mobile/desktop, login, article, comments/bookmarks, CMS/RBAC, consent X-HUB; kiểm kê media asset URL và CDN. Không đánh dấu STAGING_PASS nếu chưa có kết quả; không tự deploy production. Sau gate mới merge NW01 và triển khai NW02/NW03.

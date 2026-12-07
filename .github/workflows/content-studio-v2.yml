@@ -21,7 +21,9 @@ jobs:
         with:
           node-version: 22
       - name: Shell validation, help and fail-closed commands
-        run: node --test scripts/vps-update.test.mjs
+        run: node --test scripts/vps-update.test.mjs scripts/newsroom-origin.test.mjs
+      - name: Verify actual Nginx archive responses in disposable container
+        run: bash scripts/test-newsroom-nginx.sh
 
   client:
     runs-on: ubuntu-latest
@@ -59,6 +61,15 @@ jobs:
           src/components/content/ArticleCard.jsx
           src/components/content/ContentImage.jsx
           src/components/content/NewsContextRail.jsx
+          src/components/content/NewsroomContextRail.jsx
+          src/components/layout/NewsroomAccountLayout.jsx
+          src/components/layout/PrimaryNavigation.jsx
+          src/pages/account/NewsroomAccountOverview.jsx
+          src/pages/account/NewsroomBookmarksPage.jsx
+          src/pages/public/NewsroomHomePage.jsx
+          src/pages/public/NewsroomAreaPage.jsx
+          src/utils/newsroomScope.mjs
+          src/hooks/useDocumentTitle.js
           src/components/content/ReactionBar.jsx
           src/components/layout/AccountLayout.jsx
           src/components/layout/AccountLayoutImpl.jsx
@@ -159,6 +170,12 @@ jobs:
           src/services/userActivity.service.js
           src/modules/auth/auth.controller.js
           src/modules/notifications/notification.service.js
+          src/modules/notifications/newsroomNotification.service.js
+          src/modules/notifications/notification.controller.js
+          src/middlewares/newsroomInteraction.middleware.js
+          src/utils/newsroomPublicPolicy.js
+          src/modules/system/system.service.js
+          src/modules/leads/lead.routes.js
           src/modules/notifications/notification.model.js
           src/modules/savedSearches/savedSearch.model.js
           src/modules/savedSearches/savedSearch.service.js
