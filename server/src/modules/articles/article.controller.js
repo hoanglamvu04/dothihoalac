@@ -12,6 +12,7 @@ import {
 import Content from '../contents/content.model.js';
 import Category from '../taxonomy/category.model.js';
 import Area from '../taxonomy/area.model.js';
+import Tag from '../taxonomy/tag.model.js';
 import { PERMISSIONS } from '../../constants/permissions.js';
 import { sendCreated, sendSuccess } from '../../utils/apiResponse.js';
 import ApiError from '../../utils/ApiError.js';
@@ -201,14 +202,18 @@ export async function list(req, res) {
 export async function detail(req, res) {
   const item = await s.detail(req.params.slug);
   const basePath = '/tin-tuc/' + encodeURIComponent(item.slug || req.params.slug);
-  const article = item.article ? { ...item.article } : null;
+  // Never include CMS connector IDs, draft tokens or internal document metadata in a public response.
+  const article = item.article ? Object.fromEntries(['articleType','sourceNote','sourceUrl','sourceCanonicalUrl','sourceDomain','originalPublishedAt','coverMode','updatedAt'].map(key => [key,item.article[key]])) : null;
   if (article) {
     for (const key of ['sourceUrl', 'sourceCanonicalUrl']) {
       if (isArchivedInternalHref(article[key], basePath)) article[key] = '';
     }
   }
+  const tagIds = (item.tagIds || []).filter(id => mongoose.isValidObjectId(String(id)));
+  const tags = tagIds.length ? await Tag.find({ _id: { $in: tagIds }, isActive: true }).select('name slug').lean() : [];
+  res.set('Cache-Control', 'private, no-store');
   return sendSuccess(res, { data: {
-    ...item, article,
+    ...item, article, tagIds: tags,
     body: item.body ? { ...item.body, bodyHtml: cleanHtml(item.body.bodyHtml || '', { newsroomPublic: true, basePath }) } : item.body,
   } });
 }

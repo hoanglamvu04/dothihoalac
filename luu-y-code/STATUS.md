@@ -104,6 +104,10 @@
 - User yêu cầu 3 đợt/lần: NW04/05/06 branch `feat/dthl-nw04-06-reading-discovery-20261208` based on PR #90 notes SHA 7e7c6df (CI 47880012695/47880012698/47880019137 PASS). Dependency #89/#90 still draft, staging blocked; no deployment.
 - NW04 acceptance: URL-based article filters/category/area/tag/date/sort/search/page, shared listing for area and news, real taxonomy, timezone +07 date range, clickable pagination and filter chips, canonical category/page and noindex filtered/unknown, abort/cache by query and remount results, labeled missing/broken media. Retain X-HUB consent events without values; no schema changes. Dedicated CSS; no route change. Test URL/SEO/date. CI pending. NW05/06 follow.
 
+### NW05 — Reader, attribution and preview isolation (08/12/2026)
+
+- PR #91 draft; NW04 SHA 32f7764. Rebuild article reading layout (headline, sapo, explicit source link/note/date, real byline/time, tags, responsive rich text/caption, comments/reaction/share). Preserve sanitized ArticleBody, inline-cover detection and preview permissions. No fake captions; only actual thumbnail or labeled fallback. Auth keyed remount/abort; preview noindex/no analytics/no comments/related; preview API private no-store and X-Robots-Tag. Public share canonical. Public article projection excludes internal Google Docs/draft connector fields, hydrate active tags; source URLs still archived-filtered. View increment timestamps:false; display update only from article/body timestamps, not counter updatedAt. E2E tests projection/view count and client source/dedup/date. Removed obsolete route-level CSS imports (files preserved). CI pending, NW06 will complete rail and related API scope.
+
 ## 0. 2026-11-30 — UI01–UI03: Urban Portal
 
 **Mốc đối chiếu trước thay đổi:** `912477abf86cba47970ef7da15ed7c967c055e19`. Branch `feat/dthl-ui01-03-urban-portal-20261130`.

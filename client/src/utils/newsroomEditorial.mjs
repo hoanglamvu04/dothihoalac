@@ -126,3 +126,35 @@ export function newsroomPublishedTime(item) {
     label:new Intl.DateTimeFormat('vi-VN',{timeZone:'Asia/Ho_Chi_Minh',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(date),
   };
 }
+
+export function uniqueNewsroomStories(items, {excludeIds=[],excludeSlugs=[],limit=Infinity,positiveViews=false}={}) {
+  const ids=new Set(excludeIds.filter(Boolean).map(String));
+  const slugs=new Set(excludeSlugs.filter(Boolean).map(value=>String(value).trim().toLowerCase()));
+  const result=[];
+  for(const item of newsroomArticleRows({items})) {
+    if(result.length>=limit)break;
+    const id=String(item._id||item.id||'');
+    const slug=item.slug.trim().toLowerCase();
+    if((id&&ids.has(id))||slugs.has(slug))continue;
+    if(positiveViews&&(!Number.isFinite(Number(item.viewCount))||Number(item.viewCount)<=0))continue;
+    if(id)ids.add(id);
+    slugs.add(slug);
+    result.push(item);
+  }
+  return result;
+}
+export function editorialSourceUrl(value) {
+  if(typeof value!=='string')return '';
+  try {
+    const url=new URL(value.trim());
+    if(!['https:','http:'].includes(url.protocol)||url.username||url.password)return '';
+    return url.href;
+  } catch {return '';}
+}
+export function articleEditorialUpdatedAt(item) {
+  const dates=[item?.article?.updatedAt,item?.body?.updatedAt].map(value=>Date.parse(value||'')).filter(Number.isFinite);
+  const published=Date.parse(item?.publishedAt||'');
+  // Content.updatedAt also changes on interactions. Do not present those as edits.
+  const last=dates.length?Math.max(...dates):NaN;
+  return Number.isFinite(last)&&Number.isFinite(published)&&last>published+60000?new Date(last).toISOString():null;
+}

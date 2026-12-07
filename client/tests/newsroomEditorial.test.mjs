@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { newsroomCategories,newsroomTopics,newsroomNavigation,newsroomNavActive,newsroomArticleRows,allocateNewsroomStories,newsroomPublishedTime } from '../src/utils/newsroomEditorial.mjs';
+import { newsroomCategories,newsroomTopics,newsroomNavigation,newsroomNavActive,newsroomArticleRows,allocateNewsroomStories,newsroomPublishedTime,uniqueNewsroomStories,editorialSourceUrl,articleEditorialUpdatedAt } from '../src/utils/newsroomEditorial.mjs';
 const fixtures=[
   {slug:'ha-tang-giao-thong',name:'Hạ tầng - Giao thông',contentScope:'article',isActive:true},
   {slug:'quy-hoach',name:'Quy hoạch',contentScope:'article',isActive:true},
@@ -62,4 +62,17 @@ test('no fake data, empty and malformed articles are omitted',()=>{
   const time=newsroomPublishedTime({publishedAt:'2026-12-07T18:30:00Z'});
   assert.match(time.label,/01:30/);
   assert.match(time.label,/08\/12\/2026/);
+});
+
+test('reader hides invalid source URLs and avoids treating views as editorial edits',()=>{
+  assert.equal(editorialSourceUrl('javascript:alert(1)'),'');
+  assert.equal(editorialSourceUrl('https://user:pass@example.org/'),'');
+  assert.equal(editorialSourceUrl('https://example.org/source'),'https://example.org/source');
+  const item={publishedAt:'2026-12-01T00:00:00Z',updatedAt:'2026-12-08T00:00:00Z',article:{updatedAt:'2026-12-01T00:00:00Z'}};
+  assert.equal(articleEditorialUpdatedAt(item),null);
+  assert.equal(articleEditorialUpdatedAt({...item,body:{updatedAt:'2026-12-02T00:00:00Z'}}),'2026-12-02T00:00:00.000Z');
+});
+test('reader discovery excludes current and duplicate articles by both identities',()=>{
+  const items=[story('a',1),story('b',2,{slug:'news-a'}),story('c',3,{viewCount:0}),story('d',4,{viewCount:5}),story('e',5,{contentType:'property',viewCount:99})];
+  assert.deepEqual(uniqueNewsroomStories(items,{excludeIds:['a'],excludeSlugs:['news-a'],positiveViews:true}).map(row=>row._id),['d']);
 });

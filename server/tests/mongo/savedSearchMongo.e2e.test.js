@@ -768,4 +768,19 @@ test('MongoDB E2E: saved searches, index constraints, tenant isolation, alerts',
     await request(app).post('/api/v1/leads').send({leadType:'construction',assignedBrand:'kientruchoalac',fullName:'CI contact',phone:'0900000000',consent:true,sourcePage:'/tu-van'}).expect(404);
     await request(app).post('/api/v1/leads/referrals').send({}).expect(404);
   });
+
+  await t.test('public article reading excludes editorial connector secrets and does not modify edit timestamps',async()=>{
+    const Article=(await import('../../src/modules/articles/article.model.js')).default;
+    const article=await Content.create({authorId:userA._id,title:'NW05 article reader test',slug:'nw05-reader-test',contentType:'article',status:'published',visibility:'public',publishedAt:new Date('2026-12-01T00:00:00Z')});
+    await Article.create({contentId:article._id,sourceUrl:'https://example.org/source',googleDraftToken:'fixture-private-draft-token',googleDocId:'fixture-private-document-id',sourceNote:'Nguồn kiểm thử'});
+    const original=await Content.findById(article._id);
+    const response=await request(app).get('/api/v1/articles/nw05-reader-test').expect(200);
+    assert.equal(response.body.data.article.sourceUrl,'https://example.org/source');
+    assert.equal(response.body.data.article.googleDraftToken,undefined);
+    assert.equal(response.body.data.article.googleDocId,undefined);
+    assert.equal(response.body.data.viewCount,original.viewCount+1);
+    assert.match(response.headers['cache-control'],/no-store/);
+    const after=await Content.findById(article._id);
+    assert.equal(after.updatedAt.toISOString(),original.updatedAt.toISOString());
+  });
 });

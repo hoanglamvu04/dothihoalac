@@ -1,4 +1,3 @@
-import { useEffect } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import SiteHeader from './SiteHeader';
 import DeferredSiteFooter from './DeferredSiteFooter';
@@ -12,24 +11,6 @@ function pageTopAdSlot(pathname) {
   if (pathname.startsWith('/tin-tuc/')) return 'article_top';
   if (pathname === '/tim-kiem') return 'search_top';
   return '';
-}
-
-function loadRouteEnhancements(pathname) {
-  if (pathname.startsWith('/tin-tuc')) {
-    const modules = [
-      import('../../styles/newsroom-mobile-v2.css'),
-      import('../../styles/articles-modern-v2.css'),
-      import('../../styles/articles-newsroom-v3.css'),
-      import('../../styles/articles-newsroom-v4.css'),
-      import('../../styles/news-project-tracker-rail.css'),
-    ];
-
-    if (pathname !== '/tin-tuc') modules.push(import('../../pages/public/ArticleDetailReadablePolish.css'));
-
-    return Promise.all(modules);
-  }
-
-  return Promise.resolve();
 }
 
 function isAuthenticationPath(pathname) {
@@ -53,10 +34,6 @@ export default function PublicLayout() {
   const authRoute = isAuthenticationPath(normalizedPath);
   const topSlot = pageTopAdSlot(normalizedPath);
   const isHome = normalizedPath === '/';
-
-  useEffect(() => {
-    void loadRouteEnhancements(normalizedPath).catch(() => {});
-  }, [normalizedPath]);
 
   return (
     <div

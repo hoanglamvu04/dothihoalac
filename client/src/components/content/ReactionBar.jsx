@@ -81,11 +81,14 @@ export default function ReactionBar({ content, showReactions = true }) {
   };
 
   const share = async () => {
-    const shareData = { title: content.title, url: window.location.href };
+    const url = !isPreview && content.contentType === 'article' && content.slug
+      ? new URL('/tin-tuc/' + encodeURIComponent(content.slug), window.location.origin).href
+      : window.location.href;
+    const shareData = { title: content.title, url };
     try {
       if (navigator.share) await navigator.share(shareData);
       else {
-        await navigator.clipboard.writeText(window.location.href);
+        await navigator.clipboard.writeText(url);
         toast.success('Đã sao chép liên kết.');
       }
     } catch {

@@ -2,6 +2,10 @@
 
 **Quy tắc:** nhật ký mới nhất trên cùng; không xóa lịch sử cũ; ghi link PR/commit/CI thật, không điền PASS khi chưa chạy. Mọi PR sửa code/config/workflow phải **cập nhật cùng PR file này + STATUS.md**.
 
+## 2026-12-08 — DTHL-NW05 — Reader and attribution
+
+- New reading layout, source, Vietnam timestamps, tags, cover and comments/share preserved; preview private/noindex/no tracking, public detail excludes CMS connector fields and views do not modify updatedAt. Tests added, CI pending. PR #91 draft, no release.
+
 ## 2026-12-08 — DTHL-NW04 — Editorial listing and area
 
 - Shared article-only listing with URL filters, real taxonomy, local date, canonical and pagination, consistent media fallback and flat responsive design. Tests added; dependent development branch from #90, CI pending. No staging or release.
