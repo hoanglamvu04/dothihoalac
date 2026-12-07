@@ -12,3 +12,40 @@ export function publicNewsSearchQuery(query = {}) {
 export function assertPublicStaticSlug(slug) {
   if (!STATIC_SLUGS.has(String(slug || ''))) throw new ApiError(404,'Không tìm thấy trang.','PAGE_NOT_FOUND');
 }
+
+const ARCHIVED_PREFIXES = [
+  '/cong-dong', '/bat-dong-san', '/nha-dat', '/viec-lam', '/thanh-vien', '/dang-bai', '/studio',
+  '/tu-van', '/tu-van-kien-truc', '/uoc-tinh-chi-phi-xay-dung', '/tim-homestay', '/dat-villa',
+  '/tai-khoan/noi-dung', '/tai-khoan/bai-viet', '/tai-khoan/tin-nha-dat',
+  '/tai-khoan/tim-kiem-da-luu', '/tai-khoan/hoat-dong', '/tai-khoan/bao-cao',
+];
+const under = (path, prefix) => path === prefix || path.startsWith(prefix + '/');
+export function isArchivedPath(value) {
+  let path;
+  try { path = decodeURIComponent(String(value || '')).toLowerCase().replace(/\/+$/, '') || '/'; }
+  catch { return true; }
+  return ARCHIVED_PREFIXES.some(prefix => under(path, prefix)) || (under(path, '/trang') && !STATIC_SLUGS.has(path.slice('/trang/'.length)));
+}
+const NEWSROOM_SITE = 'https://dothihoalac.vn';
+const NEWSROOM_HOSTS = new Set(['dothihoalac.vn', 'www.dothihoalac.vn', 'dothihoalac.com', 'www.dothihoalac.com']);
+export function isArchivedInternalHref(value, basePath = '/') {
+  if (typeof value !== 'string' || !value.trim()) return false;
+  try {
+    const base = new URL(basePath, NEWSROOM_SITE);
+    const url = new URL(value.trim(), base);
+    if (!NEWSROOM_HOSTS.has(url.hostname.toLowerCase())) return false;
+    const pathname = decodeURIComponent(url.pathname).replace(/\\/g, '/').replace(/\/{2,}/g, '/');
+    return isArchivedPath(new URL(pathname, NEWSROOM_SITE).pathname);
+  } catch { return true; }
+}
+
+export const NEWSROOM_AD_SLOTS = Object.freeze(['site_below_header', 'site_before_footer', 'news_top', 'article_top', 'search_top']);
+export function isNewsroomBanner(item) {
+  if (!NEWSROOM_AD_SLOTS.includes(item?.slotKey || item?.position)) return false;
+  const value = String(item?.targetUrl || '').trim();
+  if (!value) return true;
+  try {
+    const url = new URL(value, NEWSROOM_SITE);
+    return ['http:', 'https:'].includes(url.protocol) && !isArchivedInternalHref(value);
+  } catch { return false; }
+}

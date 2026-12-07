@@ -2,6 +2,10 @@
 
 **Quy tắc:** nhật ký mới nhất trên cùng; không xóa lịch sử cũ; ghi link PR/commit/CI thật, không điền PASS khi chưa chạy. Mọi PR sửa code/config/workflow phải **cập nhật cùng PR file này + STATUS.md**.
 
+## 2026-12-08 — DTHL-NW01B.2d1 — Public CMS links and banners
+
+- Scope banner public/metrics, strip legacy internal hrefs at public API/rendering, preserve original CMS data. Tests added; B.2c CI PASS, new CI pending.
+
 ## 2026-12-08 — DTHL-NW01B.2c — Saved search / notification / account boundary
 
 - Article-only saved-search HTTP, notification scope theo target thật và ownership (list/count/mutations), my posts article-only, mixed report/activity lists dormant; legacy source và dữ liệu giữ nguyên. Regression Mongo fixtures bài viết + kiểm thử legacy denial/retention; CI mới chưa xác minh.

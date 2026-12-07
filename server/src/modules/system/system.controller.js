@@ -1,6 +1,7 @@
 import * as s from './system.service.js';
 import { list as listArticles } from '../articles/article.service.js';
 import { assertPublicStaticSlug } from '../../utils/newsroomPublicPolicy.js';
+import { cleanHtml } from '../../utils/sanitizeHtml.js';
 import { sendCreated, sendSuccess } from '../../utils/apiResponse.js';
 import * as observability from './observability.service.js';
 import { discoveryOverview } from './discoveryOverview.service.js';
@@ -14,22 +15,25 @@ export async function homeFeed(req, res) {
 
 export async function page(req, res) {
   assertPublicStaticSlug(req.params.slug);
-  return sendSuccess(res, { data: await s.page(req.params.slug) });
+  const page = await s.page(req.params.slug);
+  res.set('Cache-Control', 'no-store');
+  return sendSuccess(res, { data: { ...page, body: cleanHtml(page.body, { newsroomPublic: true, basePath: '/trang/' + req.params.slug }) } });
 }
 
 export async function banners(req, res) {
-  return sendSuccess(res, { data: await s.banners(req.query) });
+  res.set('Cache-Control', 'no-store');
+  return sendSuccess(res, { data: await s.banners(req.query, { newsroomPublic: true }) });
 }
 
 export async function bannerImpression(req, res) {
   return sendSuccess(res, {
-    data: await s.trackBannerMetric(req.params.id, 'impression'),
+    data: await s.trackBannerMetric(req.params.id, 'impression', { newsroomPublic: true }),
   });
 }
 
 export async function bannerClick(req, res) {
   return sendSuccess(res, {
-    data: await s.trackBannerMetric(req.params.id, 'click'),
+    data: await s.trackBannerMetric(req.params.id, 'click', { newsroomPublic: true }),
   });
 }
 

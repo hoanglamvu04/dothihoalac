@@ -11,3 +11,23 @@ test('only newsroom static pages remain accessible',()=>{
   assert.doesNotThrow(()=>assertPublicStaticSlug('gioi-thieu'));
   assert.throws(()=>assertPublicStaticSlug('tim-homestay'),error=>error.statusCode===404);
 });
+
+
+import { isArchivedInternalHref, isNewsroomBanner } from '../../src/utils/newsroomPublicPolicy.js';
+import { cleanHtml } from '../../src/utils/sanitizeHtml.js';
+test('public HTML preserves source text and external links but strips archived hrefs', () => {
+  const source = '<p><a href="../nha-dat/x">Nhà đất</a> <a href="/tin-tuc?category=bat-dong-san">Tin thị trường</a> <a href="https://example.org/viec-lam">Nguồn</a></p>';
+  assert.match(cleanHtml(source), /href="\.\.\/nha-dat\/x"/);
+  const publicHtml = cleanHtml(source, { newsroomPublic: true, basePath: '/tin-tuc/article' });
+  assert.doesNotMatch(publicHtml, /href="\.\.\/nha-dat/);
+  assert.match(publicHtml, /Nhà đất/);
+  assert.match(publicHtml, /href="\/tin-tuc\?category=bat-dong-san"/);
+  assert.match(publicHtml, /href="https:\/\/example\.org\/viec-lam"/);
+  for (const link of ['/%63ong-dong/x','https://www.dothihoalac.vn/viec-lam','https://dothihoalac.com/nha-dat','/trang/tim-homestay']) assert.equal(isArchivedInternalHref(link),true);
+});
+test('public banners cannot link archived services',()=>{
+  assert.equal(isNewsroomBanner({slotKey:'community_left_primary',targetUrl:'/tin-tuc'}),false);
+  assert.equal(isNewsroomBanner({slotKey:'news_top',targetUrl:'/cong-dong'}),false);
+  assert.equal(isNewsroomBanner({slotKey:'news_top',targetUrl:'javascript:alert(1)'}),false);
+  assert.equal(isNewsroomBanner({slotKey:'news_top',targetUrl:'/tin-tuc?category=bat-dong-san'}),true);
+});

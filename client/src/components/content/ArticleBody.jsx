@@ -3,6 +3,7 @@ import {
   useMemo,
 } from 'react';
 import DOMPurify from 'dompurify';
+import { isArchivedInternalHref } from '../../utils/newsroomScope.mjs';
 
 function removeLegacyAutoCaptions(html = '') {
   return String(html).replace(
@@ -59,6 +60,15 @@ function normalizeArticleMarkup(html = '') {
   const root = document.querySelector('[data-article-root="true"]');
 
   if (!root) return html;
+
+  const base = typeof window === 'undefined' ? '/' : window.location.href;
+  root.querySelectorAll('a[href]').forEach(anchor => {
+    if (isArchivedInternalHref(anchor.getAttribute('href'), base)) {
+      anchor.removeAttribute('href');
+      anchor.removeAttribute('target');
+      anchor.removeAttribute('rel');
+    }
+  });
 
   /*
    * URL importer dùng marker figure không có <img> để ghi nhận rằng

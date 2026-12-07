@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { ARCHIVED_PUBLIC_PREFIXES,SUSPENDED_ACCOUNT_PREFIXES,NEWSROOM_NAV_ITEMS,isArchivedPath,isPublicStaticSlug,newsroomNotificationDestination,newsSearchLocation } from '../src/utils/newsroomScope.mjs';
+import { ARCHIVED_PUBLIC_PREFIXES,SUSPENDED_ACCOUNT_PREFIXES,NEWSROOM_NAV_ITEMS,isArchivedPath,isPublicStaticSlug,newsroomNotificationDestination,newsSearchLocation,isArchivedInternalHref } from '../src/utils/newsroomScope.mjs';
 test('legacy roots, deep routes and static slugs are archived',()=>{
   for(const prefix of [...ARCHIVED_PUBLIC_PREFIXES,...SUSPENDED_ACCOUNT_PREFIXES]){
     assert.ok(isArchivedPath(prefix)); assert.ok(isArchivedPath(prefix+'/slug')); assert.ok(isArchivedPath(prefix.toUpperCase()+'/'));
@@ -31,4 +31,9 @@ test('new public composition does not call archived feed modules',()=>{
   for(const path of ['../src/pages/public/NewsroomHomePage.jsx','../src/pages/public/NewsroomAreaPage.jsx','../src/components/content/NewsroomContextRail.jsx','../src/components/layout/PublicLayout.jsx','../src/components/layout/PrimaryNavigation.jsx']){
     assert.doesNotMatch(readFileSync(new URL(path,import.meta.url),'utf8'),/\b(?:communityApi|propertyApi|jobApi|systemApi|DeferredCommunityQuickComposer|CommunityAdRails)\b/);
   }
+});
+
+test('CMS and ad links suppress archived internal URLs, not external sources or news topics', () => {
+  for (const href of ['/nha-dat/abc','https://www.dothihoalac.vn/viec-lam','https://dothihoalac.com/cong-dong','/%63ong-dong/a','//dothihoalac.vn/trang/tim-homestay','../nha-dat/a','/tai-khoan/noi-dung']) assert.equal(isArchivedInternalHref(href, '/tin-tuc/article'), true, href);
+  for (const href of ['/tin-tuc?category=bat-dong-san','/tin-tuc/nha-dat','https://maps.dothihoalac.vn/','https://example.org/viec-lam','#nguon','mailto:a@example.org']) assert.equal(isArchivedInternalHref(href, '/tin-tuc/article'), false, href);
 });

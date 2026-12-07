@@ -6,6 +6,7 @@ import { createUniqueSlug } from '../../services/slug.service.js';
 import { cleanHtml } from '../../utils/sanitizeHtml.js';
 import { parsePagination, buildPaginationMeta } from '../../utils/pagination.js';
 import ApiError from '../../utils/ApiError.js';
+import { NEWSROOM_AD_SLOTS, isNewsroomBanner } from '../../utils/newsroomPublicPolicy.js';
 
 function text(value = '') {
   return String(value ?? '').trim();
@@ -111,9 +112,10 @@ export async function page(slug) {
   return p;
 }
 
-export async function banners(query = {}) {
+export async function banners(query = {}, { newsroomPublic = false } = {}) {
   const now = new Date();
   const slotKey = text(query.slotKey || query.position);
+  if (newsroomPublic && slotKey && !NEWSROOM_AD_SLOTS.includes(slotKey)) return [];
   const device = ['desktop', 'mobile'].includes(query.device)
     ? query.device
     : null;
@@ -128,6 +130,7 @@ export async function banners(query = {}) {
     ],
   };
 
+  if (newsroomPublic) filter.$and.push({ $or: [{ slotKey: { $in: NEWSROOM_AD_SLOTS } }, { slotKey: { $in: ['', null] }, position: { $in: NEWSROOM_AD_SLOTS } }] });
   if (slotKey) {
     filter.$or = [
       { slotKey },
@@ -145,15 +148,22 @@ export async function banners(query = {}) {
     });
   }
 
-  return Banner.find(filter)
+  const rows = await Banner.find(filter)
     .populate('imageMediaId', 'url secureUrl altText width height')
     .sort({ priority: -1, displayOrder: 1, updatedAt: -1 })
-    .limit(limit)
+    .limit(newsroomPublic ? Math.min(100, limit * 10) : limit)
     .lean();
+  return newsroomPublic ? rows.filter(isNewsroomBanner).slice(0, limit) : rows;
 }
 
-export async function trackBannerMetric(id, metric) {
+export async function trackBannerMetric(id, metric, { newsroomPublic = false } = {}) {
   const field = metric === 'click' ? 'clickCount' : 'impressionCount';
+  if (newsroomPublic) {
+    if (!/^[0-9a-f]{24}$/i.test(String(id))) throw new ApiError(404, 'Không tìm thấy quảng cáo.', 'BANNER_NOT_FOUND');
+    const now = new Date();
+    const banner = await Banner.findOne({ _id: id, deletedAt: null, isActive: true, $and: [ { $or: [{ startAt: null }, { startAt: { $lte: now } }] }, { $or: [{ endAt: null }, { endAt: { $gte: now } }] } ] }).select('slotKey position targetUrl').lean();
+    if (!banner || !isNewsroomBanner(banner)) throw new ApiError(404, 'Không tìm thấy quảng cáo.', 'BANNER_NOT_FOUND');
+  }
   const item = await Banner.findOneAndUpdate(
     { _id: id, deletedAt: null },
     { $inc: { [field]: 1 } },

@@ -56,3 +56,16 @@ export function newsroomNotificationDestination(value) {
     return url.pathname + url.search + url.hash;
   } catch { return fallback; }
 }
+
+const NEWSROOM_SITE = 'https://dothihoalac.vn';
+const NEWSROOM_HOSTS = new Set(['dothihoalac.vn', 'www.dothihoalac.vn', 'dothihoalac.com', 'www.dothihoalac.com']);
+export function isArchivedInternalHref(value, basePath = '/') {
+  if (typeof value !== 'string' || !value.trim()) return false;
+  try {
+    const base = new URL(basePath, NEWSROOM_SITE);
+    const url = new URL(value.trim(), base);
+    if (!NEWSROOM_HOSTS.has(url.hostname.toLowerCase())) return false;
+    const pathname = decodeURIComponent(url.pathname).replace(/\\/g, '/').replace(/\/{2,}/g, '/');
+    return isArchivedPath(new URL(pathname, NEWSROOM_SITE).pathname);
+  } catch { return true; }
+}

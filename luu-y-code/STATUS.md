@@ -60,6 +60,11 @@
 - Notification HTTP join target thật (content/comment/report), trước pagination/count, không tin payload URL lịch sử; giữ system/account notice, bài của tác giả, kết quả report article, tương tác tin công khai. Read/delete/read-all scope tương tự, không sửa archive; private no-store, lọc preferences. Thêm Mongo E2E; chuyển các fixture HTTP alert sang bài viết, giữ test service legacy, index/dedupe/tenant/lease assertions. CI commit mới chưa xác minh.
 - Còn contact/banner/taxonomy/HTML links và origin HTTP/staging. PR #89 draft, không deploy.
 
+### NW01B.2d1 — public CMS and banners (08/12/2026)
+
+- CI B.2c SHA ac7102a PASS: frontend 47876652968, application 47876653092, notes 47876653002. Public banner scope chỉ các slot newsroom, loại target legacy; metric bị chặn đối với banner archive. HTML public article/static page bỏ href legacy, giữ văn bản/nguồn ngoài, không ghi ngược DB; client lọc lại khi render. Unit/client tests added, CI commit này chưa xác minh.
+- Còn B.2d2 taxonomy/contact, C.2 origin config/smoke, staging. PR #89 draft.
+
 ## 0. 2026-11-30 — UI01–UI03: Urban Portal
 
 **Mốc đối chiếu trước thay đổi:** `912477abf86cba47970ef7da15ed7c967c055e19`. Branch `feat/dthl-ui01-03-urban-portal-20261130`.

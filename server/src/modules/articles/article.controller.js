@@ -15,6 +15,8 @@ import Area from '../taxonomy/area.model.js';
 import { PERMISSIONS } from '../../constants/permissions.js';
 import { sendCreated, sendSuccess } from '../../utils/apiResponse.js';
 import ApiError from '../../utils/ApiError.js';
+import { cleanHtml } from '../../utils/sanitizeHtml.js';
+import { isArchivedInternalHref } from '../../utils/newsroomPublicPolicy.js';
 
 const FACET_CACHE_TTL_MS = 60_000;
 let facetRowsCache = null;
@@ -197,7 +199,18 @@ export async function list(req, res) {
 }
 
 export async function detail(req, res) {
-  return sendSuccess(res, { data: await s.detail(req.params.slug) });
+  const item = await s.detail(req.params.slug);
+  const basePath = '/tin-tuc/' + encodeURIComponent(item.slug || req.params.slug);
+  const article = item.article ? { ...item.article } : null;
+  if (article) {
+    for (const key of ['sourceUrl', 'sourceCanonicalUrl']) {
+      if (isArchivedInternalHref(article[key], basePath)) article[key] = '';
+    }
+  }
+  return sendSuccess(res, { data: {
+    ...item, article,
+    body: item.body ? { ...item.body, bodyHtml: cleanHtml(item.body.bodyHtml || '', { newsroomPublic: true, basePath }) } : item.body,
+  } });
 }
 
 export async function related(req, res) {
