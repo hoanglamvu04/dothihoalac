@@ -31,3 +31,10 @@ test('public banners cannot link archived services',()=>{
   assert.equal(isNewsroomBanner({slotKey:'news_top',targetUrl:'javascript:alert(1)'}),false);
   assert.equal(isNewsroomBanner({slotKey:'news_top',targetUrl:'/tin-tuc?category=bat-dong-san'}),true);
 });
+
+import { assertNewsroomLead } from '../../src/utils/newsroomPublicPolicy.js';
+test('public contact cannot reactivate archived service lead types',()=>{
+  assert.doesNotThrow(()=>assertNewsroomLead({leadType:'partnership',assignedBrand:'media_space',sourcePage:'/lien-he'}));
+  assert.throws(()=>assertNewsroomLead({leadType:'construction',assignedBrand:'kientruchoalac'}),error=>error.statusCode===404);
+  assert.throws(()=>assertNewsroomLead({leadType:'partnership',assignedBrand:'media_space',sourcePage:'/nha-dat'}),error=>error.statusCode===422);
+});

@@ -8,7 +8,6 @@ import { Link } from 'react-router-dom';
 import {
   ArrowRight,
   BadgeCheck,
-  Building2,
   Check,
   CheckCircle2,
   Clock3,
@@ -63,12 +62,7 @@ const CONTACT_TOPICS = [
     description:
       'Tư vấn bài tài trợ, banner, truyền thông dự án và các hình thức quảng bá phù hợp.',
   },
-  {
-    icon: Building2,
-    title: 'Dịch vụ XSpace',
-    description:
-      'Kết nối nhu cầu kiến trúc, xây dựng, bất động sản, lưu trú và các dịch vụ trong hệ sinh thái.',
-  },
+
 ];
 
 const PROCESS_STEPS = [
@@ -82,7 +76,7 @@ const PROCESS_STEPS = [
     number: '02',
     title: 'Phân loại nhu cầu',
     description:
-      'Yêu cầu được chuyển đến bộ phận hoặc thương hiệu phù hợp.',
+      'Yêu cầu được chuyển tới bộ phận tiếp nhận và biên tập phù hợp.',
   },
   {
     number: '03',
@@ -193,7 +187,7 @@ export default function ContactPage() {
     <section className="contact-page">
       <Seo
         title="Liên hệ Đô Thị Hòa Lạc"
-        description="Gửi góp ý nội dung, đề xuất hợp tác truyền thông, yêu cầu quảng cáo hoặc kết nối dịch vụ trong hệ sinh thái XSpace."
+        description="Gửi góp ý nội dung, thông tin địa phương, hợp tác truyền thông và yêu cầu quảng cáo."
       />
 
       <div className="contact-page__container">
@@ -211,9 +205,7 @@ export default function ContactPage() {
             <p>
               Gửi góp ý, cung cấp thông
               tin địa phương, đề xuất hợp
-              tác truyền thông hoặc kết
-              nối dịch vụ trong hệ sinh
-              thái XSpace.
+              tác truyền thông và quảng cáo.
             </p>
 
             <div className="contact-hero__actions">
@@ -277,8 +269,7 @@ export default function ContactPage() {
                 <CheckCircle2 size={17} />
 
                 <span>
-                  Kết nối dịch vụ tại Hòa
-                  Lạc
+                  Tiếp nhận và kiểm chứng thông tin địa phương
                 </span>
               </div>
             </div>
@@ -494,6 +485,7 @@ export default function ContactPage() {
                 <LeadForm
                   presetType="partnership"
                   assignedBrand="media_space"
+                  newsroom
                 />
               </div>
             </div>

@@ -65,6 +65,11 @@
 - CI B.2c SHA ac7102a PASS: frontend 47876652968, application 47876653092, notes 47876653002. Public banner scope chỉ các slot newsroom, loại target legacy; metric bị chặn đối với banner archive. HTML public article/static page bỏ href legacy, giữ văn bản/nguồn ngoài, không ghi ngược DB; client lọc lại khi render. Unit/client tests added, CI commit này chưa xác minh.
 - Còn B.2d2 taxonomy/contact, C.2 origin config/smoke, staging. PR #89 draft.
 
+### NW01B.2d2 — public taxonomy and editorial contact (08/12/2026)
+
+- Taxonomy public categories chỉ all/article; hierarchy active, bỏ community count; tag usage chỉ tính published public article. Giữ shared tag definitions/editor choices và admin taxonomy. Cache key mới. Form liên hệ chỉ partnership/advertising, xác thực source content và bỏ referral public. CRM/service legacy giữ nguyên.
+- Thêm Mongo regression taxonomy/banner/CMS/contact, không thay dữ liệu production. CI B.2d1/B.2d2 pending khi ghi. Còn C.2 origin config/smoke và staging.
+
 ## 0. 2026-11-30 — UI01–UI03: Urban Portal
 
 **Mốc đối chiếu trước thay đổi:** `912477abf86cba47970ef7da15ed7c967c055e19`. Branch `feat/dthl-ui01-03-urban-portal-20261130`.

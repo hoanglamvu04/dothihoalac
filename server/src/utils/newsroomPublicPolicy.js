@@ -49,3 +49,12 @@ export function isNewsroomBanner(item) {
     return ['http:', 'https:'].includes(url.protocol) && !isArchivedInternalHref(value);
   } catch { return false; }
 }
+
+export function assertNewsroomLead(data) {
+  if (!['advertising', 'partnership'].includes(data.leadType) || !['media_space', 'xspace'].includes(data.assignedBrand)) {
+    throw new ApiError(404, 'Dịch vụ đã ngừng công khai.', 'NEWSROOM_ARCHIVED_TYPE');
+  }
+  if (data.sourcePage && !/^\/(?:lien-he|tin-tuc(?:\/[^/]+){0,2})\/?$/.test(data.sourcePage)) {
+    throw new ApiError(422, 'Nguồn yêu cầu không hợp lệ.', 'NEWSROOM_CONTACT_SOURCE');
+  }
+}

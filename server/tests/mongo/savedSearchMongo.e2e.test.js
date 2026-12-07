@@ -734,4 +734,38 @@ test('MongoDB E2E: saved searches, index constraints, tenant isolation, alerts',
     assert.ok(posts.body.data.every(item => item.contentType === 'article'));
     for (const path of ['/me/activity', '/me/reports', '/me/listings']) await request(app).get('/api/v1/users'+path).set(a).expect(404);
   });
+
+  await t.test('newsroom taxonomy, banners, CMS links and contact scope do not expose legacy modules', async () => {
+    const Category = (await import('../../src/modules/taxonomy/category.model.js')).default;
+    const Tag = (await import('../../src/modules/taxonomy/tag.model.js')).default;
+    const Banner = (await import('../../src/modules/system/banner.model.js')).default;
+    const StaticPage = (await import('../../src/modules/system/staticPage.model.js')).default;
+    const [articleCategory, archivedCategory] = await Category.create([
+      { name: 'NW01 editorial category', slug: 'nw01-article-category', contentScope: 'article' },
+      { name: 'NW01 archived category', slug: 'nw01-legacy-category', contentScope: 'property' },
+    ]);
+    const tag = await Tag.create({ name: 'NW01 shared tag', slug: 'nw01-shared-tag', usageCount: 99 });
+    await Content.create({ authorId:userA._id,title:'Archived taxonomy row',slug:'nw01-taxonomy-archive',contentType:'community',status:'published',visibility:'public',primaryCategoryId:archivedCategory._id,tagIds:[tag._id] });
+    const taxonomy = await request(app).get('/api/v1/taxonomy/bootstrap').expect(200);
+    assert.ok(taxonomy.body.data.categories.some(item=>String(item._id)===String(articleCategory._id)));
+    assert.ok(taxonomy.body.data.categories.every(item=>['all','article'].includes(item.contentScope)&&item.communityCount===undefined));
+    assert.equal(taxonomy.body.data.tags.find(item=>String(item._id)===String(tag._id)).usageCount,0);
+    assert.deepEqual((await request(app).get('/api/v1/taxonomy/categories?scope=property').expect(200)).body.data,[]);
+    const [bad, good] = await Banner.create([
+      { title:'Archived banner',slotKey:'news_top',targetUrl:'/nha-dat/old',creativeType:'text',headline:'Old' },
+      { title:'News banner',slotKey:'news_top',targetUrl:'/tin-tuc',creativeType:'text',headline:'News' },
+    ]);
+    const banners = await request(app).get('/api/v1/system/banners?slotKey=news_top').expect(200);
+    assert.ok(banners.body.data.some(item=>String(item._id)===String(good._id)));
+    assert.ok(!banners.body.data.some(item=>String(item._id)===String(bad._id)));
+    await request(app).post('/api/v1/system/banners/'+bad._id+'/click').expect(404);
+    await request(app).post('/api/v1/system/banners/'+good._id+'/impression').expect(200);
+    assert.equal((await Banner.findById(bad._id)).clickCount,0);
+    await StaticPage.findOneAndUpdate({slug:'gioi-thieu'},{$set:{title:'Newsroom',body:'<p><a href="/nha-dat/old">Archived link</a> <a href="/tin-tuc">News</a></p>',updatedBy:userA._id,status:'published'}},{upsert:true,new:true});
+    const page = await request(app).get('/api/v1/system/pages/gioi-thieu').expect(200);
+    assert.doesNotMatch(page.body.data.body,/href="\/nha-dat/);
+    assert.match((await StaticPage.findOne({slug:'gioi-thieu'})).body,/href="\/nha-dat/);
+    await request(app).post('/api/v1/leads').send({leadType:'construction',assignedBrand:'kientruchoalac',fullName:'CI contact',phone:'0900000000',consent:true,sourcePage:'/tu-van'}).expect(404);
+    await request(app).post('/api/v1/leads/referrals').send({}).expect(404);
+  });
 });
