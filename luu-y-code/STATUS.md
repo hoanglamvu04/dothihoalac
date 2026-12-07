@@ -2,9 +2,17 @@
 
 **Cập nhật lần đầu:** 2026-11-25 (Asia/Bangkok, UTC+07).  
 **Repository:** `hoanglamvu04/dothihoalac`  
-**Mốc code trên GitHub trước UI03-compact:** `main` tại `d665ac21cee94081a436cbfe7b2014fa085698d2` sau merge [PR #86](https://github.com/hoanglamvu04/dothihoalac/pull/86). Đối chiếu lại HEAD khi đọc.  
+**Mốc code trước NW00:** `main` tại `f7a8dc88f15eb6fd6d46a575d14917546ac2c63d` sau merge [PR #87](https://github.com/hoanglamvu04/dothihoalac/pull/87). Đối chiếu lại HEAD khi đọc.  
 **Mốc CI PR gần nhất đã xác minh:** F01 [45535284175](https://github.com/hoanglamvu04/dothihoalac/actions/runs/45535284175) PASS; F07 [45535697220](https://github.com/hoanglamvu04/dothihoalac/actions/runs/45535697220) PASS. CI push `main` commit merge #82 **PASS toàn bộ**: [ứng dụng run 45535845423](https://github.com/hoanglamvu04/dothihoalac/actions/runs/45535845423) (server/client/MongoDB), [frontend 45535845436](https://github.com/hoanglamvu04/dothihoalac/actions/runs/45535845436), [Code Notes Gate 45535845546](https://github.com/hoanglamvu04/dothihoalac/actions/runs/45535845546).
 **Trạng thái tổng thể:** F01/F07/F08 `CODE_MERGED` + `CI_PASS`; OPS01 `CODE_MERGED` + `CI_PASS` trên GitHub, **VPS_NOT_RUN**; **STAGING_CHƯA_NGHIỆM_THU**; **PRODUCTION_CHƯA_TRIỂN_KHAI_BẢN_MỚI**.
+
+## Định hướng hiện hành — NEWSROOM V1 (07/12/2026)
+
+- Chủ dự án chốt chuyển sang nền tảng tin tức địa phương. Bảo tồn code/dữ liệu cũ, gỡ khỏi public app, route, link, API/discovery và sitemap; không xóa DB. Tin tức/chuyên mục/CMS/SEO/auth/RBAC giữ lại.
+- **DTHL-NW00:** tài liệu chuẩn [NEWSROOM_V1.md](NEWSROOM_V1.md), [NEWSROOM_LEGACY_MATRIX.md](NEWSROOM_LEGACY_MATRIX.md), roadmap NW00–NW13, cập nhật AGENTS/HANDOFF. Branch `docs/dthl-newsroom-v1-20261207`; docs only; không thay runtime.
+- **DTHL-NW01: TODO / P0 — việc tiếp theo**. Source audit cho thấy App.jsx còn đăng ký legacy routes, mobile/header/footer/home/search/area còn link/call, backend còn public routes và sitemap còn fetch/index module cũ. Làm cô lập end-to-end trước khi thay giao diện. Không đánh dấu đã archive khi mới ghi tài liệu.
+- Mốc #87 đã merge `f7a8dc8`, CI main đúng SHA đều success: [frontend 47783141785](https://github.com/hoanglamvu04/dothihoalac/actions/runs/47783141785), [application 47783141797](https://github.com/hoanglamvu04/dothihoalac/actions/runs/47783141797), [Code Notes 47783141773](https://github.com/hoanglamvu04/dothihoalac/actions/runs/47783141773).
+- Chưa xác minh VPS/HTTP/crawl/index, taxonomy dữ liệu thật hoặc giấy phép/phạm vi nguồn. Không tự bật flags, không deploy, không tự xóa dữ liệu. PR #84 OPS02 là việc độc lập đang mở. UI roadmap cũ lưu lịch sử, không tiếp tục UI04 theo hướng cũ.
 
 ## 0. 2026-11-30 — UI01–UI03: Urban Portal
 

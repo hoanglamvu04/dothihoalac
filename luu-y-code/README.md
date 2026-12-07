@@ -2,10 +2,16 @@
 
 > **Nguồn bàn giao chính thức trong GitHub cho ChatGPT, Codex và người phát triển.** Tên thư mục dùng `luu-y-code/` (không dấu, không khoảng trắng) để tiện lệnh Git/Linux/VPS; tên hiển thị là **LƯU Ý CODE**.
 
+## Định hướng hiện hành: DTHL NEWSROOM V1 (07/12/2026)
+
+**Đọc đầu tiên:** [NEWSROOM_V1.md](NEWSROOM_V1.md) — bản chuẩn sản phẩm, taxonomy, phạm vi công khai và nguyên tắc archive; [NEWSROOM_LEGACY_MATRIX.md](NEWSROOM_LEGACY_MATRIX.md) — kiểm kê route, link, API, SEO và acceptance. Sau đó xem ROADMAP mục Newsroom V1 và STATUS. Kế hoạch UI Urban Portal cũ lưu lịch sử, không còn là lộ trình chủ đạo.
+
 ## Bắt đầu từ đâu?
 
 | File | Mục đích | Khi nào cập nhật |
 | --- | --- | --- |
+| [NEWSROOM_V1.md](NEWSROOM_V1.md) | Nguồn chuẩn định hướng, phạm vi public/archive | Khi chủ dự án chốt thay đổi sản phẩm |
+| [NEWSROOM_LEGACY_MATRIX.md](NEWSROOM_LEGACY_MATRIX.md) | Kiểm kê route/link/API/SEO và gate NW01 | Mỗi lần audit/chuyển đổi legacy |
 | [STATUS.md](STATUS.md) | Tình trạng hiện tại: code, CI, release, lỗi, đầu việc đang làm, rủi ro | **MỖI PR sửa code** |
 | [ROADMAP.md](ROADMAP.md) | Kế hoạch các sprint, ưu tiên, task ID và điều kiện nghiệm thu | Mỗi khi thay đổi tiến độ, phạm vi, mức độ ưu tiên |
 | [CHANGELOG.md](CHANGELOG.md) | Nhật ký thay đổi theo ngày/commit/PR, test và kết quả | **MỖI PR sửa code**; mục mới đặt trên cùng |
