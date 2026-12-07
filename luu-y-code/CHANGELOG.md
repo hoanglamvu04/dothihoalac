@@ -2,6 +2,11 @@
 
 **Quy tắc:** nhật ký mới nhất trên cùng; không xóa lịch sử cũ; ghi link PR/commit/CI thật, không điền PASS khi chưa chạy. Mọi PR sửa code/config/workflow phải **cập nhật cùng PR file này + STATUS.md**.
 
+## 2026-12-07 — DTHL-NW01A.1 — Gỡ public routes, home/area/rail news-only
+
+- Branch `feat/dthl-nw01-newsroom-isolation-20261207` từ `5c4b1b442d551574035c5768b43331c3362d578b`: gỡ wiring legacy public, thêm newsroomScope, news-only home/area/rail; chuyển search về article listing; bỏ composer/nav quảng bá module legacy. Giữ source/data cũ.
+- Chưa nghiệm thu CI. Đây là increment đầu, chưa merge/deploy; còn account/404/byline/notification/contact/static/banner, backend/API, sitemap/HTTP/staging. Không phát hành bán phần.
+
 ## 2026-12-07 — DTHL-NW00 — Chốt NEWSROOM V1 và kiểm kê legacy
 
 - Chủ dự án chốt chuyển DTHL từ cổng đa dịch vụ sang nền tảng tin tức địa phương. Code/dữ liệu cũ bảo tồn nhưng sẽ gỡ route/import/link/public API/discovery/sitemap theo NW01; không xóa database.

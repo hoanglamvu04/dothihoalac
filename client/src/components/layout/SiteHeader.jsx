@@ -29,7 +29,6 @@ import {
   MousePointerClick,
   Newspaper,
   Pin,
-  Plus,
   RotateCcw,
   Search,
   Settings,
@@ -48,7 +47,7 @@ import Avatar from '../common/Avatar';
 import { ADMIN_ROLES } from '../../utils/constants';
 
 import PrimaryNavigation from './PrimaryNavigation';
-import { PORTAL_LINKS } from '../../utils/portalNavigation.mjs';
+
 import './SiteHeader.css';
 
 const HEADER_HIDE_START = 120;
@@ -785,7 +784,7 @@ export default function SiteHeader() {
     navigate(
       `/tim-kiem?q=${encodeURIComponent(
         cleanQuery,
-      )}&type=all`,
+      )}`,
     );
 
     setMobileOpen(false);
@@ -1035,7 +1034,7 @@ export default function SiteHeader() {
               onChange={(event) =>
                 setQuery(event.target.value)
               }
-              placeholder="Tìm quy hoạch, nhà đất, việc làm..."
+              placeholder="Tìm tin tức, quy hoạch, hạ tầng..."
               aria-label="Từ khóa tìm kiếm"
             />
 
@@ -1062,14 +1061,6 @@ export default function SiteHeader() {
           </form>
 
           <div className="dthl-header-actions">
-            <Link
-              className="dthl-post-button"
-              to="/dang-bai"
-            >
-              <Plus size={18} />
-              <span>Đăng bài</span>
-            </Link>
-
             <div
               className="dthl-header-preferences"
               ref={preferencesRef}
@@ -1668,9 +1659,6 @@ export default function SiteHeader() {
           <PrimaryNavigation />
 
           <div className="dthl-header-nav__quick-links">
-            <a href={PORTAL_LINKS.maps} target="_blank" rel="noopener noreferrer">
-              HOLA Maps ↗
-            </a>
             <Link to="/gui-tin">Gửi thông tin</Link>
           </div>
         </div>
@@ -1808,16 +1796,7 @@ export default function SiteHeader() {
 
             <div className="dthl-mobile-nav__divider" />
 
-            <Link
-              className="dthl-mobile-post-button"
-              to="/dang-bai"
-              onClick={() =>
-                setMobileOpen(false)
-              }
-            >
-              <Plus size={19} />
-              Đăng nội dung mới
-            </Link>
+            <Link to="/gui-tin" onClick={() => setMobileOpen(false)}>Gửi thông tin</Link>
 
             {!isAuthenticated ? (
               <div className="dthl-mobile-auth">

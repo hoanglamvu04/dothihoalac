@@ -71,3 +71,7 @@ Không xóa file page. URL legacy không được match một route hiển thị
 | Release | Staging direct URL + HTTP + quyền + sitemap có bằng chứng; production chỉ sau duyệt, không đánh dấu PASS sớm |
 
 NW01 có thể chia các commit nhỏ nhưng không được phát hành từng phần gây dangling link hoặc public leak. Tài liệu audit này chưa phải bằng chứng đã ngừng công khai.
+
+## F. NW01A.1 — 07/12/2026
+
+Đã sửa App/public shell, nav/header/footer, news-only Home/Area/rail và search URL trên branch feat/dthl-nw01-newsroom-isolation-20261207. File legacy giữ nguyên. Chưa có CI hoặc nghiệm thu browser. Account/byline/404/notification/contact/CMS/banner, API, sitemap và HTTP vẫn cần hoàn thiện trước merge/release.

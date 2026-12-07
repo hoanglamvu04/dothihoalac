@@ -28,7 +28,7 @@ import {
 import Seo from '../../components/common/Seo';
 import ContentImage from '../../components/content/ContentImage';
 import ContentMeta from '../../components/content/ContentMeta';
-import NewsContextRail from '../../components/content/NewsContextRail';
+import NewsContextRail from '../../components/content/NewsroomContextRail';
 import Pagination from '../../components/common/Pagination';
 import ErrorState from '../../components/common/ErrorState';
 import EmptyState from '../../components/common/EmptyState';
@@ -741,7 +741,7 @@ export default function ArticlesPage() {
 
   return (
     <section className={`news-hub news-hub--${pageCopy.theme || 'news'}`}>
-      <Seo title={pageCopy.seoTitle} description={pageCopy.seoDescription} />
+      <Seo title={pageCopy.seoTitle} description={pageCopy.seoDescription} noindex={Boolean(query)} />
 
       <div className="news-hub__container">
         <header className="news-masthead">

@@ -10,9 +10,15 @@
 
 - Chủ dự án chốt chuyển sang nền tảng tin tức địa phương. Bảo tồn code/dữ liệu cũ, gỡ khỏi public app, route, link, API/discovery và sitemap; không xóa DB. Tin tức/chuyên mục/CMS/SEO/auth/RBAC giữ lại.
 - **DTHL-NW00:** tài liệu chuẩn [NEWSROOM_V1.md](NEWSROOM_V1.md), [NEWSROOM_LEGACY_MATRIX.md](NEWSROOM_LEGACY_MATRIX.md), roadmap NW00–NW13, cập nhật AGENTS/HANDOFF. Branch `docs/dthl-newsroom-v1-20261207`; docs only; không thay runtime.
-- **DTHL-NW01: TODO / P0 — việc tiếp theo**. Source audit cho thấy App.jsx còn đăng ký legacy routes, mobile/header/footer/home/search/area còn link/call, backend còn public routes và sitemap còn fetch/index module cũ. Làm cô lập end-to-end trước khi thay giao diện. Không đánh dấu đã archive khi mới ghi tài liệu.
+- **DTHL-NW01: IN_PROGRESS / P0 — client boundary trên branch riêng, chưa release**. Source audit cho thấy App.jsx còn đăng ký legacy routes, mobile/header/footer/home/search/area còn link/call, backend còn public routes và sitemap còn fetch/index module cũ. Làm cô lập end-to-end trước khi thay giao diện. Không đánh dấu đã archive khi mới ghi tài liệu.
 - Mốc #87 đã merge `f7a8dc8`, CI main đúng SHA đều success: [frontend 47783141785](https://github.com/hoanglamvu04/dothihoalac/actions/runs/47783141785), [application 47783141797](https://github.com/hoanglamvu04/dothihoalac/actions/runs/47783141797), [Code Notes 47783141773](https://github.com/hoanglamvu04/dothihoalac/actions/runs/47783141773).
 - Chưa xác minh VPS/HTTP/crawl/index, taxonomy dữ liệu thật hoặc giấy phép/phạm vi nguồn. Không tự bật flags, không deploy, không tự xóa dữ liệu. PR #84 OPS02 là việc độc lập đang mở. UI roadmap cũ lưu lịch sử, không tiếp tục UI04 theo hướng cũ.
+
+### NW01A.1 — 2026-12-07: gỡ route công khai và nguồn tin đa loại
+
+- Base `5c4b1b442d551574035c5768b43331c3362d578b`, branch `feat/dthl-nw01-newsroom-isolation-20261207`. App gỡ route/lazy import của marketplace/community/studio/profile/service, giữ source; static slug allowlist; tìm kiếm chuyển đến bài viết với whitelist; khu vực giữ URL nhưng dùng articleApi. Home và rail mới chỉ gọi articleApi, giữ file HomePage/AreaPage/NewsContextRail cũ.
+- Bỏ public mobile bottom nav, community composer/ads/enhancements; nav/header/footer tinh gọn. Không xóa dữ liệu, không đổi backend, admin/auth giữ nguyên.
+- **IN_PROGRESS, chưa merge/release.** CI chưa kiểm chứng. Account/notification/404/byline/comments/contact/CMS/banner/link audit, backend public APIs/search/home-feed, sitemap/HTTP và staging còn mở. Không phát hành trước gate NW01. Tiếp theo NW01A.2, NW01B/C.
 
 ## 0. 2026-11-30 — UI01–UI03: Urban Portal
 

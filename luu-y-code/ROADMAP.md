@@ -7,7 +7,7 @@
 | ID | Đợt | Trạng thái | Điều kiện hoàn thành |
 | --- | --- | --- | --- |
 | DTHL-NW00 | Chốt định hướng, audit hiện trạng, lập tài liệu | CODE_DONE (docs only) | Tài liệu nguồn chuẩn, matrix route/API/SEO, roadmap, handoff; kiểm chứng commit merge |
-| DTHL-NW01 | Cô lập legacy và kiến trúc công khai news-only | TODO / P0 | Contract phạm vi, gỡ route/import/link, thu hẹp home/search/public API/cache/alert, sitemap/HTTP, bảo tồn code/DB; test ma trận; không phát hành bán phần |
+| DTHL-NW01 | Cô lập legacy và kiến trúc công khai news-only | IN_PROGRESS / P0 (NW01A.1 branch) | Contract phạm vi, gỡ route/import/link, thu hẹp home/search/public API/cache/alert, sitemap/HTTP, bảo tồn code/DB; test ma trận; không phát hành bán phần |
 | DTHL-NW02 | Taxonomy và header/navigation | TODO | Mapping category thật, menu chuyên mục, mobile news nav, search, giữ auth |
 | DTHL-NW03 | Trang chủ newsroom | TODO | Lead story, dòng mới nhất, section tin, chống trùng, fallback, không quảng bá dịch vụ |
 | DTHL-NW04 | Trang danh sách/chuyên mục/khu vực tin | TODO | Article-only, lọc/pagination, canonical, mobile |
@@ -113,3 +113,9 @@ Giữ task ID cũ nếu là tiếp tục cùng phạm vi. Nếu mới, tạo `DT
 | DTHL-UI13 | P1 | TODO | Nghiệm thu trực quan, CSS cleanup, performance, hồi quy |
 
 UI01–03 chỉ là đợt chuyển đổi ban đầu; các release gates R01–R05 vẫn độc lập, không bật flag khi chưa nghiệm thu.
+
+### NW01 — các increment trên cùng nhánh
+- NW01A.1: App/public shell/home/area/search/rail và navigation; code branch, CI chưa xác minh.
+- NW01A.2: account, profile links, notifications, 404, contact/CMS và kiểm thử UI boundary.
+- NW01B: server public API/shared contentType guard, discovery/cache/alerts.
+- NW01C: sitemap/refresh/HTTP, end-to-end regression, staging; không release bán phần.
