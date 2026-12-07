@@ -1,50 +1,8 @@
-/* UI03: new portal composition uses shared tokens; no global selector overrides. */
-.home-reference-v2 .urban-home-intro {
-  display: flex; align-items: center; justify-content: space-between; gap: var(--ui-space-6);
-  padding: clamp(18px, 2.3vw, 32px); margin: 4px 0 var(--ui-space-6);
-  border-radius: var(--radius-md); border: 1px solid var(--brand-border);
-  background: linear-gradient(115deg, #edf3ef, #fff 72%);
-}
-.urban-home-intro > div { min-width: 0; }
-.urban-home-kicker { margin: 0 0 6px; color: var(--brand-primary); font-size: .76rem; font-weight: 720; letter-spacing: .06em; text-transform: uppercase; }
-.urban-home-title { margin: 0; color: var(--brand-primary); font-size: clamp(1.3rem, 2.2vw, 2.05rem); line-height: 1.25; font-weight: 760; letter-spacing: -.035em; }
-.urban-home-description { margin: 7px 0 0; color: var(--brand-muted); font-size: .91rem; line-height: 1.55; }
-.home-reference-v2 .urban-home-map-action {
-  display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: var(--ui-control); flex: 0 0 auto;
-  padding: 12px 17px; border-radius: var(--ui-radius); background: var(--brand-primary); color: #fff; font-weight: 650; font-size: .87rem;
-}
-.home-reference-v2 .urban-home-map-action:hover { background: var(--brand-primary-hover); color: #fff; }
+/* UI03: compact editorial heading and local image fallbacks. */
 .urban-home-section-label { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
 .home-reference-v2 .urban-home-section-label h2 { margin: 0; color: var(--brand-text); font-size: clamp(1.08rem, 1.65vw, 1.4rem); line-height: 1.3; letter-spacing: -.025em; font-weight: 750; }
 .home-reference-v2 .urban-home-section-label > a { display: inline-flex; align-items: center; gap: 5px; min-height: 36px; color: var(--brand-primary); font-size: .82rem; font-weight: 650; white-space: nowrap; }
-.urban-ecosystem { margin: var(--ui-space-8) 0; }
-.urban-ecosystem-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--ui-space-3); }
-.home-reference-v2 .urban-ecosystem-card {
-  display: flex; align-items: center; gap: 12px; min-width: 0; min-height: 82px; padding: 14px; border: 1px solid var(--brand-border); border-radius: var(--ui-radius);
-  background: var(--brand-surface); color: var(--brand-primary); transition: border-color var(--transition), background var(--transition);
-}
-.home-reference-v2 .urban-ecosystem-card:hover { border-color: var(--brand-primary); background: var(--brand-primary-soft); }
-.urban-ecosystem-icon { display: grid; place-items: center; flex: 0 0 auto; width: 44px; height: 44px; border-radius: 10px; background: var(--brand-primary-soft); color: var(--brand-primary); }
-.urban-ecosystem-copy { flex: 1 1 auto; min-width: 0; }
-.urban-ecosystem-copy strong, .urban-ecosystem-copy small { display: block; overflow-wrap: anywhere; }
-.urban-ecosystem-copy strong { color: var(--brand-text); font-size: .94rem; line-height: 1.3; font-weight: 720; }
-.urban-ecosystem-copy small { margin-top: 4px; color: var(--brand-muted); font-size: .78rem; line-height: 1.4; }
-.urban-ecosystem-card > svg { flex: 0 0 auto; }
-.home-reference-v2 :is(.urban-ecosystem-card, .urban-home-map-action, .urban-home-section-label > a):focus-visible { outline: 2px solid var(--ui-focus); outline-offset: 3px; }
-@media (max-width: 980px) { .urban-ecosystem-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 760px) {
-  .home-reference-v2 .urban-home-intro { align-items: flex-start; flex-direction: column; gap: 12px; margin: 0 0 16px; padding: 16px; }
-  .urban-home-description { font-size: .84rem; }
-  .urban-ecosystem { margin: 22px 0; }
-  .urban-ecosystem-grid { gap: 8px; }
-  .home-reference-v2 .urban-ecosystem-card { min-height: 104px; padding: 11px; align-items: flex-start; flex-direction: column; gap: 7px; position: relative; }
-  .urban-ecosystem-card > svg { position: absolute; right: 10px; top: 14px; }
-  .urban-ecosystem-icon { width: 34px; height: 34px; }
-  .urban-ecosystem-icon svg { width: 19px; height: 19px; }
-  .urban-ecosystem-copy strong { font-size: .86rem; }
-  .urban-ecosystem-copy small { font-size: .74rem; }
-}
-@media (prefers-reduced-motion: reduce) { .home-reference-v2 .urban-ecosystem-card { transition: none; } }
+.home-reference-v2 .urban-home-section-label > a:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: 3px; }
 
 /* UI03: intentional, local illustrations for unavailable images (no network or stock photos). */
 .home-reference-v2 .home-media-fallback {
