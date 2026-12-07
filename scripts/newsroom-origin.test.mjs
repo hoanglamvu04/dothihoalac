@@ -29,3 +29,10 @@ test('sitemap smoke detects a stale archive split',()=>{
   assert.throws(()=>validateSitemapText('sitemap-news.xml',xml,'https://dothihoalac.vn'),/invalid sitemap URL/);
   assert.equal(validateSitemapText('sitemap-properties.xml','<urlset></urlset>','https://dothihoalac.vn'),0);
 });
+
+test('public sitemap rejects active private routes and noncanonical static aliases',()=>{
+  for (const path of ['/gui-tin','/quan-tri','/tai-khoan/da-luu','/dang-nhap','/tim-kiem','/trang/gioi-thieu']) {
+    const xml='<urlset><url><loc>https://dothihoalac.vn'+path+'</loc></url></urlset>';
+    assert.throws(()=>validateSitemapText('sitemap-pages.xml',xml,'https://dothihoalac.vn'),/unexpected sitemap route/,path);
+  }
+});

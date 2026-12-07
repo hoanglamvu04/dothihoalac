@@ -8,6 +8,7 @@ export const archivedPaths = [
 ];
 export const keptPaths = ['/', '/tin-tuc', '/tin-tuc?category=bat-dong-san', '/tin-tuc/nha-dat', '/tin-tuc/id/slug', '/quy-hoach', '/tim-kiem', '/gioi-thieu', '/lien-he', '/dieu-khoan-su-dung', '/chinh-sach-quyen-rieng-tu', '/quy-dinh-dang-bai', '/khu-vuc/hoa-lac', '/gui-tin', '/dang-nhap', '/tai-khoan/da-luu', '/quan-tri', ...PUBLIC_STATIC_SLUGS.map(slug => '/trang/' + slug)];
 const apiArchived = ['/community','/properties','/jobs','/drafts','/follows','/users/newsroom-ci-test','/users/me/listings','/users/me/activity','/users/me/reports','/system/pages/tim-homestay','/search?type=property'];
+const sitemapPublicPages = ['/', '/tin-tuc', '/gioi-thieu','/lien-he','/dieu-khoan-su-dung','/chinh-sach-quyen-rieng-tu','/quy-dinh-dang-bai'];
 const sitemapFiles = ['sitemap.xml','sitemap-pages.xml','sitemap-areas.xml','sitemap-news.xml','sitemap-community.xml','sitemap-properties.xml','sitemap-jobs.xml'];
 export function validateSitemapText(file, xml, canonicalOrigin) {
   assert.match(xml, /<urlset\b/, file + ' not a URL set');
@@ -17,10 +18,10 @@ export function validateSitemapText(file, xml, canonicalOrigin) {
   for (const url of locations) {
     assert.equal(url.origin, canonicalOrigin, 'unexpected canonical origin');
     assert.ok(!url.search && !url.hash && !isArchivedPath(url.pathname), 'invalid sitemap URL: ' + url.pathname);
-    assert.ok(keptPaths.includes(url.pathname) || /^\/(?:tin-tuc|khu-vuc)\/[^/]+$/.test(url.pathname), 'unexpected sitemap route: ' + url.pathname);
+    assert.ok(sitemapPublicPages.includes(url.pathname) || /^\/(?:tin-tuc|khu-vuc)\/[^/]+$/.test(url.pathname), 'unexpected sitemap route: ' + url.pathname);
   }
   if (file === 'sitemap.xml') {
-    for (const route of ['/', '/tin-tuc', '/gioi-thieu','/lien-he','/dieu-khoan-su-dung','/chinh-sach-quyen-rieng-tu','/quy-dinh-dang-bai']) assert.ok(locations.some(url=>url.pathname===route), 'missing ' + route);
+    for (const route of sitemapPublicPages) assert.ok(locations.some(url=>url.pathname===route), 'missing ' + route);
   }
   return locations.length;
 }
@@ -33,7 +34,10 @@ export async function checkOrigin(site, { originOnly = false, canonicalOrigin = 
     try {
       const url = new URL(path, base);
       const response = await fetch(url, { method, redirect: 'manual', cache: 'no-store', headers: { 'Cache-Control':'no-cache' }, signal: AbortSignal.timeout(12000) });
-      if (!allowed.includes(response.status)) throw new Error('HTTP ' + response.status + ', expected ' + allowed.join('/'));
+      if (!allowed.includes(response.status)) {
+        await response.body?.cancel();
+        throw new Error('HTTP ' + response.status + ', expected ' + allowed.join('/'));
+      }
       if (verify) await verify(response);
       else await response.body?.cancel();
     } catch (error) {

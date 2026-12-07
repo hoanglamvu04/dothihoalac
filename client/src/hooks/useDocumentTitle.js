@@ -177,7 +177,7 @@ function defaultPageStructuredData({ title, description, canonicalUrl, currentPa
       '@context': 'https://schema.org',
       '@type': 'CollectionPage',
       '@id': `${canonicalUrl}#webpage`,
-      name: `${title} - Tin tức, bất động sản và cộng đồng`,
+      name: `${title} - Tin tức địa phương`,
       description,
       url: canonicalUrl,
       inLanguage: 'vi-VN',

@@ -74,3 +74,5 @@ node scripts/check-newsroom-origin.mjs https://STAGING-DTHL-HOST --canonical=htt
 ```
 
 Thay hostname bằng URL staging thật; nếu sitemap staging canonical theo staging thì bỏ --canonical; nếu API riêng thêm --api=https://API-STAGING/api/v1/. Script kiểm tra HTTP 404/410 (kể cả encoded/case/HEAD), route giữ lại, API archive, bài viết thật, sitemap tổng và split. Không gọi production deploy chỉ để test. Nghiệm thu thêm browser/auth/admin và asset URL audit; nếu còn lỗi không merge. Sau khi được duyệt release, áp dụng vhost production tương ứng và chạy cùng smoke với https://dothihoalac.vn; khôi phục vhost + release trước nếu lỗi. Không chạy script deploy frontend-only cho thay đổi NW01 full-stack.
+
+**Gate CI/deploy (C.3):** workflow `deploy-api.yml` kiểm tra origin-only trước restart backend và smoke đầy đủ sau build. Người vận hành cần chuẩn bị origin include đúng vhost và nghiệm thu staging trước khi dispatch; triển khai trong cửa sổ bảo trì có rollback đã duyệt. Workflow không tự rollback toàn bộ backend/Nginx nếu smoke cuối fail, phải rollback phối hợp theo runbook.

@@ -76,6 +76,12 @@
 - Thêm Nginx server-context return 410 cho archive route và static slug ngoài allowlist, CI kiểm tra Nginx thật trong container riêng + unit test chống soft 404/sitemap split cũ. Origin smoke read-only cho staging, production sau approval. Gỡ canonical/OG/JSON-LD của trang archive, noindex, mặc định metadata chỉ tin; thêm lint cho file newsroom mới. Cập nhật hướng dẫn VPS và matrix.
 - CODE_DONE khi commit được tạo, CI_PENDING. **BLOCKED STAGING**: không có SSH/vhost staging/URL staging trong phiên; chưa áp dụng include hoặc nghiệm thu browser/HTTP/CDN thật, chưa xác minh media asset URLs. Không merge/release PR #89 trước gate; không xóa source/data. NW02/NW03 tiếp sau staging acceptance.
 
+### NW01C.3 — strict live sitemap gate and deploy preflight (08/12/2026)
+
+- CI C.2 SHA d4e5ad0 PASS: frontend 47877897413, application 47877897639 (server/client/MongoDB/Safe VPS + real Nginx fixture), notes 47877897442. CI B.2d2 SHA d7d57a9 PASS 47877414213/47877414195/47877414258.
+- Final hardening: reject private/noncanonical static URLs in live sitemap smoke, initial HTML/meta news-only, robots allows crawl of retired studio/dang-bai HTTP 410 and disallows private gui-tin. Manual deploy workflow preflight checks origin 404/410 before PM2 restart and full smoke at end; no auto-install/reload Nginx. No production deploy performed.
+- CI final hardening pending when recorded. Staging/vhost/browser/media acceptance BLOCKED by missing staging environment/SSH access. Code changes committed in PR #89; do not merge before the staging gate. No schema/data deletion.
+
 ## 0. 2026-11-30 — UI01–UI03: Urban Portal
 
 **Mốc đối chiếu trước thay đổi:** `912477abf86cba47970ef7da15ed7c967c055e19`. Branch `feat/dthl-ui01-03-urban-portal-20261130`.
