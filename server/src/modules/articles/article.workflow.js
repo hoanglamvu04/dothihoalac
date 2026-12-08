@@ -19,5 +19,5 @@ export function assertEditorialWorkflow(permissions=[],current=null,data={},now=
   }
 }
 export function editorialAuditShape(item={}) {
-  return {status:item.status,visibility:item.visibility,isFeatured:Boolean(item.isFeatured),scheduledAt:item.scheduledAt||null,articleType:item.article?.articleType||null,presentationFormat:item.article?.presentation?.format||'standard'};
+  return {status:item.status,visibility:item.visibility,isFeatured:Boolean(item.isFeatured),scheduledAt:item.scheduledAt||null};
 }

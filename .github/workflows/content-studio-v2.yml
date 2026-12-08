@@ -73,6 +73,8 @@ jobs:
           src/components/layout/SiteHeader.jsx
           src/utils/newsroomEditorial.mjs
           src/utils/newsroomListing.mjs
+          src/utils/newsroomWorkflow.mjs
+          src/utils/newsroomPresentation.mjs
           src/hooks/useNewsroomFeed.js
           src/components/content/NewsroomStoryCard.jsx
           src/components/common/Seo.jsx
@@ -139,7 +141,7 @@ jobs:
           src/components/community/CommunitySocialEditor.jsx
           src/components/forms/PropertyGalleryUploader.jsx
       - name: Test article images and featured news
-        run: node --test tests/articleMedia.test.mjs tests/homeHero.test.mjs tests/propertyMap.test.mjs tests/sitemapOutputDir.test.mjs tests/savedSearchMatch.test.mjs tests/notificationNavigation.test.mjs tests/xhubWa002.test.mjs tests/searchQueryParams.test.mjs tests/searchActiveFilters.test.mjs tests/portalNavigation.test.mjs tests/homeMediaFallback.test.mjs tests/newsroomScope.test.mjs tests/newsroomEditorial.test.mjs tests/newsroomListing.test.mjs
+        run: node --test tests/articleMedia.test.mjs tests/homeHero.test.mjs tests/propertyMap.test.mjs tests/sitemapOutputDir.test.mjs tests/savedSearchMatch.test.mjs tests/notificationNavigation.test.mjs tests/xhubWa002.test.mjs tests/searchQueryParams.test.mjs tests/searchActiveFilters.test.mjs tests/portalNavigation.test.mjs tests/homeMediaFallback.test.mjs tests/newsroomScope.test.mjs tests/newsroomEditorial.test.mjs tests/newsroomListing.test.mjs tests/newsroomWorkflow.test.mjs
 
       - name: Validate safe production sitemap refresh script
         run: bash -n scripts/refresh-sitemap-production.sh
@@ -244,6 +246,9 @@ jobs:
           src/modules/articles/article.routes.js
           src/modules/articles/article.validation.js
           src/modules/articles/article.metadata.service.js
+          src/modules/articles/article.presentation.js
+          src/modules/articles/article.workflow.js
+          src/modules/articles/article.newsroomOverview.service.js
           src/modules/moderation/adminContent.routes.js
           src/modules/moderation/moderation.controller.js
           src/modules/moderation/moderation.routes.js
@@ -257,6 +262,7 @@ jobs:
           src/modules/projects/project.service.js
           src/modules/projects/project.controller.js
           src/modules/projects/project.routes.js
+          src/modules/projects/project.editorial.routes.js
           src/modules/projects/project.admin.routes.js
           src/modules/system/homeFeed.service.js
           src/modules/system/system.controller.js

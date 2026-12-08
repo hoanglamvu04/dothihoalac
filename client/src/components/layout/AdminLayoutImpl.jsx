@@ -86,7 +86,7 @@ const navGroups = [
     items: [
       {
         to: '/quan-tri/bai-viet',
-        label: 'Bài viết / Tin tức',
+        label: 'Bàn biên tập / Tin tức',
         icon: FileText,
         permissions: ['create_article', 'edit_article', 'approve_article', 'publish_article'],
       },
@@ -104,7 +104,7 @@ const navGroups = [
       },
       {
         to: '/quan-tri/du-an',
-        label: 'Project Tracker',
+        label: 'Hồ sơ dự án',
         icon: FolderKanban,
         permissions: ['manage_system'],
       },

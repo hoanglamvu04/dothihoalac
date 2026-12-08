@@ -22,6 +22,8 @@ import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { CONTENT_STATUS } from '../../utils/constants';
 import { formatDateTime } from '../../utils/formatters';
+import { newsroomPublishedTime } from '../../utils/newsroomEditorial.mjs';
+import { editorialPermissions } from '../../utils/newsroomWorkflow.mjs';
 import ArticleUrlImportButton from './ArticleUrlImportButton';
 
 import './AdminArticlesPage.css';
@@ -30,6 +32,8 @@ const statuses = [
   ['', 'Tất cả'],
   ['draft', 'Nháp'],
   ['pending_review', 'Chờ duyệt'],
+  ['needs_revision', 'Cần sửa'],
+  ['rejected', 'Từ chối'],
   ['approved', 'Đã duyệt'],
   ['scheduled', 'Lên lịch'],
   ['published', 'Đã xuất bản'],
@@ -61,10 +65,6 @@ function openPublicUrl(path) {
   if (tab) tab.opener = null;
 }
 
-function hasPermission(user, permission) {
-  return Boolean(user?.permissions?.includes(permission));
-}
-
 function importExtension(filename = '') {
   return String(filename || '')
     .trim()
@@ -91,13 +91,25 @@ export default function AdminArticlesPage() {
   const [importing, setImporting] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
 
-  const canCreate = hasPermission(user, 'create_article') || hasPermission(user, 'manage_system');
-  const canEdit = hasPermission(user, 'edit_article') || hasPermission(user, 'manage_system');
-  const canSync = canCreate || canEdit;
-  const canPublish = hasPermission(user, 'publish_article') || hasPermission(user, 'manage_system');
-  const canDelete = canPublish;
+  const permission=editorialPermissions(user);
+  const canCreate=permission.create;
+  const canEdit=permission.metadata;
+  const canSync=permission.sync;
+  const canPublish=permission.publish&&permission.sync;
+  const canDelete=permission.publish;
+  const [desk,setDesk]=useState({loading:true,data:null,error:false});
+  const [deskRevision,setDeskRevision]=useState(0);
+  useEffect(()=>{
+    let active=true;
+    setDesk(previous=>({...previous,loading:true,error:false}));
+    adminApi.newsroomOverview().then(data=>{if(active)setDesk({loading:false,data,error:false});},()=>{if(active)setDesk({loading:false,data:null,error:true});});
+    const refresh=()=>setDeskRevision(value=>value+1);
+    window.addEventListener('focus',refresh);
+    return()=>{active=false;window.removeEventListener('focus',refresh);};
+  },[reloadKey,deskRevision]);
 
   useEffect(() => {
+    let active=true;
     setLoading(true);
 
     adminApi
@@ -108,12 +120,14 @@ export default function AdminArticlesPage() {
         q: appliedQuery || undefined,
       })
       .then((result) => {
+        if(!active)return;
         setItems(result.items);
         setMeta(result.meta);
         setSelectedIds([]);
       })
-      .catch((error) => toast.error(apiErrorMessage(error)))
-      .finally(() => setLoading(false));
+      .catch((error) => {if(active){setItems([]);setMeta({});setSelectedIds([]);toast.error(apiErrorMessage(error));}})
+      .finally(() => {if(active)setLoading(false);});
+    return()=>{active=false;};
   }, [appliedQuery, page, reloadKey, status, toast]);
 
   const submitSearch = (event) => {
@@ -182,6 +196,7 @@ export default function AdminArticlesPage() {
       const result = await adminApi.bulkDeleteArticles(selectedIds);
       const deletedCount = Number(result?.deletedCount || 0);
       toast.success(`Đã xóa ${deletedCount} bài viết.`);
+      setDeskRevision(value=>value+1);
       const removedWholePage = selectedIds.length >= items.length;
       setSelectedIds([]);
 
@@ -251,6 +266,7 @@ export default function AdminArticlesPage() {
     try {
       const result = await adminApi.publishGoogleDoc(id);
       if (result?.item) replaceItem(result.item);
+      setReloadKey(value=>value+1);
 
       toast.success(
         isPublished
@@ -320,8 +336,8 @@ export default function AdminArticlesPage() {
 
       <header className="admin-page-head">
         <div>
-          <p className="admin-kicker">Content Studio</p>
-          <h1>Bài viết / Tin tức</h1>
+          <p className="admin-kicker">Newsroom CMS</p>
+          <h1>Bàn biên tập</h1>
           <p>
             Google Docs là phòng soạn chính. Có thể tạo bài trống, nhập Word/PDF hoặc lấy bài từ URL rồi đồng bộ nội dung và ảnh về CMS.
           </p>
@@ -368,6 +384,11 @@ export default function AdminArticlesPage() {
         </div>
       </header>
 
+      <section className="newsroom-admin-desk" aria-label="Hàng đợi biên tập">
+        <header><div><h2>Tiến độ xuất bản</h2><p>Thống kê trực tiếp tất cả bài viết chưa bị xóa trong CMS.</p></div><button type="button" className="admin-secondary" onClick={()=>setDeskRevision(value=>value+1)} disabled={desk.loading}>Làm mới</button></header>
+        {desk.loading&&!desk.data?<p role="status">Đang tải thống kê…</p>:desk.error?<p role="alert">Chưa tải được thống kê. Hãy thử làm mới.</p>:desk.data?<><div className="newsroom-admin-metrics">{statuses.filter(([value])=>value).map(([value,label])=><button type="button" key={value} aria-pressed={status===value} onClick={()=>{setStatus(value);setPage(1);}}><span>{label}</span><strong>{Number(desk.data.counts?.[value]||0).toLocaleString('vi-VN')}</strong></button>)}</div>
+        <div className="newsroom-admin-schedule"><div><strong>Đã ghim công khai: {desk.data.pinned}</strong><span>Đến hạn chưa đăng: {desk.data.due}</span><span>Cấu hình scheduler: {desk.data.schedulerConfigured?'Đã bật':'Đang tắt'} (chưa xác minh tiến trình thực tế)</span></div><div><strong>Lịch đăng kế tiếp · giờ Việt Nam</strong>{desk.data.upcoming?.length?<ul>{desk.data.upcoming.map(row=><li key={row._id}><Link to={'/quan-tri/bai-viet/'+row._id}>{row.title}</Link><time dateTime={row.scheduledAt}>{newsroomPublishedTime({publishedAt:row.scheduledAt})?.label}</time></li>)}</ul>:<p>Chưa có bài đặt lịch trong tương lai.</p>}</div></div></>:null}
+      </section>
       <div className="admin-toolbar">
         <div className="filter-tabs">
           {statuses.map(([value, label]) => (
@@ -499,6 +520,8 @@ export default function AdminArticlesPage() {
 
                     <td className="admin-article-title-cell">
                       <strong>{item.title}</strong>
+                      {item.isFeatured?<small>Đã ghim tiêu điểm</small>:null}
+                      {item.status==='scheduled'&&item.scheduledAt?<small>Lịch đăng: {newsroomPublishedTime({publishedAt:item.scheduledAt})?.label}</small>:null}
                       <small>{item.summary || 'Chưa có mô tả ngắn'}</small>
                     </td>
 
@@ -577,9 +600,9 @@ export default function AdminArticlesPage() {
 
                     <td>
                       <div className="admin-row-actions">
-                        {canEdit ? (
+                        {permission.read ? (
                           <Link to={`/quan-tri/bai-viet/${item._id}/sua`} {...newTabProps}>
-                            <FilePenLine size={13} /> Sửa ↗
+                            <FilePenLine size={13} /> {canEdit?'Biên tập':'Xem'} ↗
                           </Link>
                         ) : null}
 

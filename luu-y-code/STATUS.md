@@ -136,6 +136,11 @@
 - NW07 exact UI SHA 0c02797 all CI PASS: frontend 47965718543, app 47965718788, notes 47965718578. NW08 CI in progress at time of writing. PR #92 draft.
 - Added permission-protected read-only newsroom overview: DB aggregate counts per article state, due/upcoming schedule, public featured count, scheduler config (not runtime health). Retained CMS/Google Docs and current permissions, no new role grants. State gates include review/return/reject, published/scheduled visibility/status and pin changes require publisher; schedule must be future before controller writes. Audit metadata/content updates without body/secret. Worker claims due item atomically, rechecks scheduledAt, caps 100/run, no legacy publication; notification only on actual transition. Unit and Mongo tests, no production flags toggled. UI pending. Quality report advisory (no new global publication block).
 
+### NW09B — Newsroom desk UI (08/12/2026)
+
+- NW08 SHA 3e5e15f CI PASS (frontend 47965959411, application 47965959449, notes 47965959421). NW09A SHA e3e3791 CI pending when recorded. PR #92 draft.
+- CMS article list now Bàn biên tập: actual status counts clickable, upcoming schedule, overdue count, pinned count and configured scheduler warning; filters include needs_revision/rejected, reload after mutation/focus, guard stale requests. Workspace honors existing permissions for metadata/review/publish/sync; explicit Vietnam UTC+07 scheduling, guards past dates, does not resend unchanged status, prevents publish/sync with unsaved metadata. Source note explicitly public; keep Google Docs/quality report/revision history and old publication permission. No global quality blocking or auto-deploy. New client tests and lint coverage. Native video upload and rights review for old media still open; CI and staging pending. Next NW10–12: source/correction, SEO/discovery, dormant cleanup.
+
 ## 0. 2026-11-30 — UI01–UI03: Urban Portal
 
 **Mốc đối chiếu trước thay đổi:** `912477abf86cba47970ef7da15ed7c967c055e19`. Branch `feat/dthl-ui01-03-urban-portal-20261130`.
