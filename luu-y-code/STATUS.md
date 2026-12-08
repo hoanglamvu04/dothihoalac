@@ -123,6 +123,10 @@
 - User yêu cầu làm 3 đợt NW07/08/09. Base PR #91 SHA 9cedc9d CI PASS: frontend 47883346540, application 47883346543 (server/client/Mongo/Nginx), notes 47883346527. #89/#90/#91 chưa merge; staging blocked. Branch `feat/dthl-nw07-09-editorial-profiles-cms-20261208`.
 - NW07 acceptance: topic groups use active tags/public articles, no inferred project match; project profiles opt-in via explicit editorialTagId + dedicated editorialSummary + isPublic. New read-only /api/v1/editorial-projects safe allowlist only; no raw tracker risks/progress/metadata or automatic publication. Existing /projects API untouched for compatibility; admin permission MANAGE_SYSTEM preserved, validate and audit profile changes. No migration required, existing records dormant by default. E2E public/private/legacy/deactivated tag. UI and CI pending. NW08/NW09 continue in same dependent branch.
 
+### NW07B — Editorial profiles UI (08/12/2026)
+
+- PR #92 draft, backend 1a71021. Public /ho-so-du-an and /ho-so-du-an/:slug show only approved explicit editorial summaries and tagged published articles as chronology (real dates, links); new route noindex pending NW11 and not added to sitemap. Topic link rail uses article-only counts; /tin-tuc?tag= existing canonical policy, title uses tag. Project Workspace has opt-in topic and separate public summary; preserve manage_system and source tracker; legacy /projects response does not expose new editorial fields. Origin kept-path smoke updated. CI pending; no real profile auto-created, admin must curate existing records. No deployment.
+
 ## 0. 2026-11-30 — UI01–UI03: Urban Portal
 
 **Mốc đối chiếu trước thay đổi:** `912477abf86cba47970ef7da15ed7c967c055e19`. Branch `feat/dthl-ui01-03-urban-portal-20261130`.

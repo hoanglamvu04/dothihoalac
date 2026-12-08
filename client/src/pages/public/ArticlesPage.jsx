@@ -77,7 +77,7 @@ export default function ArticlesPage({fixedArea=null}) {
   const category=find(categories,filters.category);
   const area=find(areas,filters.area);
   const tag=find(tags,filters.tag);
-  const heading=category?.name||(fixedArea?'Tin tức '+fixedArea.name:filters.category?'Chuyên mục tin tức':'Tin tức');
+  const heading=(tag?'Chủ đề: '+tag.name:category?.name)||(fixedArea?'Tin tức '+fixedArea.name:filters.category?'Chuyên mục tin tức':'Tin tức');
   const seo=listingSeo(filters,{path,fixedArea:fixedArea?.slug||'',categoryKnown:!filters.category||Boolean(category),areaKnown:!filters.area||Boolean(area),tagKnown:!filters.tag||Boolean(tag),ready:taxonomy.initialized||!filters.category});
   const apply=next=>{
     if(next.q&&next.q!==filters.q)trackXHubEvent('search_used');

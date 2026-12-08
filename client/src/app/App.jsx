@@ -32,6 +32,7 @@ const HomePage = lazy(() => import('../pages/public/NewsroomHomePage'));
 const ArticlesPage = lazy(() => import('../pages/public/ArticlesPage'));
 const ArticleDetailPage = lazy(() => import('../pages/public/ArticleDetailPage'));
 const AreaPage = lazy(() => import('../pages/public/NewsroomAreaPage'));
+const EditorialProjectsPage = lazy(() => import('../pages/public/EditorialProjectsPage'));
 const StaticPage = lazy(() => import('../pages/public/StaticPage'));
 const ContactPage = lazy(() => import('../pages/public/ContactPage'));
 const NotFoundPage = lazy(() => import('../pages/public/NotFoundPage'));
@@ -172,6 +173,8 @@ const router = createBrowserRouter(
 
         <Route path="tim-kiem" element={<NewsSearchRedirect />} />
         <Route path="khu-vuc/:slug" element={<AreaPage />} />
+        <Route path="ho-so-du-an" element={<EditorialProjectsPage />} />
+        <Route path="ho-so-du-an/:slug" element={<EditorialProjectsPage />} />
         <Route path="lien-he" element={<ContactPage />} />
         <Route path="trang/:slug" element={<PublicStaticRoute />} />
         <Route path="gioi-thieu" element={<StaticPage fixedSlug="gioi-thieu" />} />

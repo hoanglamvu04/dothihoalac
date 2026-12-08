@@ -162,6 +162,11 @@ export const articleApi = {
   submitTip: async (payload) => unwrap(await api.post('/articles/tips', payload)),
 };
 
+export const editorialProjectApi = {
+  list: async (params={},config={})=>unwrapList(await api.get('/editorial-projects',{...config,params})),
+  detail: async (slug,params={},config={})=>unwrap(await api.get('/editorial-projects/'+encodeURIComponent(slug),{...config,params})),
+};
+
 export const projectApi = {
   list: async (params = {}, config = {}) => unwrapList(await getList('/projects', params, config)),
   detail: async (slug, config = {}) => unwrap(await api.get(`/projects/${slug}`, config)),

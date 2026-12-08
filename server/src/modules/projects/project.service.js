@@ -120,6 +120,8 @@ function publicShape(project) {
   const plain = typeof project.toObject === 'function' ? project.toObject() : project;
   const {
     risks,
+    editorialTagId: _editorialTagId,
+    editorialSummary: _editorialSummary,
     createdBy,
     updatedBy,
     deletedAt,

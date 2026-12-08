@@ -22,13 +22,15 @@ function RailSection({title,to,result,items,views=false}) {
   </section>;
 }
 export default function NewsroomContextRail({category='',area='',excludeIds=[],excludeSlugs=[]}) {
-  const {areas}=useTaxonomy();
+  const {areas,tags}=useTaxonomy();
+  const topics=tags.filter(tag=>tag.slug&&tag.isActive!==false&&Number(tag.usageCount)>0).slice(0,10);
   const popular=useNewsroomFeed({category,area,sort:'popular'});
   const latest=useNewsroomFeed({category,area});
   const selected=allocateNewsroomRail(popular.items,latest.items,{excludeIds,excludeSlugs});
   return <aside className="nr-reading-rail" aria-label="Đọc thêm tin tức">
     <RailSection title="Đọc nhiều" to={feedLink({category,area,sort:'popular'})} result={popular} items={selected.popular} views/>
     <RailSection title="Tin mới" to={feedLink({category,area})} result={latest} items={selected.latest}/>
+    <section className="nr-rail-section"><header><h2>Hồ sơ & chủ đề</h2></header><div className="nr-rail-areas"><Link to="/ho-so-du-an">Hồ sơ dự án</Link>{topics.map(tag=><Link key={tag.slug} to={'/tin-tuc?tag='+encodeURIComponent(tag.slug)}>{tag.name}</Link>)}</div></section>
     {areas.length?<section className="nr-rail-section"><header><h2>Tin theo khu vực</h2></header><div className="nr-rail-areas">{areas.filter(item=>item.slug&&item.isActive!==false).slice(0,8).map(item=><Link key={item.slug} to={'/khu-vuc/'+encodeURIComponent(item.slug)}>{item.name}</Link>)}</div></section>:null}
   </aside>;
 }

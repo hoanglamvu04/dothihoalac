@@ -156,7 +156,7 @@ export default function NewsroomHomePage() {
         </section>;
       }):null}
       {!latest.loading&&!latest.error&&!topicLoading&&initialized?<NewsroomPopularSection excludeIds={occupied.map(item=>item._id||item.id)} excludeSlugs={occupied.map(item=>item.slug)}/>:null}
-      <div className="editorial-more"><Link to="/tin-tuc">Đọc tất cả tin tức <ArrowRight size={16} aria-hidden="true"/></Link></div>
+      <div className="editorial-more"><Link to="/ho-so-du-an">Hồ sơ dự án <ArrowRight size={16} aria-hidden="true"/></Link> <Link to="/tin-tuc">Đọc tất cả tin tức <ArrowRight size={16} aria-hidden="true"/></Link></div>
     </div>
   </div>;
 }

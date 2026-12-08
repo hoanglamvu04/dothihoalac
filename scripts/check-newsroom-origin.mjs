@@ -6,7 +6,7 @@ export const archivedPaths = [
   ...[...ARCHIVED_PUBLIC_PREFIXES, ...SUSPENDED_ACCOUNT_PREFIXES].flatMap(path => [path, path + '/', path + '/newsroom-ci-test']),
   '/CONG-DONG/old', '/%63ong-dong/old', '/nha-dat%2Fold', '/trang', '/trang/', '/trang/tim-homestay', '/trang/gioi-thieu/old',
 ];
-export const keptPaths = ['/', '/tin-tuc', '/tin-tuc?category=bat-dong-san', '/tin-tuc/nha-dat', '/tin-tuc/id/slug', '/quy-hoach', '/tim-kiem', '/gioi-thieu', '/lien-he', '/dieu-khoan-su-dung', '/chinh-sach-quyen-rieng-tu', '/quy-dinh-dang-bai', '/khu-vuc/hoa-lac', '/gui-tin', '/dang-nhap', '/tai-khoan/da-luu', '/quan-tri', ...PUBLIC_STATIC_SLUGS.map(slug => '/trang/' + slug)];
+export const keptPaths = ['/', '/tin-tuc', '/tin-tuc?category=bat-dong-san', '/tin-tuc/nha-dat', '/tin-tuc/id/slug', '/quy-hoach', '/tim-kiem', '/gioi-thieu', '/lien-he', '/dieu-khoan-su-dung', '/chinh-sach-quyen-rieng-tu', '/quy-dinh-dang-bai', '/khu-vuc/hoa-lac', '/ho-so-du-an', '/gui-tin', '/dang-nhap', '/tai-khoan/da-luu', '/quan-tri', ...PUBLIC_STATIC_SLUGS.map(slug => '/trang/' + slug)];
 const apiArchived = ['/community','/properties','/jobs','/drafts','/follows','/users/newsroom-ci-test','/users/me/listings','/users/me/activity','/users/me/reports','/system/pages/tim-homestay','/search?type=property'];
 const sitemapPublicPages = ['/', '/tin-tuc', '/gioi-thieu','/lien-he','/dieu-khoan-su-dung','/chinh-sach-quyen-rieng-tu','/quy-dinh-dang-bai'];
 const sitemapFiles = ['sitemap.xml','sitemap-pages.xml','sitemap-areas.xml','sitemap-news.xml','sitemap-community.xml','sitemap-properties.xml','sitemap-jobs.xml'];

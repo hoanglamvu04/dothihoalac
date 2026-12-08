@@ -68,6 +68,7 @@ jobs:
           src/pages/account/NewsroomBookmarksPage.jsx
           src/pages/public/NewsroomHomePage.jsx
           src/pages/public/NewsroomAreaPage.jsx
+          src/pages/public/EditorialProjectsPage.jsx
           src/utils/newsroomScope.mjs
           src/components/layout/SiteHeader.jsx
           src/utils/newsroomEditorial.mjs
