@@ -12,6 +12,11 @@
 - Sửa escape regex Unicode trong sitemap area và payload taxonomy lỗi; test HTTP mock live-source, không dùng dữ liệu production. Bổ sung Mongo RBAC/transition để khóa mutation legacy nhưng giữ read nội bộ.
 - CI chưa xác minh SHA sửa mới; tiếp tục browser/accessibility trước nghiệm thu. Không merge/deploy bán phần.
 
+## NW13 — browser/accessibility candidate
+
+- Bổ sung skip link, focus/keyboard trap/restore cho dialog, reduced motion, text/media wrap, 404 chỉ link taxonomy tồn tại. Browser job chạy production bundle Chromium qua API fixture và chặn external requests ở 320/360/390/768/1024/1440; kiểm tra homepage/list/article/project/preview/404, fallback ảnh, noindex/canonical, archive href/API, exception và layout overflow. Báo cáo gzip bundle và screenshot khi lỗi (không thay staging/Lighthouse thực).
+- CI mới đang chờ. Kiểm tra staging/Nginx thật, taxonomy, dữ liệu, SEO crawl, quyền nguồn, RBAC và rollback còn BLOCKED (không có staging/VPS trong phiên). Xem [NEWSROOM_RELEASE_CHECKLIST.md](NEWSROOM_RELEASE_CHECKLIST.md).
+
 ## Định hướng hiện hành — NEWSROOM V1 (07/12/2026)
 
 - Chủ dự án chốt chuyển sang nền tảng tin tức địa phương. Bảo tồn code/dữ liệu cũ, gỡ khỏi public app, route, link, API/discovery và sitemap; không xóa DB. Tin tức/chuyên mục/CMS/SEO/auth/RBAC giữ lại.

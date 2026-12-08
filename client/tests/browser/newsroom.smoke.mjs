@@ -1,0 +1,137 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createServer} from 'node:http';
+import {readFile,stat,mkdir,readdir} from 'node:fs/promises';
+import {fileURLToPath} from 'node:url';
+import path from 'node:path';
+import {gzipSync} from 'node:zlib';
+import {chromium} from 'playwright';
+import {isArchivedPath,isArchivedInternalHref} from '../../src/utils/newsroomScope.mjs';
+
+const origin='http://127.0.0.1:4173';
+const dist=fileURLToPath(new URL('../../dist/',import.meta.url));
+const out=fileURLToPath(new URL('../../test-results/newsroom/',import.meta.url));
+const types={'.html':'text/html; charset=utf-8','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.ico':'image/x-icon','.woff2':'font/woff2','.json':'application/json'};
+const category={_id:'650000000000000000000001',slug:'quy-hoach',name:'Quy hoạch',contentScope:'article',isActive:true};
+const area={_id:'650000000000000000000002',slug:'hoa-lac',name:'Hòa Lạc',isActive:true};
+const tag={_id:'650000000000000000000003',slug:'ho-so-thu-nghiem',name:'Chủ đề thử nghiệm',isActive:true};
+const rows=Array.from({length:14},(_,i)=>({
+  _id:(i+1).toString(16).padStart(24,'0'),slug:'nw13-fixture-'+i,title:i===0?'Tin thử nghiệm Newsroom Hòa Lạc':'Bài viết thử nghiệm '+i+' về quy hoạch Hòa Lạc',summary:'Sapo kiểm thử giao diện từ dữ liệu giả lập, không phải tin thật.',contentType:'article',status:'published',visibility:'public',publishedAt:new Date(Date.now()-i*60000).toISOString(),isFeatured:i===0,viewCount:14-i,primaryCategoryId:category,primaryAreaId:area,authorId:{displayName:'Biên tập thử nghiệm'},allowComments:false,tagIds:[tag],...(i===0?{thumbnailMediaId:{url:origin+'/fixture-broken.webp',width:1200,height:675}}:{})
+}));
+const profile={slug:'nw13-project',name:'Hồ sơ thử nghiệm',summary:'Dữ liệu hồ sơ giả lập phục vụ kiểm thử.',topic:tag};
+const detail={...rows[0],article:{presentation:{format:'longform'},sourceNote:'Nguồn kiểm thử',sourceUrl:'https://example.org/source'},body:{bodyHtml:'<h2>Phần thứ nhất</h2><p>Nội dung kiểm thử và <a href="/nha-dat/old">liên kết cũ</a>.</p><h3>Phần thứ hai</h3><p>Phần đọc tiếp.</p>',readingTime:2},editorialRecords:[{kind:'correction',text:'Thông báo đính chính thử nghiệm',reviewedAt:new Date().toISOString()}]};
+const json=(route,data,meta,status=200)=>route.fulfill({status,json:{success:status===200,data,...(meta?{meta}:{})}});
+const meta=(total,limit=100,page=1)=>({page,limit,total,totalPages:Math.max(1,Math.ceil(total/limit))});
+async function mock(context,archivedCalls){
+  await context.route('**/*',async route=>{
+    const url=new URL(route.request().url());
+    if(url.origin!==origin)return route.abort();
+    const p=url.pathname;
+    if(p==='/fixture-broken.webp')return route.fulfill({status:404,body:''});
+    if(!p.startsWith('/api/v1/'))return route.continue();
+    const endpoint=p.slice(8);
+    if(/^\/(?:community|properties|jobs|projects|drafts)(?:\/|$)/.test(endpoint)){archivedCalls.push(p);return json(route,null,undefined,404);}
+    if(endpoint==='/taxonomy/bootstrap')return json(route,{categories:[category,{...category,slug:'old-property',name:'Legacy',contentScope:'property'}],areas:[area],tags:[tag]});
+    if(endpoint==='/auth/me'||endpoint==='/auth/refresh')return json(route,null,undefined,401);
+    if(endpoint==='/system/branding')return json(route,{});
+    if(endpoint==='/articles'){
+      const limit=Number(url.searchParams.get('limit')||12),page=Number(url.searchParams.get('page')||1);
+      const q=url.searchParams.get('q');
+      const matches=q?rows.filter(row=>row.title.toLowerCase().includes(q.toLowerCase())):rows;
+      return json(route,matches.slice((page-1)*limit,page*limit),meta(matches.length,limit,page));
+    }
+    if(endpoint==='/articles/nw13-preview')return json(route,{...detail,slug:'nw13-preview',title:'Bản nháp thử nghiệm',status:'draft',visibility:'private',viewerAccess:{preview:true}});
+    if(endpoint==='/articles/nw13-fixture-0')return json(route,detail);
+    if(/^\/articles\/nw13-fixture-\d+\/related$/.test(endpoint))return json(route,rows.slice(1,5));
+    if(endpoint==='/editorial-projects')return json(route,[profile],meta(1));
+    if(endpoint==='/editorial-projects/nw13-project')return json(route,{profile,items:rows.slice(0,3),meta:meta(3)});
+    if(endpoint.startsWith('/articles/'))return json(route,null,undefined,404);
+    if(endpoint.endsWith('/comments'))return json(route,[],meta(0));
+    return json(route,[]);
+  });
+}
+async function visible(page,selector){await page.locator(selector).first().waitFor({state:'visible',timeout:15000});}
+async function checkPage(page,label){
+  assert.equal(await page.locator('main').count(),1,label+' main landmark');
+  const dimensions=await page.evaluate(()=>({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}));
+  assert.ok(dimensions.scroll<=dimensions.width+2,label+' horizontal overflow '+JSON.stringify(dimensions));
+  const hrefs=await page.locator('a[href]').evaluateAll(nodes=>nodes.map(node=>node.getAttribute('href')));
+  assert.deepEqual(hrefs.filter(href=>isArchivedInternalHref(href,origin+new URL(page.url()).pathname)),[],label+' archived links');
+}
+async function robots(page,value){await page.waitForFunction(expected=>document.querySelector('meta[name="robots"]')?.content.includes(expected),value);}
+test('NW13 production-build Chromium smoke, isolated fixture API, 6 viewport widths', {timeout:300000}, async t=>{
+  const server=createServer(async(req,res)=>{
+    try{
+      const pathname=decodeURIComponent(new URL(req.url,origin).pathname);
+      let target=path.resolve(dist,'.'+pathname);
+      if(target!==path.resolve(dist)&&!target.startsWith(path.resolve(dist)+path.sep)){res.writeHead(400);res.end();return;}
+      if(!(await stat(target).catch(()=>null))?.isFile()){
+        if(path.extname(pathname)){res.writeHead(404);res.end();return;}
+        target=path.join(dist,'index.html');
+      }
+      res.writeHead(200,{'Content-Type':types[path.extname(target)]||'application/octet-stream'});
+      res.end(await readFile(target));
+    }catch{res.writeHead(500);res.end();}
+  });
+  await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(4173,'127.0.0.1',resolve);});
+  t.after(()=>new Promise(resolve=>server.close(resolve)));
+  const browser=await chromium.launch({headless:true});
+  t.after(()=>browser.close());
+  const assets=await readdir(path.join(dist,'assets'));
+  const jsSizes=await Promise.all(assets.filter(name=>name.endsWith('.js')).map(async name=>({name,gzipBytes:gzipSync(await readFile(path.join(dist,'assets',name))).length})));
+  console.log('NW13 build metrics (gzip bytes, largest chunks):',JSON.stringify(jsSizes.sort((a,b)=>b.gzipBytes-a.gzipBytes).slice(0,5)));
+  for(const width of [320,360,390,768,1024,1440]){
+    await t.test('viewport '+width,async()=>{
+      const context=await browser.newContext({viewport:{width,height:900},reducedMotion:'reduce',serviceWorkers:'block'});
+      const errors=[],archivedCalls=[];
+      await mock(context,archivedCalls);
+      const page=await context.newPage();
+      page.on('pageerror',error=>errors.push(error.message));
+      try{
+        await page.goto(origin+'/',{waitUntil:'domcontentloaded'});
+        await visible(page,'.editorial-story--lead h1');
+        await visible(page,'.editorial-story--lead .home-media-fallback');
+        await checkPage(page,'home '+width);
+        await page.locator('.newsroom-skip-link').focus();
+        assert.equal(await page.locator('.newsroom-skip-link').evaluate(node=>node===document.activeElement),true);
+        await page.keyboard.press('Enter');
+        assert.equal(await page.locator('#newsroom-main').evaluate(node=>node===document.activeElement),true);
+        if(await page.getByRole('button',{name:'Mở menu',exact:true}).isVisible()){
+          await page.getByRole('button',{name:'Mở menu',exact:true}).click();
+          assert.equal(await page.locator('.dthl-mobile-menu-button').getAttribute('aria-expanded'),'true');
+          await page.locator('.dthl-mobile-menu-button').click();
+        }
+        await page.goto(origin+'/tin-tuc?category=quy-hoach',{waitUntil:'domcontentloaded'});
+        await visible(page,'.nr-results .nr-story-row');
+        await page.waitForFunction(()=>document.querySelector('.nr-list-header h1')?.textContent==='Quy hoạch');
+        await page.locator('.nr-filter-details summary').click();
+        assert.equal(await page.locator('.nr-filter-details').getAttribute('open'),'');
+        await checkPage(page,'listing '+width);
+        await page.goto(origin+'/tin-tuc/nw13-fixture-0',{waitUntil:'domcontentloaded'});
+        await visible(page,'.nr-article-head h1');await visible(page,'.nr-longform-outline');
+        await visible(page,'.nr-editorial-records');
+        assert.ok((await page.locator('.nr-editorial-records').textContent()).includes('Thông báo đính chính thử nghiệm'));
+        assert.equal(await page.locator('.nr-article-body a[href="/nha-dat/old"]').count(),0);
+        await page.waitForFunction(()=>document.querySelector('link[rel="canonical"]')?.href==='https://dothihoalac.vn/tin-tuc/nw13-fixture-0');
+        await checkPage(page,'article '+width);
+        if(width===390||width===1440){
+          await page.goto(origin+'/ho-so-du-an/nw13-project',{waitUntil:'domcontentloaded'});
+          await visible(page,'.nr-project-timeline .nr-story-row');
+          await checkPage(page,'project '+width);
+          await page.goto(origin+'/tin-tuc/nw13-preview',{waitUntil:'domcontentloaded'});
+          await visible(page,'.nr-preview');await robots(page,'noindex');
+          assert.equal(await page.locator('.nr-related,.nr-editorial-records').count(),0);
+          await page.goto(origin+'/cong-dong/old',{waitUntil:'domcontentloaded'});
+          await visible(page,'.not-found-page h1');await robots(page,'noindex');
+          await checkPage(page,'archived route '+width);
+          assert.ok(isArchivedPath('/cong-dong/old'));
+        }
+        assert.deepEqual(archivedCalls,[],'no archived API calls');
+        assert.deepEqual(errors,[],'no unhandled browser exceptions');
+      }catch(error){
+        await mkdir(out,{recursive:true});await page.screenshot({path:path.join(out,'viewport-'+width+'.png'),fullPage:true}).catch(()=>{});
+        throw error;
+      }finally{await context.close();}
+    });
+  }
+});

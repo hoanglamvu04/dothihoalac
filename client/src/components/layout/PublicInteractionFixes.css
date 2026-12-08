@@ -88,3 +88,17 @@
 .job-detail-header-meta > span:has(svg.lucide-message-circle) {
   display: none !important;
 }
+
+/* NW13: keyboard navigation without introducing a permanent visual banner. */
+.newsroom-skip-link { position:fixed; top:8px; left:8px; transform:translateY(-180%); z-index:100000; padding:12px 16px; max-width:calc(100vw - 16px); background:var(--brand-primary,#174e38); color:#fff; border-radius:6px; font-size:16px; font-weight:700; }
+.newsroom-skip-link:focus { transform:none; outline:3px solid #fff; outline-offset:2px; }
+#newsroom-main { min-width:0; scroll-margin-top:110px; }
+#newsroom-main:focus-visible { outline:2px solid var(--brand-primary,#174e38); outline-offset:-2px; }
+.newsroom-home,.nr-reading,.nr-article-page { min-width:0; }
+.nr-article-body :is(img,video,iframe) { max-width:100%; }
+.nr-article-body :is(pre,table) { max-width:100%; overflow:auto; }
+.nr-article-body :is(p,a,h2,h3,li) { overflow-wrap:anywhere; }
+@media (prefers-reduced-motion:reduce) {
+  .app-shell :is(.newsroom-home,.nr-reading,.nr-article-page,.newsroom-skip-link) { scroll-behavior:auto; }
+  .app-shell :is(.newsroom-home,.nr-reading,.nr-article-page) *, .newsroom-skip-link { animation-duration:0.01ms!important; transition-duration:0.01ms!important; }
+}

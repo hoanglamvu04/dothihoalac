@@ -135,3 +135,8 @@ NW07: project profiles use /editorial-projects read-only projection and existing
 NW08–09: optional article.presentation, photo/video need editor rights attestation and credit; video is canonical outbound link only (no native upload/iframe), legacy content not migrated. Newsroom overview is RBAC-protected; scheduler uses atomic bounded claims; existing scheduler flag remains unchanged. CMS uses UTC+07 and status-aware UI. Quality report remains advisory; audit added for metadata/content changes, not a complete audit of every Google Docs operation. PR #92 depends on #91/#90/#89, staging still blocked; next NW10–12. No production deploy.
 
 **CI verified:** PR #92 combined code SHA fa426c4 all workflows PASS (47966515334/47966515318/47966515441). NW07/08 also independently PASS. Next NW10–12, then NW13; retain staging/rebase gates and document limitations. Do not mark production PASS.
+
+
+## Newsroom NW13 release handoff (08/12/2026)
+
+Đọc [NEWSROOM_RELEASE_CHECKLIST.md](NEWSROOM_RELEASE_CHECKLIST.md) trước khi chọn PR #93 làm ứng viên release. Đây là candidate xếp chồng NW01–13, chưa merge/deploy; kiểm tra base/head mới, CI đúng SHA, staging và rollback trước khi xin duyệt. Không khôi phục public API legacy để giải quyết lỗi client. Không chạy test fixture với DB/VPS production.

@@ -78,6 +78,8 @@ jobs:
           src/hooks/useNewsroomFeed.js
           src/components/content/NewsroomStoryCard.jsx
           src/components/common/Seo.jsx
+          src/components/common/Modal.jsx
+          src/pages/public/NotFoundPage.jsx
           src/hooks/useDocumentTitle.js
           src/components/content/ReactionBar.jsx
           src/components/layout/AccountLayout.jsx
@@ -151,7 +153,22 @@ jobs:
         env:
           SITEMAP_ALLOW_STATIC_ONLY: 'true'
           SITEMAP_SKIP_DYNAMIC_FETCH: 'true'
+          VITE_API_URL: http://127.0.0.1:4173/api/v1
+          VITE_SITE_URL: https://dothihoalac.vn
         run: npm run build
+      - name: Install browser smoke-test runtime
+        run: npm install --no-save --package-lock=false --no-audit --no-fund playwright@1.58.2
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Newsroom browser acceptance on six viewport widths
+        run: node --test tests/browser/newsroom.smoke.mjs
+      - name: Upload browser failure diagnostics
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: newsroom-browser-failures
+          path: client/test-results/newsroom/
+          if-no-files-found: ignore
 
   server:
     runs-on: ubuntu-latest

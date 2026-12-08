@@ -19,6 +19,8 @@ import {
 } from 'lucide-react';
 
 import Seo from '../../components/common/Seo';
+import {useTaxonomy} from '../../context/TaxonomyContext';
+import {newsroomCategories} from '../../utils/newsroomEditorial.mjs';
 
 import './NotFoundPage.css';
 
@@ -44,6 +46,8 @@ const QUICK_LINKS = [
 export default function NotFoundPage() {
   const navigate = useNavigate();
   const location = useLocation();
+  const taxonomy=useTaxonomy();
+  const planningExists=newsroomCategories(taxonomy.categories).some(item=>item.slug==='quy-hoach');
 
   const handleGoBack = useCallback(() => {
     /*
@@ -187,7 +191,7 @@ export default function NotFoundPage() {
           </header>
 
           <div className="not-found-navigation__grid">
-            {QUICK_LINKS.map((item) => {
+            {QUICK_LINKS.filter(item=>item.title!=='Quy hoạch'||planningExists).map((item) => {
               const ItemIcon = item.icon;
 
               return (

@@ -83,7 +83,7 @@ export default function NewsroomModerationQueuePage() {
     action: 'approve',
     note: '',
     reasonCode: '',
-    publishNow: true,
+    publishNow: false,
   });
 
   const canPublishArticle = hasAnyPermission(user, ['publish_article', 'manage_system']);

@@ -44,6 +44,7 @@ export default function PublicLayout() {
         .filter(Boolean)
         .join(' ')}
     >
+      <a className="newsroom-skip-link" href="#newsroom-main">Bỏ qua điều hướng, tới nội dung chính</a>
       <SiteHeader />
 
       {!authRoute && isReading ? (
@@ -53,7 +54,7 @@ export default function PublicLayout() {
         </>
       ) : null}
 
-      <main className="main-content">
+      <main className="main-content" id="newsroom-main" tabIndex={-1}>
         <Outlet />
       </main>
 

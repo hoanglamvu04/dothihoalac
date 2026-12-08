@@ -1,5 +1,10 @@
 # CHANGELOG — Nhật ký code, test và bàn giao
 
+## 2026-12-08 — NW13 accessibility and browser acceptance
+
+- Keyboard skip link, modal focus trap/restore, reduced motion, taxonomy-aware 404. Production-build Chromium smoke with isolated mock API across six widths; no external requests; archive/noindex/image checks. CI pending, staging remains blocked.
+
+
 ## 2026-12-08 — NW13 regression fixes
 
 - Update archived admin route contract/test; retain source and test Mongo authorization and transitions.
