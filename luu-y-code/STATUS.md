@@ -15,7 +15,7 @@
 ## NW13 — browser/accessibility candidate
 
 - Bổ sung skip link, focus/keyboard trap/restore cho dialog, reduced motion, text/media wrap, 404 chỉ link taxonomy tồn tại. Browser job chạy production bundle Chromium qua API fixture và chặn external requests ở 320/360/390/768/1024/1440; kiểm tra homepage/list/article/project/preview/404, fallback ảnh, noindex/canonical, archive href/API, exception và layout overflow. Báo cáo gzip bundle và screenshot khi lỗi (không thay staging/Lighthouse thực).
-- CI mới đang chờ. Kiểm tra staging/Nginx thật, taxonomy, dữ liệu, SEO crawl, quyền nguồn, RBAC và rollback còn BLOCKED (không có staging/VPS trong phiên). Xem [NEWSROOM_RELEASE_CHECKLIST.md](NEWSROOM_RELEASE_CHECKLIST.md).
+- Regression fix SHA `563701a` đã PASS ba workflow: [frontend](https://github.com/hoanglamvu04/dothihoalac/actions/runs/47968906578), [application](https://github.com/hoanglamvu04/dothihoalac/actions/runs/47968902251), [notes](https://github.com/hoanglamvu04/dothihoalac/actions/runs/47968902244). Sửa dispatch path fixture browser để giữ slash; CI browser mới đang chờ. Kiểm tra staging/Nginx thật, taxonomy, dữ liệu, SEO crawl, quyền nguồn, RBAC và rollback còn BLOCKED (không có staging/VPS trong phiên). Xem [NEWSROOM_RELEASE_CHECKLIST.md](NEWSROOM_RELEASE_CHECKLIST.md).
 
 ## Định hướng hiện hành — NEWSROOM V1 (07/12/2026)
 

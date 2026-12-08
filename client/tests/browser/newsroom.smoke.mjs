@@ -29,7 +29,7 @@ async function mock(context,archivedCalls){
     const p=url.pathname;
     if(p==='/fixture-broken.webp')return route.fulfill({status:404,body:''});
     if(!p.startsWith('/api/v1/'))return route.continue();
-    const endpoint=p.slice(8);
+    const endpoint=p.slice('/api/v1'.length);
     if(/^\/(?:community|properties|jobs|projects|drafts)(?:\/|$)/.test(endpoint)){archivedCalls.push(p);return json(route,null,undefined,404);}
     if(endpoint==='/taxonomy/bootstrap')return json(route,{categories:[category,{...category,slug:'old-property',name:'Legacy',contentScope:'property'}],areas:[area],tags:[tag]});
     if(endpoint==='/auth/me'||endpoint==='/auth/refresh')return json(route,null,undefined,401);

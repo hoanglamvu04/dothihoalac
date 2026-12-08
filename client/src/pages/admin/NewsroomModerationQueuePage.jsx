@@ -151,7 +151,7 @@ export default function NewsroomModerationQueuePage() {
     } finally {
       setDetailLoading(false);
     }
-  }, [canPublishArticle, toast]);
+  }, [toast]);
 
   const submit = async (event) => {
     event.preventDefault();

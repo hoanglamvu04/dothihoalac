@@ -1,5 +1,10 @@
 # CHANGELOG — Nhật ký code, test và bàn giao
 
+## 2026-12-08 — NW12 regression verified, NW13 fixture routing
+
+- NW12 regression SHA 563701a: all 3 workflow PASS, including Mongo API and live sitemap fixture. Fix browser fixture endpoint prefix and stale hook dependency; browser CI pending. No deploy.
+
+
 ## 2026-12-08 — NW13 accessibility and browser acceptance
 
 - Keyboard skip link, modal focus trap/restore, reduced motion, taxonomy-aware 404. Production-build Chromium smoke with isolated mock API across six widths; no external requests; archive/noindex/image checks. CI pending, staging remains blocked.
