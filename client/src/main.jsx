@@ -89,7 +89,7 @@ import './styles/home-property-price-overlay.css';
 /* Final phone-only shell. Keep last so mobile layout contracts stay authoritative. */
 import './styles/mobile-shell-v2.css';
 // Newsroom mobile V2 supersedes legacy portal header/card geometry only on phones.
-import './styles/newsroom-mobile-v2.css';
+import './styles/newsroom-mobile-m01.css';
 
 import './features/propertyMarketplacePaging';
 import './features/jobEditorWizard';

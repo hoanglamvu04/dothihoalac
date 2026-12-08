@@ -16,7 +16,7 @@ const category={_id:'650000000000000000000001',slug:'quy-hoach',name:'Quy hoạc
 const area={_id:'650000000000000000000002',slug:'hoa-lac',name:'Hòa Lạc',isActive:true};
 const tag={_id:'650000000000000000000003',slug:'ho-so-thu-nghiem',name:'Chủ đề thử nghiệm',isActive:true};
 const rows=Array.from({length:14},(_,i)=>({
-  _id:(i+1).toString(16).padStart(24,'0'),slug:'nw13-fixture-'+i,title:i===0?'Tin thử nghiệm Newsroom Hòa Lạc':'Bài viết thử nghiệm '+i+' về quy hoạch Hòa Lạc',summary:'Sapo kiểm thử giao diện từ dữ liệu giả lập, không phải tin thật.',contentType:'article',status:'published',visibility:'public',publishedAt:new Date(Date.now()-i*60000).toISOString(),isFeatured:i===0,viewCount:14-i,primaryCategoryId:category,primaryAreaId:area,authorId:{displayName:'Biên tập thử nghiệm'},allowComments:false,tagIds:[tag],...(i===0?{thumbnailMediaId:{url:origin+'/fixture-broken.webp',width:1200,height:675}}:{})
+  _id:(i+1).toString(16).padStart(24,'0'),slug:'nw13-fixture-'+i,title:i===0?'Tin thử nghiệm Newsroom Hòa Lạc':'Bài viết thử nghiệm '+i+' về quy hoạch Hòa Lạc',summary:'Sapo kiểm thử giao diện từ dữ liệu giả lập, không phải tin thật.',contentType:'article',status:'published',visibility:'public',publishedAt:new Date(Date.now()-i*60000).toISOString(),isFeatured:i===0,viewCount:14-i,primaryCategoryId:category,primaryAreaId:area,authorId:{displayName:'Biên tập thử nghiệm'},allowComments:false,tagIds:[tag],...(i===0?{thumbnailMediaId:{url:origin+'/fixture-broken.webp',width:1200,height:675}}:i===1?{thumbnailMediaId:{url:origin+'/fixture-image.svg',width:900,height:600}}:{})
 }));
 const profile={slug:'nw13-project',name:'Hồ sơ thử nghiệm',summary:'Dữ liệu hồ sơ giả lập phục vụ kiểm thử.',topic:tag};
 const detail={...rows[0],article:{presentation:{format:'longform'},sourceNote:'Nguồn kiểm thử',sourceUrl:'https://example.org/source'},body:{bodyHtml:'<h2>Phần thứ nhất</h2><p>Nội dung kiểm thử và <a href="/nha-dat/old">liên kết cũ</a>.</p><h3>Phần thứ hai</h3><p>Phần đọc tiếp.</p>',readingTime:2},editorialRecords:[{kind:'correction',text:'Thông báo đính chính thử nghiệm',reviewedAt:new Date().toISOString()}]};
@@ -28,6 +28,7 @@ async function mock(context,archivedCalls,hasMedia=false){
     if(url.origin!==origin)return route.abort();
     const p=url.pathname;
     if(p==='/fixture-broken.webp')return route.fulfill({status:404,body:''});
+    if(p==='/fixture-image.svg')return route.fulfill({status:200,contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="900" height="600"><rect width="900" height="600" fill="#285740"/></svg>'});
     if(!p.startsWith('/api/v1/'))return route.continue();
     const endpoint=p.slice('/api/v1'.length);
     if(/^\/(?:community|properties|jobs|projects|drafts)(?:\/|$)/.test(endpoint)){archivedCalls.push(p);return json(route,null,undefined,404);}
@@ -102,6 +103,8 @@ test('NW13 production-build Chromium smoke, isolated fixture API, 6 viewport wid
             return {width:box.width,height:box.height,radius:getComputedStyle(image).borderRadius,cardWidth:node.getBoundingClientRect().width,headingFirst:body.firstElementChild.matches('h1,h3')};
           }));
           assert.ok(geometry.length>=2);
+          await page.locator('.editorial-secondary img.content-image').first().waitFor({state:'visible'});
+          await page.waitForFunction(()=>document.querySelector('.editorial-secondary img.content-image')?.naturalWidth>0);
           for(const item of geometry){
             assert.ok(item.width>=width-32 && Math.abs(item.width-item.cardWidth)<2,'full-width mobile news image');
             assert.ok(Math.abs(item.width/item.height-1.5)<0.03,'3:2 mobile image');

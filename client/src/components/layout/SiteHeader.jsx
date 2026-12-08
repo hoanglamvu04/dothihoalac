@@ -292,9 +292,10 @@ export default function SiteHeader({ showMobileDock = false }) {
   const location = useLocation();
   const { categories } = useTaxonomy();
   const mediaCategory = newsroomCategories(categories).find(item => item.topic === 'visual');
-  const activeCategory = new URLSearchParams(location.search).get('category') || '';
+  const filters = new URLSearchParams(location.search);
+  const activeCategory = filters.get('category') || '';
   const homeActive = location.pathname === '/';
-  const latestActive = location.pathname === '/tin-tuc' && !activeCategory && !location.search;
+  const latestActive = location.pathname === '/tin-tuc' && !activeCategory && !filters.get('q') && !filters.get('sort');
   const mediaActive = Boolean(mediaCategory && location.pathname === '/tin-tuc' && activeCategory === mediaCategory.slug);
   const projectsActive = !mediaCategory && /^\/ho-so-du-an(?:\/|$)/.test(location.pathname);
 
@@ -777,7 +778,7 @@ export default function SiteHeader({ showMobileDock = false }) {
     const trigger = drawerOpenerRef.current || mobileMenuButtonRef.current;
     const previousOverflow = body.style.overflow;
     const focusable = () => Array.from(drawer.querySelectorAll(
-      'a[href],button,input,select,textarea,[tabindex]',
+      'a[href],button,input,select,textarea,summary,[tabindex]',
     )).filter(node => !node.matches(':disabled') && node.tabIndex >= 0 &&
       node.getClientRects().length > 0 && !node.closest('[inert],[aria-hidden="true"]'));
 
@@ -1959,7 +1960,7 @@ export default function SiteHeader({ showMobileDock = false }) {
       {showMobileDock ? (
         <nav className="newsroom-mobile-dock" aria-label="Điều hướng nhanh Đô Thị Hòa Lạc">
           <Link to="/" aria-current={homeActive?'page':undefined}><House size={22} aria-hidden="true"/><span>Trang chủ</span></Link>
-          <button type="button" onClick={openMobileMenu} aria-haspopup="dialog" aria-expanded={mobileOpen} aria-controls={mobileOpen?'dthl-mobile-drawer':undefined}><Layers size={22} aria-hidden="true"/><span>Chuyên mục</span></button>
+          <button type="button" onClick={openMobileMenu} data-active={mobileOpen||Boolean(activeCategory&&!mediaActive)} aria-haspopup="dialog" aria-expanded={mobileOpen} aria-controls={mobileOpen?'dthl-mobile-drawer':undefined}><Layers size={22} aria-hidden="true"/><span>Chuyên mục</span></button>
           <Link to="/tin-tuc" aria-current={latestActive?'page':undefined}><Clock3 size={22} aria-hidden="true"/><span>Mới nhất</span></Link>
           <Link to={mediaCategory?.to || '/ho-so-du-an'} aria-current={mediaActive||projectsActive?'page':undefined}>{mediaCategory?<PlaySquare size={22} aria-hidden="true"/>:<Newspaper size={22} aria-hidden="true"/>}<span>{mediaCategory?'Ảnh & Video':'Hồ sơ dự án'}</span></Link>
         </nav>
