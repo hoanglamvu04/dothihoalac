@@ -3,8 +3,6 @@ import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-do
 import {
   ArrowRight,
   BarChart3,
-  BriefcaseBusiness,
-  Building2,
   ChevronLeft,
   ChevronRight,
   Cloud,
@@ -20,7 +18,6 @@ import {
   Megaphone,
   Palette,
   MessageCircle,
-  MessageSquareText,
   MessageSquareWarning,
   Rss,
   Search,
@@ -57,14 +54,7 @@ const ROLE_PRIORITY = [
   'contributor',
 ];
 
-const MODERATION_PERMISSIONS = [
-  'approve_article',
-  'publish_article',
-  'moderate_community',
-  'moderate_property',
-  'moderate_job',
-  'moderate_comment',
-];
+const MODERATION_PERMISSIONS = ['approve_article','publish_article','manage_system'];
 
 const REPORT_PERMISSIONS = [
   'manage_users',
@@ -88,7 +78,7 @@ const navGroups = [
         to: '/quan-tri/bai-viet',
         label: 'Bàn biên tập / Tin tức',
         icon: FileText,
-        permissions: ['create_article', 'edit_article', 'approve_article', 'publish_article'],
+        permissions: ['create_article', 'edit_article', 'approve_article', 'publish_article','manage_system'],
       },
       {
         to: '/quan-tri/seo',
@@ -119,29 +109,6 @@ const navGroups = [
         label: 'Bình luận',
         icon: MessageCircle,
         permissions: ['moderate_comment'],
-      },
-    ],
-  },
-  {
-    label: 'Cộng đồng & thị trường',
-    items: [
-      {
-        to: '/quan-tri/cong-dong',
-        label: 'Cộng đồng',
-        icon: MessageSquareText,
-        permissions: ['moderate_community'],
-      },
-      {
-        to: '/quan-tri/nha-dat',
-        label: 'Bất động sản',
-        icon: Building2,
-        permissions: ['moderate_property'],
-      },
-      {
-        to: '/quan-tri/viec-lam',
-        label: 'Việc làm',
-        icon: BriefcaseBusiness,
-        permissions: ['moderate_job'],
       },
     ],
   },

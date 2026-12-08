@@ -18,7 +18,7 @@
 | DTHL-NW09 | Bàn biên tập/CMS | CODE_DONE / CI_PASS (fa426c4) / STAGING_BLOCKED (PR #92 draft) | Review hiện có, editorial workflow, ghim, lịch xuất bản, RBAC, audit |
 | DTHL-NW10 | Nguồn tin và đính chính | CODE_DONE / CI_PASS (ac5a4cd) / STAGING_BLOCKED | Attribution, xác minh nguồn, lịch sử cập nhật, approval |
 | DTHL-NW11 | SEO & discovery tin | CODE_DONE / CI_PASS (0a3f3df; Google News gated) / STAGING_BLOCKED | Sitemap/news structured data, canonical, indexability; điều kiện pháp lý/nguồn và Google News nếu phù hợp |
-| DTHL-NW12 | Tinh gọn tiện ích và module dormant | IN_PROGRESS (PR #93 draft) | Review lần cuối external links, account/admin scope, archive không bị đưa lại public; không xóa dữ liệu |
+| DTHL-NW12 | Tinh gọn tiện ích và module dormant | CODE_DONE / CI_PENDING (PR #93 draft) | Review lần cuối external links, account/admin scope, archive không bị đưa lại public; không xóa dữ liệu |
 | DTHL-NW13 | Performance/mobile/accessibility/acceptance | TODO | Kiểm tra đầy đủ UI/API/SEO, regression, staging, release gates, rollback |
 
 **Thứ tự bắt buộc:** NW00 → NW01 → NW02/NW03 → NW04–NW08 → NW09–NW12 → NW13. Có thể gộp NW02–03 sau gate NW01; không xây lại module legacy. NW01–03 là ưu tiên gần nhất. Phạm vi admin/SEO được bảo vệ từ đầu, cải tiến sâu sau khi public surface ổn định.

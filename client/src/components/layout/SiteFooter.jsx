@@ -4,17 +4,22 @@ import XHubConsentControls from './XHubConsentControls';
 import { trackXHubEvent } from '../../utils/xhubAnalytics.mjs';
 import logoMark from '../../assets/logo-mark.svg';
 import './SiteFooter.css';
+import { useTaxonomy } from '../../context/TaxonomyContext';
+import { isArchivedInternalHref } from '../../utils/newsroomScope.mjs';
 
 const navigationLinks = [
   { to: '/tin-tuc', label: 'Tin tức' },
-  { to: '/tin-tuc?category=quy-hoach', label: 'Quy hoạch & hạ tầng' },
+  { to: '/ho-so-du-an', label: 'Hồ sơ dự án' },
   { to: '/gui-tin', label: 'Gửi thông tin' },
 ];
-const facebookUrl = String(import.meta.env.VITE_FACEBOOK_URL || '').trim();
-const youtubeUrl = String(import.meta.env.VITE_YOUTUBE_URL || '').trim();
+function socialUrl(value,hosts){try{const url=new URL(String(value||'').trim());return url.protocol==='https:'&&!url.username&&!url.password&&hosts.includes(url.hostname.toLowerCase())&&!isArchivedInternalHref(url.href)?url.href:'';}catch{return '';}}
+const facebookUrl = socialUrl(import.meta.env.VITE_FACEBOOK_URL,['facebook.com','www.facebook.com','m.facebook.com','fb.com','www.fb.com']);
+const youtubeUrl = socialUrl(import.meta.env.VITE_YOUTUBE_URL,['youtube.com','www.youtube.com','m.youtube.com','youtu.be']);
 const xspaceUrl = 'https://www.xspace.vn/';
 
 export default function SiteFooter() {
+  const {categories}=useTaxonomy();
+  const planning=categories.find(item=>item.slug==='quy-hoach'&&item.isActive!==false&&['article','all'].includes(item.contentScope));
   return (
     <footer className="urban-footer">
       <div className="urban-footer-inner">
@@ -34,6 +39,7 @@ export default function SiteFooter() {
           <nav aria-label="Khám phá Đô Thị Hòa Lạc">
             <h2>Khám phá</h2>
             {navigationLinks.map(({ to, label }) => <Link key={to} to={to}>{label}</Link>)}
+            {planning?<Link to="/tin-tuc?category=quy-hoach">{planning.name}</Link>:null}
           </nav>
           <nav aria-label="Thông tin trang tin">
             <h2>Thông tin</h2>

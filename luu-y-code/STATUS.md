@@ -159,6 +159,10 @@
 
 - NW10 ac5a4cd CI PASS 47967540785/47967540689/47967540690; NW11 0a3f3df CI PASS 47967885602/47967885656/47967885706. #93 draft. Generic moderation API article-only/current status, remove legacy writes, leave pre-existing permission-gated list/detail reads for historical data; keep reports/comments/users/CRM/ads/admin project tracker. Retire raw public /projects API in favor of /editorial-projects opt-in projection; compatibility: external consumers of old /projects must migrate; no external integration verified. Legacy admin URLs join 410 policy and frontend/backend link checks. No deleted data or role changes. UI follow-up and CI pending; no release.
 
+### NW12B — Newsroom navigation and moderation UI (08/12/2026)
+
+- Removed old admin page routes/lazy imports/nav; article-only moderation UI copied from old queue (old file retained), review defaults to approval without immediate publication; requires loaded detail. Dashboard queue article-only; CRM/ads and historic reports retained. Footer links curated profile/verified category; HTTPS allowlist social links; ad slots limited to reading routes and account main landmark corrected. #93 draft; CI pending; no deployment. Source and stored records kept.
+
 ## 0. 2026-11-30 — UI01–UI03: Urban Portal
 
 **Mốc đối chiếu trước thay đổi:** `912477abf86cba47970ef7da15ed7c967c055e19`. Branch `feat/dthl-ui01-03-urban-portal-20261130`.

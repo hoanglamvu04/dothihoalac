@@ -22,14 +22,7 @@ import { adminApi } from '../../api/admin.api';
 import { useAuth } from '../../context/AuthContext';
 import { formatDateTime } from '../../utils/formatters';
 
-const MODERATION_PERMISSIONS = [
-  'approve_article',
-  'publish_article',
-  'moderate_community',
-  'moderate_property',
-  'moderate_job',
-  'moderate_comment',
-];
+const MODERATION_PERMISSIONS = ['approve_article','publish_article','manage_system'];
 
 const REPORT_PERMISSIONS = [
   'manage_users',
@@ -100,13 +93,13 @@ export default function AdminDashboardPage() {
         ? ['Người dùng', data.userCount, Users, '/quan-tri/nguoi-dung', 'Tài khoản và phân quyền nhân sự trong hệ thống']
         : null,
       canModerate
-        ? ['Chờ duyệt', data.pendingContent, MessageSquareWarning, '/quan-tri/kiem-duyet', 'Nội dung thuộc phạm vi quyền đang chờ xử lý']
+        ? ['Chờ duyệt', data.pendingContent, MessageSquareWarning, '/quan-tri/kiem-duyet', 'Bài viết đang chờ kiểm duyệt']
         : null,
       canHandleReports
         ? ['Báo cáo', data.pendingReports, Flag, '/quan-tri/bao-cao', 'Báo cáo vi phạm chưa hoàn tất']
         : null,
       canManageLeads
-        ? ['Lead mới', data.newLeads, BarChart3, '/quan-tri/khach-hang', 'Nhu cầu tư vấn cần phản hồi sớm']
+        ? ['Lead mới', data.newLeads, BarChart3, '/quan-tri/khach-hang', 'Liên hệ và yêu cầu hợp tác cần phản hồi']
         : null,
       canManageSystem
         ? ['Dự án đang theo dõi', projectSummary.active, FolderKanban, '/quan-tri/du-an', 'Project Tracker từ chủ trương tới thi công']

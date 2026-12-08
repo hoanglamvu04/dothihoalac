@@ -2,6 +2,10 @@
 
 **Quy tắc:** nhật ký mới nhất trên cùng; không xóa lịch sử cũ; ghi link PR/commit/CI thật, không điền PASS khi chưa chạy. Mọi PR sửa code/config/workflow phải **cập nhật cùng PR file này + STATUS.md**.
 
+## 2026-12-08 — DTHL-NW12B — Newsroom-only UI
+
+- Remove legacy admin wiring, use article-only queue while preserving old source, verify footer navigation and scope ads to reading pages. CI pending; #93 draft.
+
 ## 2026-12-08 — DTHL-NW12A — Dormant API and origin scope
 
 - Article-only moderation and protected historical reads; retire raw project API, legacy admin mutation endpoints and origin URLs; NW10/NW11 CI PASS, NW12 UI/CI pending, #93 draft.

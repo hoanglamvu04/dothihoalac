@@ -33,7 +33,7 @@ export default function PublicLayout() {
   const normalizedPath = location.pathname.replace(/\/+$/, '') || '/';
   const authRoute = isAuthenticationPath(normalizedPath);
   const topSlot = pageTopAdSlot(normalizedPath);
-  const isHome = normalizedPath === '/';
+  const isReading=/^\/(?:tin-tuc(?:\/[^/]+){0,2}|khu-vuc\/[^/]+|ho-so-du-an(?:\/[^/]+)?)$/.test(normalizedPath);
 
   return (
     <div
@@ -46,7 +46,7 @@ export default function PublicLayout() {
     >
       <SiteHeader />
 
-      {!authRoute && !isHome ? (
+      {!authRoute && isReading ? (
         <>
           <AdSlot slotKey="site_below_header" layout="strip" deferMs={450} />
           {topSlot ? <AdSlot slotKey={topSlot} layout="strip" deferMs={650} /> : null}
@@ -57,7 +57,7 @@ export default function PublicLayout() {
         <Outlet />
       </main>
 
-      {!authRoute && !isHome ? <AdSlot slotKey="site_before_footer" layout="strip" /> : null}
+      {!authRoute && isReading ? <AdSlot slotKey="site_before_footer" layout="strip" /> : null}
       <DeferredSiteFooter />
 
     </div>

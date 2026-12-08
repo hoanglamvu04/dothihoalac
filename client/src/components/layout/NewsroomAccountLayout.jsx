@@ -112,7 +112,7 @@ export default function AccountLayoutImpl() {
   }, [reloadAccountProfile]);
 
   return (
-    <main
+    <div
       className={[
         'account-center-page',
         isOverview ? 'is-overview' : 'is-subpage',
@@ -120,7 +120,7 @@ export default function AccountLayoutImpl() {
     >
       <Seo
         title="Trung tâm tài khoản"
-        description="Quản lý hồ sơ, bảo mật, thông báo, hoạt động và nội dung của bạn."
+        description="Quản lý hồ sơ, bảo mật, thông báo và tin đã lưu."
       />
 
       <div className="account-center-container">
@@ -181,6 +181,6 @@ export default function AccountLayoutImpl() {
           </NavLink>
         ))}
       </nav>
-    </main>
+    </div>
   );
 }
