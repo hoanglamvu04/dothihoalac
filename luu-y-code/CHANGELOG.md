@@ -1,5 +1,9 @@
 # CHANGELOG — Nhật ký code, test và bàn giao
 
+## 2026-12-08 — M01.4 WebKit CSSOM compatibility
+
+- PR #100 first application run 48020966137: Chromium all six widths PASS, WebKit CSSOM prefixed getter empty. Read standard and prefixed aliases; retain computed typography equality and mandatory measured glyph width/height parity, allow only <0.5px subpixel rounding. Add failure screenshot and metric log. New CI pending; no runtime change or deployment.
+
 ## 2026-12-08 — M01.4 identical headline markup and WebKit phone check
 
 - Home lead/lower cards now share h3 and full-width link; stable accessible home h1. Explicit shared mobile font and text-size-adjust rule, no lead-only override or title case rewrite.
