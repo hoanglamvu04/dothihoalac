@@ -12,7 +12,7 @@ function feedLink({category='',area='',sort=''}) {
   return '/tin-tuc'+(params.size?'?'+params.toString():'');
 }
 function RailStory({item,views=false}) {
-  return <article className="nr-rail-story"><Link to={'/tin-tuc/'+encodeURIComponent(item.slug)} aria-label={item.title}><NewsroomStoryMedia item={item}/></Link><div><h3><Link to={'/tin-tuc/'+encodeURIComponent(item.slug)}>{item.title}</Link></h3><NewsroomStoryMeta item={item} showCategory={false} showViews={views}/></div></article>;
+  return <article className="nr-rail-story"><Link to={'/tin-tuc/'+encodeURIComponent(item.slug)} aria-label={item.title}><NewsroomStoryMedia item={item}/></Link><div><h3><Link className="newsroom-card-title__link" to={'/tin-tuc/'+encodeURIComponent(item.slug)}>{item.title}</Link></h3><NewsroomStoryMeta item={item} showCategory={false} showViews={views}/></div></article>;
 }
 function RailSection({title,to,result,items,views=false}) {
   return <section className="nr-rail-section">

@@ -61,6 +61,37 @@ async function checkPage(page,label){
   const hrefs=await page.locator('a[href]').evaluateAll(nodes=>nodes.map(node=>node.getAttribute('href')));
   assert.deepEqual(hrefs.filter(href=>href&&!href.startsWith('#')&&isArchivedInternalHref(href,origin+new URL(page.url()).pathname)),[],label+' archived links');
 }
+// Exercise real wrapping with long/short text without changing fixture data or CSS.
+async function checkHeadlineClamp(page,selector){
+  const links=page.locator(selector);
+  assert.ok(await links.count()>0,'headline links exist: '+selector);
+  const results=await links.evaluateAll(nodes=>nodes.map(link=>{
+    const original=link.textContent;
+    const long='Thông báo quy hoạch và phát triển đô thị Hòa Lạc '.repeat(40);
+    try{
+      link.textContent=long;
+      const s=getComputedStyle(link),leading=parseFloat(s.lineHeight);
+      const longHeight=link.getBoundingClientRect().height;
+      const overflow=link.scrollHeight>link.clientHeight;
+      const clamp=s.getPropertyValue('-webkit-line-clamp');
+      const textOverflow=s.textOverflow;
+      const overflowY=s.overflowY;
+      const fullText=link.textContent===long;
+      link.textContent='Tin mới';
+      const shortHeight=link.getBoundingClientRect().height;
+      return {leading,longHeight,shortHeight,overflow,clamp,textOverflow,overflowY,fullText};
+    }finally{link.textContent=original;}
+  }));
+  for(const r of results){
+    assert.equal(r.clamp,'2','native two-line clamp');
+    assert.equal(r.textOverflow,'ellipsis');
+    assert.equal(r.overflowY,'hidden');
+    assert.ok(r.leading>0&&Math.abs(r.longHeight-2*r.leading)<1.5,'long title uses exactly two lines: '+JSON.stringify(r));
+    assert.ok(Math.abs(r.shortHeight-r.leading)<1.5,'short title stays one line: '+JSON.stringify(r));
+    assert.ok(r.overflow,'long title is actually clipped');
+    assert.equal(r.fullText,true,'full source text remains in the link');
+  }
+}
 async function robots(page,value){await page.waitForFunction(expected=>document.querySelector('meta[name="robots"]')?.content.includes(expected),value);}
 test('NW13 production-build Chromium smoke (6 widths) and WebKit phone typography, isolated fixture API', {timeout:300000}, async t=>{
   const server=createServer(async(req,res)=>{
@@ -95,6 +126,7 @@ test('NW13 production-build Chromium smoke (6 widths) and WebKit phone typograph
         await visible(page,'.editorial-story--lead h3');
         await visible(page,'.editorial-story--lead .home-media-fallback');
         await checkPage(page,'home '+width);
+        await checkHeadlineClamp(page,'.editorial-top-grid .newsroom-card-title__link');
         const dock=page.getByRole('navigation',{name:'Điều hướng nhanh Đô Thị Hòa Lạc'});
         if(width<=760){
           await dock.waitFor({state:'visible'});
@@ -206,6 +238,7 @@ test('NW13 production-build Chromium smoke (6 widths) and WebKit phone typograph
         assert.equal(await page.locator('.nr-filter-details').getAttribute('open'),'');
         assert.equal(await page.locator('.nr-search-row--mobile').isVisible(),width<=760,'only the appropriate search row is visible');
         await checkPage(page,'listing '+width);
+        await checkHeadlineClamp(page,'.nr-results .newsroom-card-title__link');
         if(width<=760){
           const geometry=await page.locator('.nr-results .nr-story-row').first().evaluate(node=>{
             const media=node.querySelector('.nr-story-media'),box=media.getBoundingClientRect();
@@ -243,6 +276,7 @@ test('NW13 production-build Chromium smoke (6 widths) and WebKit phone typograph
         }
         await page.goto(origin+'/tin-tuc/nw13-fixture-0',{waitUntil:'domcontentloaded'});
         await visible(page,'.nr-article-head h1');await visible(page,'.nr-longform-outline');
+        assert.equal(await page.locator('.nr-article-head h1').evaluate(node=>getComputedStyle(node).getPropertyValue('-webkit-line-clamp')),'none','full article title not clamped');
         await visible(page,'.nr-editorial-records');
         assert.ok((await page.locator('.nr-editorial-records').textContent()).includes('Thông báo đính chính thử nghiệm'));
         assert.equal(await page.locator('.nr-article-body a[href="/nha-dat/old"]').count(),0);
@@ -305,7 +339,7 @@ test('NW13 production-build Chromium smoke (6 widths) and WebKit phone typograph
           // standard alias first; when neither is exposed, glyph geometry below
           // is still mandatory and directly tests the effective rendering.
           if(m.adjust)assert.equal(m.adjust,'100%');
-          assert.equal(m.display,'block');assert.equal(m.transform,'none');
+          assert.equal(m.display,'-webkit-box');assert.equal(m.transform,'none');
           assert.ok(Math.abs(parseFloat(m.leading)-18*1.38)<0.1);
           assert.ok(m.glyphWidth>0&&m.glyphHeight>0);
         }
@@ -316,6 +350,10 @@ test('NW13 production-build Chromium smoke (6 widths) and WebKit phone typograph
         assert.ok(Math.abs(gw1-gw2)<0.5&&Math.abs(gh1-gh2)<0.5,'same text has the same actual glyph geometry (subpixel tolerance)');
         assert.equal(await page.locator('.newsroom-home h1').count(),1);
         await checkPage(page,'WebKit home');
+        await checkHeadlineClamp(page,'.editorial-top-grid .newsroom-card-title__link');
+        await page.goto(origin+'/tin-tuc',{waitUntil:'domcontentloaded'});
+        await visible(page,'.nr-results .newsroom-card-title__link');
+        await checkHeadlineClamp(page,'.nr-results .newsroom-card-title__link');
       }catch(error){
         await mkdir(out,{recursive:true});
         await context.pages()[0]?.screenshot({path:path.join(out,'webkit-iphone13.png'),fullPage:true}).catch(()=>{});

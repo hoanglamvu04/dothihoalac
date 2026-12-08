@@ -134,7 +134,7 @@ export default function NewsroomHomePage() {
               <div className="editorial-timeline__heading"><Clock3 aria-hidden="true" size={18}/><h2>Tin mới nhất</h2></div>
               {stories.timeline.length?<ol>{stories.timeline.map(item=><li key={articleKey(item)}>
                 <ArticleMeta item={item} category={false}/>
-                <h3><Link to={articleHref(item)}>{item.title}</Link></h3>
+                <h3><Link className="newsroom-card-title__link" to={articleHref(item)}>{item.title}</Link></h3>
               </li>)}</ol>:<p className="editorial-muted">Các tin mới hiện có đã được hiển thị ở phần tiêu điểm.</p>}
               <Link className="editorial-timeline__more" to="/tin-tuc">Xem dòng tin <ArrowRight size={15} aria-hidden="true"/></Link>
             </aside>

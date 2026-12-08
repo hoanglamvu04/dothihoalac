@@ -6,6 +6,12 @@
 **Mốc CI PR gần nhất đã xác minh:** F01 [45535284175](https://github.com/hoanglamvu04/dothihoalac/actions/runs/45535284175) PASS; F07 [45535697220](https://github.com/hoanglamvu04/dothihoalac/actions/runs/45535697220) PASS. CI push `main` commit merge #82 **PASS toàn bộ**: [ứng dụng run 45535845423](https://github.com/hoanglamvu04/dothihoalac/actions/runs/45535845423) (server/client/MongoDB), [frontend 45535845436](https://github.com/hoanglamvu04/dothihoalac/actions/runs/45535845436), [Code Notes Gate 45535845546](https://github.com/hoanglamvu04/dothihoalac/actions/runs/45535845546).
 **Trạng thái tổng thể:** F01/F07/F08 `CODE_MERGED` + `CI_PASS`; OPS01 `CODE_MERGED` + `CI_PASS` trên GitHub, **VPS_NOT_RUN**; **STAGING_CHƯA_NGHIỆM_THU**; **PRODUCTION_CHƯA_TRIỂN_KHAI_BẢN_MỚI**.
 
+## DTHL-NW-M01.5 — Giới hạn tiêu đề thẻ tin 2 dòng (08/12/2026)
+
+- Owner now requests a maximum of two lines with native ellipsis for longer titles, superseding the previous no-clipping card presentation rule. Applies to home lead/secondary/topic, latest timeline, shared listing/related cards and reading/popular rails on mobile and desktop. Single-line titles keep natural height. One shared link class/line clamp; preserve font scale, heading semantics, full link text/accessibility and complete article detail/CMS/SEO titles. No data/API changes.
+- Extend browser smoke to check real long/short wrapping, two-line geometry, ellipsis, complete DOM text, and unclamped article h1 on six Chromium widths; home/listing WebKit iPhone 13 checks retain typography parity. CODE_DONE / CI_PENDING; VPS not deployed.
+- Previous M01.4 PR #100 merged into main `90db69a`; main CI [application](https://github.com/hoanglamvu04/dothihoalac/actions/runs/48028561005), [frontend](https://github.com/hoanglamvu04/dothihoalac/actions/runs/48028561013), [notes](https://github.com/hoanglamvu04/dothihoalac/actions/runs/48028561095) all PASS.
+
 ## DTHL-NW-M01.4 — Identical home heading markup and WebKit phone regression (08/12/2026)
 
 - Owner reports first headline still looks larger in iPhone screenshot after M01.3. Lead and lower story were h1 versus h3 with shared computed CSS (previous Chromium CI passed). Yên Xuân source title is all caps; photo alone does not prove actual font inflation. Remove heading-tag differences rather than layering another lead-only size override.
