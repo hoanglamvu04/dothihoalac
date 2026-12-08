@@ -16,22 +16,23 @@ const category={_id:'650000000000000000000001',slug:'quy-hoach',name:'Quy hoạc
 const area={_id:'650000000000000000000002',slug:'hoa-lac',name:'Hòa Lạc',isActive:true};
 const tag={_id:'650000000000000000000003',slug:'ho-so-thu-nghiem',name:'Chủ đề thử nghiệm',isActive:true};
 const rows=Array.from({length:14},(_,i)=>({
-  _id:(i+1).toString(16).padStart(24,'0'),slug:'nw13-fixture-'+i,title:i===0?'Tin thử nghiệm Newsroom Hòa Lạc':'Bài viết thử nghiệm '+i+' về quy hoạch Hòa Lạc',summary:'Sapo kiểm thử giao diện từ dữ liệu giả lập, không phải tin thật.',contentType:'article',status:'published',visibility:'public',publishedAt:new Date(Date.now()-i*60000).toISOString(),isFeatured:i===0,viewCount:14-i,primaryCategoryId:category,primaryAreaId:area,authorId:{displayName:'Biên tập thử nghiệm'},allowComments:false,tagIds:[tag],...(i===0?{thumbnailMediaId:{url:origin+'/fixture-broken.webp',width:1200,height:675}}:{})
+  _id:(i+1).toString(16).padStart(24,'0'),slug:'nw13-fixture-'+i,title:i===0?'Tin thử nghiệm Newsroom Hòa Lạc':'Bài viết thử nghiệm '+i+' về quy hoạch Hòa Lạc',summary:'Sapo kiểm thử giao diện từ dữ liệu giả lập, không phải tin thật.',contentType:'article',status:'published',visibility:'public',publishedAt:new Date(Date.now()-i*60000).toISOString(),isFeatured:i===0,viewCount:14-i,primaryCategoryId:category,primaryAreaId:area,authorId:{displayName:'Biên tập thử nghiệm'},allowComments:false,tagIds:[tag],...(i===0?{thumbnailMediaId:{url:origin+'/fixture-broken.webp',width:1200,height:675}}:i===1?{thumbnailMediaId:{url:origin+'/fixture-image.svg',width:900,height:600}}:{})
 }));
 const profile={slug:'nw13-project',name:'Hồ sơ thử nghiệm',summary:'Dữ liệu hồ sơ giả lập phục vụ kiểm thử.',topic:tag};
 const detail={...rows[0],article:{presentation:{format:'longform'},sourceNote:'Nguồn kiểm thử',sourceUrl:'https://example.org/source'},body:{bodyHtml:'<h2>Phần thứ nhất</h2><p>Nội dung kiểm thử và <a href="/nha-dat/old">liên kết cũ</a>.</p><h3>Phần thứ hai</h3><p>Phần đọc tiếp.</p>',readingTime:2},editorialRecords:[{kind:'correction',text:'Thông báo đính chính thử nghiệm',reviewedAt:new Date().toISOString()}]};
 const json=(route,data,meta,status=200)=>route.fulfill({status,json:{success:status===200,data,...(meta?{meta}:{})}});
 const meta=(total,limit=100,page=1)=>({page,limit,total,totalPages:Math.max(1,Math.ceil(total/limit))});
-async function mock(context,archivedCalls){
+async function mock(context,archivedCalls,hasMedia=false){
   await context.route('**/*',async route=>{
     const url=new URL(route.request().url());
     if(url.origin!==origin)return route.abort();
     const p=url.pathname;
     if(p==='/fixture-broken.webp')return route.fulfill({status:404,body:''});
+    if(p==='/fixture-image.svg')return route.fulfill({status:200,contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="900" height="600"><rect width="900" height="600" fill="#285740"/></svg>'});
     if(!p.startsWith('/api/v1/'))return route.continue();
     const endpoint=p.slice('/api/v1'.length);
     if(/^\/(?:community|properties|jobs|projects|drafts)(?:\/|$)/.test(endpoint)){archivedCalls.push(p);return json(route,null,undefined,404);}
-    if(endpoint==='/taxonomy/bootstrap')return json(route,{categories:[category,{...category,slug:'old-property',name:'Legacy',contentScope:'property'}],areas:[area],tags:[tag]});
+    if(endpoint==='/taxonomy/bootstrap')return json(route,{categories:[category,{...category,slug:'old-property',name:'Legacy',contentScope:'property'},...(hasMedia?[{...category,_id:'650000000000000000000004',slug:'anh-video',name:'Ảnh & Video'}]:[])],areas:[area],tags:[tag]});
     if(endpoint==='/auth/me'||endpoint==='/auth/refresh')return json(route,null,undefined,401);
     if(endpoint==='/system/branding')return json(route,{});
     if(endpoint==='/articles'){
@@ -84,7 +85,7 @@ test('NW13 production-build Chromium smoke, isolated fixture API, 6 viewport wid
     await t.test('viewport '+width,async()=>{
       const context=await browser.newContext({viewport:{width,height:900},reducedMotion:'reduce',serviceWorkers:'block'});
       const errors=[],archivedCalls=[];
-      await mock(context,archivedCalls);
+      await mock(context,archivedCalls,width===390);
       const page=await context.newPage();
       page.on('pageerror',error=>errors.push(error.message));
       try{
@@ -92,6 +93,30 @@ test('NW13 production-build Chromium smoke, isolated fixture API, 6 viewport wid
         await visible(page,'.editorial-story--lead h1');
         await visible(page,'.editorial-story--lead .home-media-fallback');
         await checkPage(page,'home '+width);
+        const dock=page.getByRole('navigation',{name:'Điều hướng nhanh Đô Thị Hòa Lạc'});
+        if(width<=760){
+          await dock.waitFor({state:'visible'});
+          assert.equal(await dock.getByRole('link',{name:'Trang chủ',exact:true}).getAttribute('aria-current'),'page');
+          assert.equal(await dock.getByRole('link',{name:width===390?'Ảnh & Video':'Hồ sơ dự án',exact:true}).getAttribute('href'),width===390?'/tin-tuc?category=anh-video':'/ho-so-du-an');
+          const geometry=await page.locator('.editorial-top-grid .editorial-story').evaluateAll(nodes=>nodes.map(node=>{
+            const image=node.querySelector('.editorial-image'),box=image.getBoundingClientRect(),body=node.querySelector('.editorial-story__body');
+            return {width:box.width,height:box.height,radius:getComputedStyle(image).borderRadius,cardWidth:node.getBoundingClientRect().width,headingFirst:body.firstElementChild.matches('h1,h3')};
+          }));
+          assert.ok(geometry.length>=2);
+          await page.locator('.editorial-secondary img.content-image').first().waitFor({state:'visible'});
+          await page.waitForFunction(()=>document.querySelector('.editorial-secondary img.content-image')?.naturalWidth>0);
+          for(const item of geometry){
+            assert.ok(item.width>=width-32 && Math.abs(item.width-item.cardWidth)<2,'full-width mobile news image');
+            assert.ok(Math.abs(item.width/item.height-1.5)<0.03,'3:2 mobile image');
+            assert.equal(item.radius,'0px');
+            assert.equal(item.headingFirst,true);
+          }
+          assert.equal(await page.locator('.newsroom-mobile-search-link').getAttribute('href'),'/tim-kiem');
+          const bottomBox=await dock.boundingBox();
+          assert.ok(bottomBox.y+bottomBox.height<=901 && bottomBox.y>=825,'bottom dock visible within viewport');
+        }else{
+          assert.equal(await dock.isVisible(),false,'desktop/tablet preserves existing shell');
+        }
         await page.locator('.newsroom-skip-link').focus();
         assert.equal(await page.locator('.newsroom-skip-link').evaluate(node=>node===document.activeElement),true);
         await page.keyboard.press('Enter');
@@ -123,6 +148,16 @@ test('NW13 production-build Chromium smoke, isolated fixture API, 6 viewport wid
           assert.equal(await trigger.getAttribute('aria-expanded'),'false');
           await page.waitForFunction(()=>document.activeElement===document.querySelector('.dthl-mobile-menu-button'));
           assert.equal(await page.evaluate(()=>document.body.classList.contains('dthl-mobile-drawer-open')),false,'drawer scroll lock released');
+          if(width<=760){
+            const bottomTrigger=dock.getByRole('button',{name:'Chuyên mục',exact:true});
+            await page.evaluate(()=>window.scrollTo(0,600));
+            await bottomTrigger.click();
+            await drawer.waitFor({state:'visible'});
+            await close.click();
+            await drawer.waitFor({state:'detached'});
+            await page.waitForFunction(()=>document.activeElement===document.querySelector('.newsroom-mobile-dock button'));
+            assert.equal(await bottomTrigger.getAttribute('aria-expanded'),'false');
+          }
         }
         await page.goto(origin+'/tin-tuc?category=quy-hoach',{waitUntil:'domcontentloaded'});
         await visible(page,'.nr-results .nr-story-row');
@@ -130,6 +165,14 @@ test('NW13 production-build Chromium smoke, isolated fixture API, 6 viewport wid
         await page.locator('.nr-filter-details summary').click();
         assert.equal(await page.locator('.nr-filter-details').getAttribute('open'),'');
         await checkPage(page,'listing '+width);
+        if(width<=760){
+          const geometry=await page.locator('.nr-results .nr-story-row').first().evaluate(node=>{
+            const media=node.querySelector('.nr-story-media'),box=media.getBoundingClientRect();
+            return {width:box.width,height:box.height,radius:getComputedStyle(media).borderRadius};
+          });
+          assert.ok(geometry.width>=width-32 && Math.abs(geometry.width/geometry.height-1.5)<0.03);
+          assert.equal(geometry.radius,'0px');
+        }
         await page.goto(origin+'/tin-tuc/nw13-fixture-0',{waitUntil:'domcontentloaded'});
         await visible(page,'.nr-article-head h1');await visible(page,'.nr-longform-outline');
         await visible(page,'.nr-editorial-records');

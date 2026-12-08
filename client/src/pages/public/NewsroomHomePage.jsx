@@ -28,7 +28,7 @@ function StoryImage({ item, lead = false }) {
       alt={item.thumbnailMediaId?.altText || item.title}
       ratio="wide"
       loading={lead?'eager':'lazy'}
-      sizes={lead?'(max-width: 760px) 100vw, (max-width: 1100px) 65vw, 610px':'(max-width: 520px) 45vw, (max-width: 900px) 33vw, 310px'}
+      sizes={lead?'(max-width: 760px) 100vw, (max-width: 1100px) 65vw, 610px':'(max-width: 760px) calc(100vw - 28px), (max-width: 900px) 33vw, 310px'}
       fallback={<HomeMediaFallback item={item}/>}
     />
   </Link>;
@@ -38,8 +38,8 @@ function StoryCard({ item, lead = false, summary = false }) {
   return <article className={'editorial-story'+(lead?' editorial-story--lead':'')}>
     <StoryImage item={item} lead={lead}/>
     <div className="editorial-story__body">
-      <ArticleMeta item={item}/>
       <Heading><Link to={articleHref(item)}>{item.title}</Link></Heading>
+      <ArticleMeta item={item}/>
       {summary && item.summary ? <p>{item.summary}</p>:null}
     </div>
   </article>;
@@ -129,7 +129,7 @@ export default function NewsroomHomePage() {
         {latest.loading ? <LoadingState/>:latest.error?<ErrorState onRetry={retry}/>:!stories.lead?<EmptyState/>:
           <div className="editorial-top-grid">
             <StoryCard item={stories.lead} lead summary/>
-            {stories.secondary.length>0?<div className="editorial-secondary">{stories.secondary.map(item=><StoryCard key={articleKey(item)} item={item}/>)}</div>:null}
+            {stories.secondary.length>0?<div className="editorial-secondary">{stories.secondary.map(item=><StoryCard key={articleKey(item)} item={item} summary/>)}</div>:null}
             <aside className="editorial-timeline" aria-label="Tin mới nhất">
               <div className="editorial-timeline__heading"><Clock3 aria-hidden="true" size={18}/><h2>Tin mới nhất</h2></div>
               {stories.timeline.length?<ol>{stories.timeline.map(item=><li key={articleKey(item)}>
@@ -151,7 +151,7 @@ export default function NewsroomHomePage() {
         return <section className="editorial-topic" key={section.key}>
           <SectionHeading title={section.title}>{section.categories.map(category=><Link key={category.slug} to={category.to}>{category.label}</Link>)}</SectionHeading>
           {section.error?<ErrorState onRetry={retryTopics}/>:<div className="editorial-topic-grid">
-            {section.items.map(item=><StoryCard key={articleKey(item)} item={item}/>)}
+            {section.items.map(item=><StoryCard key={articleKey(item)} item={item} summary/>)}
           </div>}
         </section>;
       }):null}

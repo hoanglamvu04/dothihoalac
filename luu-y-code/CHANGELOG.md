@@ -1,5 +1,12 @@
 # CHANGELOG — Nhật ký code, test và bàn giao
 
+## 2026-12-08 — DTHL-NW-M01 mobile-first editorial refresh
+
+- Base main 75b7bfc (merged #93, push CI all PASS). Owner approved square large article cards, explicitly only borrowing card composition from reference; build own mobile header/dock and preserve DTHL identity.
+- Phone home/list: 3:2 full-width photos, title/category/date/sapo, no rounded corners, shadow or service banner. Header uses existing logo asset, real taxonomy, search; fixed four-item dock with media only if real category exists, otherwise project profiles. Shared drawer focus restore to actual opener; existing auth/account/editor/desktop behavior preserved.
+- Browser smoke adds geometry, active state, dock link validation and open/close tests, retains previous assertions. CI pending; no production deployment or database changes.
+
+
 ## 2026-12-08 — NW13 integrated CI verified, Newsroom V1 code complete
 
 - Runtime candidate `2718654115ca1b542c8e6578de3cf808c2d3feee`: [Code Notes](https://github.com/hoanglamvu04/dothihoalac/actions/runs/47971106275), [frontend](https://github.com/hoanglamvu04/dothihoalac/actions/runs/47971106290), [application](https://github.com/hoanglamvu04/dothihoalac/actions/runs/47971106160) all PASS. Application jobs 4/4 PASS: frontend unit 70/70; backend 106 PASS, 1 SKIP; MongoDB E2E 31/31 and read-only audit/preflight PASS; VPS helper 7/7 and disposable Nginx archive PASS; [Chromium](https://github.com/hoanglamvu04/dothihoalac/actions/runs/47971106160/job/147157135650) all six widths PASS (7/7 Node test entries including parent); production build PASS. Largest JS chunk gzip 122707 bytes (not real CWV).

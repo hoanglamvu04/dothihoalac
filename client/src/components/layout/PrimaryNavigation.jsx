@@ -35,7 +35,7 @@ export default function PrimaryNavigation({ mobile = false, compact = false, onN
         const Icon=ICONS[item.key];
         const active=newsroomNavActive(item,pathname,search);
         const cls=mobile?'dthl-primary-mobile__item':'dthl-primary-nav__link';
-        return <Link key={item.key} to={item.to} className={cls+(active?' is-active':'')} aria-current={active?'page':undefined} onPointerEnter={()=>warm(item.key)} onFocus={()=>warm(item.key)} onClick={onNavigate}>
+        return <Link key={item.key} to={item.to} className={cls+(active?' is-active':'')+(item.key==='home'?' newsroom-nav-home':'')} aria-label={item.key==='home'?'Trang chủ':undefined} aria-current={active?'page':undefined} onPointerEnter={()=>warm(item.key)} onFocus={()=>warm(item.key)} onClick={onNavigate}>
           {Icon && (mobile || item.key==='home') ? <Icon aria-hidden="true" size={mobile?18:17}/> : null}<span>{item.label}</span>
         </Link>;
       })}

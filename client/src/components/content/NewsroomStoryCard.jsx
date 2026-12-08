@@ -7,7 +7,7 @@ import './NewsroomReading.css';
 
 export function NewsroomStoryMedia({item,eager=false}) {
   return <span className="nr-story-media">
-    <ContentImage media={item.thumbnailMediaId} alt={item.thumbnailMediaId?.altText||item.title||''} ratio="wide" loading={eager?'eager':'lazy'} sizes="(max-width: 760px) 34vw, 280px" fallback={<HomeMediaFallback item={item}/>}/>
+    <ContentImage media={item.thumbnailMediaId} alt={item.thumbnailMediaId?.altText||item.title||''} ratio="wide" loading={eager?'eager':'lazy'} sizes="(max-width: 760px) calc(100vw - 28px), 280px" fallback={<HomeMediaFallback item={item}/>}/>
   </span>;
 }
 export function NewsroomStoryMeta({item,showCategory=true,showViews=false}) {
@@ -25,8 +25,8 @@ export default function NewsroomStoryCard({item,eager=false,summary=true}) {
   return <article className="nr-story-row">
     <Link to={to} className="nr-story-image-link" aria-label={item.title}><NewsroomStoryMedia item={item} eager={eager}/></Link>
     <div className="nr-story-copy">
-      <NewsroomStoryMeta item={item}/>
       <h2><Link to={to}>{item.title}</Link></h2>
+      <NewsroomStoryMeta item={item}/>
       {summary&&item.summary?<p>{truncate(item.summary,210)}</p>:null}
     </div>
   </article>;
