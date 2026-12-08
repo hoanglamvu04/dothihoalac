@@ -68,3 +68,5 @@
 .nr-video-source p,.nr-media-credit { color:var(--brand-muted);font-size:13px;line-height:1.55;margin:0; }
 .nr-video-source a { font-weight:700;text-decoration:underline; }
 @media(max-width:760px){.nr-format-longform .nr-article-head h1{font-size:24px;}}
+
+.nr-editorial-records article{border-top:1px solid var(--brand-border);padding:12px 0;display:grid;gap:6px;}.nr-editorial-records article p{white-space:pre-wrap;overflow-wrap:anywhere;margin:0;}

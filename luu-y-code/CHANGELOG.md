@@ -2,6 +2,10 @@
 
 **Quy tắc:** nhật ký mới nhất trên cùng; không xóa lịch sử cũ; ghi link PR/commit/CI thật, không điền PASS khi chưa chạy. Mọi PR sửa code/config/workflow phải **cập nhật cùng PR file này + STATUS.md**.
 
+## 2026-12-08 — DTHL-NW10 — Editorial source and correction records
+
+- Add append-only editorial review records, permission-gated approval, public approved records only, CMS tab, regression tests. CI pending; branch on #92; no release.
+
 ## 2026-12-08 — DTHL-NW07–09 — CI evidence
 
 - Full code SHA fa426c4 all CI PASS (47966515334/47966515318/47966515441), including MongoDB and Nginx. NW07 0c02797 and NW08 3e5e15f also PASS. Notes-only record; PR #92 draft, staging blocked; no merge/release. Limitations and next NW10–12 in STATUS.

@@ -20,6 +20,7 @@ import ApiError from '../../utils/ApiError.js';
 import { cleanHtml } from '../../utils/sanitizeHtml.js';
 import { isArchivedInternalHref } from '../../utils/newsroomPublicPolicy.js';
 import { publicPresentation } from './article.presentation.js';
+import { publicEditorialRecords } from './article.editorialRecord.service.js';
 
 const FACET_CACHE_TTL_MS = 60_000;
 let facetRowsCache = null;
@@ -189,9 +190,10 @@ export async function detail(req, res) {
   }
   const tagIds = (item.tagIds || []).filter(id => mongoose.isValidObjectId(String(id)));
   const tags = tagIds.length ? await Tag.find({ _id: { $in: tagIds }, isActive: true }).select('name slug').lean() : [];
+  const editorialRecords=item.status==='published'&&item.visibility==='public'?await publicEditorialRecords(item._id):[];
   res.set('Cache-Control', 'private, no-store');
   return sendSuccess(res, { data: {
-    ...item, article, tagIds: tags,
+    ...item, article, tagIds: tags, editorialRecords,
     body: item.body ? { ...item.body, bodyHtml: cleanHtml(item.body.bodyHtml || '', { newsroomPublic: true, basePath }) } : item.body,
   } });
 }

@@ -26,6 +26,7 @@ import MediaUploader from '../../components/forms/MediaUploader';
 import ArticleBody from '../../components/content/ArticleBody';
 import ArticleQualityPanel from './ArticleQualityPanel';
 import ArticleRevisionPanel from './ArticleRevisionPanel';
+import EditorialRecordsPanel from './EditorialRecordsPanel';
 import ContentImage from '../../components/content/ContentImage';
 import { LoadingBlock } from '../../components/common/Loading';
 import { adminApi } from '../../api/admin.api';
@@ -63,6 +64,7 @@ const TABS = [
   ['content', 'Nội dung', FileText],
   ['taxonomy', 'Phân loại & SEO', Settings2],
   ['publish', 'Xuất bản', ShieldCheck],
+  ['sources', 'Nguồn & đính chính', ShieldCheck],
   ['history', 'Phiên bản', History],
 ];
 
@@ -606,6 +608,7 @@ export default function ArticleWorkspacePage() {
         </>
       ) : null}
 
+      {tab === 'sources'?<EditorialRecordsPanel key={id} id={id} published={published&&item.visibility==='public'} permission={permission}/>:null}
       {tab === 'history' ? (
         <ArticleRevisionPanel
           articleId={id}

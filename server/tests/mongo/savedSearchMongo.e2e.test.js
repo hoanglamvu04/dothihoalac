@@ -879,4 +879,21 @@ test('MongoDB E2E: saved searches, index constraints, tenant isolation, alerts',
     assert.equal((await Content.findById(legacy._id)).status,'scheduled');
     assert.equal(await Notification.countDocuments({targetId:due._id}),1);
   });
+
+  await t.test('NW10 approved editorial records only; history retained and article binding enforced',async()=>{
+    const {submitEditorialRecord,reviewEditorialRecord,publicEditorialRecords}=await import('../../src/modules/articles/article.editorialRecord.service.js');
+    const Record=(await import('../../src/modules/articles/article.editorialRecord.model.js')).default;
+    const item=await Content.create({authorId:userA._id,title:'NW10 editorial correction test',slug:'nw10-correction',contentType:'article',status:'published',visibility:'public',publishedAt:new Date()});
+    const row=await submitEditorialRecord(item._id,userA._id,{kind:'correction',text:'Đính chính thông tin đã đăng.'});
+    await request(app).post('/api/v1/admin/articles/'+item._id+'/editorial-records').set(b).send({kind:'correction',text:'Unauthorized correction'}).expect(403);
+    assert.deepEqual(await publicEditorialRecords(item._id),[]);
+    await reviewEditorialRecord(item._id,row._id,userA._id,'approved');
+    const result=await publicEditorialRecords(item._id);
+    assert.equal(result.length,1);assert.equal(result[0].text,'Đính chính thông tin đã đăng.');
+    assert.equal(result[0].submittedBy,undefined);assert.equal(result[0].reviewedBy,undefined);
+    await assert.rejects(()=>reviewEditorialRecord(item._id,row._id,userA._id,'rejected'),e=>e.code==='EDITORIAL_RECORD_CONFLICT');
+    assert.equal((await Record.findById(row._id)).status,'approved');
+    const pub=await request(app).get('/api/v1/articles/'+item.slug).expect(200);
+    assert.equal(pub.body.data.editorialRecords.length,1);
+  });
 });

@@ -126,6 +126,7 @@ function ArticleReading({slug}) {
           <div className="nr-article-body"><ArticleBody html={html} withOutline={format==='longform'} readerMode/></div>
           {credit?<p className="nr-media-credit">Nguồn ảnh / video: {credit}</p>:null}
           <ArticleSource article={item.article}/>
+          {publicArticle&&item.editorialRecords?.length?<section className="nr-source nr-editorial-records" aria-label="Lịch sử kiểm chứng và đính chính"><h2>Kiểm chứng nguồn & đính chính</h2>{item.editorialRecords.map((row,index)=><article key={index}><strong>{row.kind==='correction'?'Đính chính':'Nguồn đã được biên tập viên xác nhận'}</strong><p>{row.text}</p><ArticleTime value={row.reviewedAt} label="Công khai:"/>{editorialSourceUrl(row.sourceUrl)&&!isArchivedInternalHref(row.sourceUrl)?<a href={editorialSourceUrl(row.sourceUrl)} target="_blank" rel="noopener noreferrer nofollow">Nguồn tham chiếu</a>:null}</article>)}</section>:null}
           {Array.isArray(item.tagIds)&&item.tagIds.some(tag=>tag?.slug&&tag?.name)?<nav className="nr-tags" aria-label="Chủ đề bài viết">{item.tagIds.filter(tag=>tag?.slug&&tag?.name).map(tag=><Link key={tag.slug} to={'/tin-tuc?tag='+encodeURIComponent(tag.slug)}>{tag.name}</Link>)}</nav>:null}
           <div className="nr-reactions"><ReactionBar key={item._id} content={item}/></div>
           {publicArticle?<><RelatedNews state={related}/><section className="nr-comments"><CommentsSection contentId={item._id} allowComments={item.allowComments}/></section></>:null}

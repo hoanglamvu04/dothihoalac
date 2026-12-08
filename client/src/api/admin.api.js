@@ -54,6 +54,9 @@ export const adminApi = {
     unwrap(await api.get('/admin/articles/seo/overview', { params })),
   articleDetail: async (id) => unwrap(await api.get(`/admin/articles/${id}`)),
   articleQuality: async (id) => unwrap(await api.get(`/admin/articles/${id}/quality`)),
+  editorialRecords: async id=>unwrap(await api.get(`/admin/articles/${id}/editorial-records`)),
+  submitEditorialRecord: async(id,payload)=>unwrap(await api.post(`/admin/articles/${id}/editorial-records`,payload)),
+  reviewEditorialRecord: async(id,recordId,status)=>unwrap(await api.patch(`/admin/articles/${id}/editorial-records/${recordId}`,{status})),
   articleRevisions: async (id) => unwrap(await api.get(`/admin/articles/${id}/revisions`)),
   articleRevisionDetail: async (id, version) =>
     unwrap(await api.get(`/admin/articles/${id}/revisions/${version}`)),

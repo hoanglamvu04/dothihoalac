@@ -147,6 +147,10 @@
 - NW08 SHA 3e5e15f CI PASS 47965959411/47965959449/47965959421; NW09A e3e3791 CI PASS 47966294759/47966294686/47966294675. Final combined code SHA `fa426c4d3b55fedc1d3510f970be78d13bedb88d`: [frontend](https://github.com/hoanglamvu04/dothihoalac/actions/runs/47966515334), [application](https://github.com/hoanglamvu04/dothihoalac/actions/runs/47966515318) (server/client/MongoDB/VPS/Nginx), [notes](https://github.com/hoanglamvu04/dothihoalac/actions/runs/47966515441) all SUCCESS. Subsequent record is docs only.
 - NW07–09 CODE_DONE / CI_PASS for implemented V1 scope. PR #92 remains draft on #91/#90/#89; no merge or VPS deployment, no real-browser/staging/data-rights acceptance. No auto-created editorial profiles; opt-in curation required. NW08 video outbound only; no native upload/player, historic media rights unverified. CMS quality checks remain advisory; workflow metadata/content audit is not comprehensive Google Docs audit. Next NW10–12 on dependent branch after reading current source. NW13 is integrated browser/API/SEO/infra release acceptance; do not bypass earlier staging gate.
 
+### NW10 — Source evidence and corrections (08/12/2026)
+
+- NW10–13 branch `feat/dthl-nw10-13-release-candidate-20261208` based on PR #92 docs SHA 248101b (code fa426c4 green); main unchanged. NW10 separate append-only editorial record collection; editor submits source evidence/correction (correction requires public published article); publisher/system approves/rejects atomically; only approved public records projected without actor IDs. No changes to old source fields or Docs sync; record itself holds actor/timestamp decision. CMS and public article UI; safe URL validation; Mongo regression. No automatic claim that sources verified; staff review required, original article must be corrected separately. CI pending. NW11 SEO, NW12 legacy admin/links, NW13 local CI and release gates next. No deployment or migration/destructive action.
+
 ## 0. 2026-11-30 — UI01–UI03: Urban Portal
 
 **Mốc đối chiếu trước thay đổi:** `912477abf86cba47970ef7da15ed7c967c055e19`. Branch `feat/dthl-ui01-03-urban-portal-20261130`.
