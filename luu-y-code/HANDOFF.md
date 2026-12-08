@@ -6,6 +6,10 @@
 
 Đọc [NEWSROOM_V1.md](NEWSROOM_V1.md), [NEWSROOM_LEGACY_MATRIX.md](NEWSROOM_LEGACY_MATRIX.md) rồi ROADMAP phần Newsroom và STATUS. **Newsroom NW01–13 đã merge PR #93 vào main `75b7bfc`, CI push 3/3 PASS; M01 mobile-first là yêu cầu giao diện tiếp theo của chủ dự án**, không làm UI04 theo hướng portal cũ. Bảo tồn source/DB nhưng gỡ các module cũ khỏi route/import/prefetch/link công khai, public API, discovery, sitemap và HTTP. Không phát hành bán phần, không phá CMS/auth/RBAC, không xóa dữ liệu. Giữ định hướng tin tức là trung tâm; chỉ phục hồi module archive nếu được duyệt riêng. Cập nhật tiến độ đúng evidence sau mỗi PR.
 
+## Quy ước tích hợp main — chủ dự án xác nhận 08/12/2026
+
+Mọi bản sửa/nâng cấp đã hoàn thành của Đô Thị Hòa Lạc phải được tích hợp vào `main` trong phạm vi công việc, không để PR hoàn thành treo chỉ vì chưa có yêu cầu merge riêng. Kiểm tra CI trên đúng HEAD, xử lý xung đột hoặc lỗi nếu có, sau đó merge và báo SHA, CI thực tế, lệnh cập nhật VPS. Nếu thiếu quyền hoặc gate bắt buộc chưa đạt, ghi rõ blocker thay vì tuyên bố đã merge. Merge main không đồng nghĩa triển khai VPS; không tự deploy production khi chỉ được yêu cầu sửa code.
+
 ## 1. Ngữ cảnh dự án
 
 - Repo: [hoanglamvu04/dothihoalac](https://github.com/hoanglamvu04/dothihoalac), website Đô Thị Hòa Lạc.

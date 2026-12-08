@@ -1,5 +1,11 @@
 # CHANGELOG — Nhật ký code, test và bàn giao
 
+## 2026-12-08 — M01.3 merged and main integration convention
+
+- PR #98 `cd83d4a` passed all three workflows, merged main `c8b11a3`. Main push checks triggered, no VPS deployment.
+- Owner directs automatic integration of completed DTHL fixes into main after verification, without a separate merge request. Recorded in HANDOFF; no runtime change in this documentation follow-up.
+
+
 ## 2026-12-08 — M01.3 shared headline class
 
 - Main fcf5428 verified 3/3 push CI PASS. Owner requests identical classes, not just matching font size.

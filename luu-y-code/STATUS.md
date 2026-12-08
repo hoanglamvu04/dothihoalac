@@ -10,7 +10,8 @@
 
 - Main `fcf5428` (M01.2) verified 3/3 push CI PASS: [application](https://github.com/hoanglamvu04/dothihoalac/actions/runs/48010984611), [notes](https://github.com/hoanglamvu04/dothihoalac/actions/runs/48010984582), [frontend](https://github.com/hoanglamvu04/dothihoalac/actions/runs/48010984591).
 - Owner screenshots show both title links inspect at 18px, but requests the exact same class. Add `newsroom-card-title` and `newsroom-card-title__link` to lead, secondary, topic and listing cards. One shared mobile typography selector; remove obsolete 20px rule. Keep semantic h1/h3/h2, source casing, desktop hierarchy, images, metadata and layout. No API/DB changes.
-- Extend existing Chromium smoke to assert actual class and full computed typography equality at phone widths; CI pending, not deployed. Uppercase titles authored in CMS remain uppercase, not a separate visual style.
+- PR #98 head `cd83d4a` CI 3/3 PASS (48015225454, 48015225432, 48015225450), merged into main `c8b11a3` per owner. Push CI triggered; VPS deployment not performed. Chromium asserts shared classes and computed typography. Uppercase titles authored in CMS remain uppercase.
+- Owner directs that all future completed DTHL fixes be merged to main without a separate merge request; retain CI and report blockers, do not conflate merge with production deploy.
 
 ## DTHL-NW-M01.2 — Đồng nhất tiêu đề thẻ tin mobile (08/12/2026)
 
