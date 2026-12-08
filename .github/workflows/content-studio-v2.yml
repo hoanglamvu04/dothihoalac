@@ -160,8 +160,8 @@ jobs:
       - name: Install browser smoke-test runtime
         run: npm install --no-save --package-lock=false --no-audit --no-fund playwright@1.58.2
       - name: Install Chromium
-        run: npx playwright install --with-deps chromium
-      - name: Newsroom browser acceptance on six viewport widths
+        run: npx playwright install --with-deps chromium webkit
+      - name: Newsroom Chromium six widths and WebKit phone typography
         run: node --test tests/browser/newsroom.smoke.mjs
       - name: Upload browser failure diagnostics
         if: failure()

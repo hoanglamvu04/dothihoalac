@@ -34,11 +34,10 @@ function StoryImage({ item, lead = false }) {
   </Link>;
 }
 function StoryCard({ item, lead = false, summary = false }) {
-  const Heading=lead?'h1':'h3';
   return <article className={'editorial-story'+(lead?' editorial-story--lead':'')}>
     <StoryImage item={item} lead={lead}/>
     <div className="editorial-story__body">
-      <Heading className="newsroom-card-title"><Link className="newsroom-card-title__link" to={articleHref(item)}>{item.title}</Link></Heading>
+      <h3 className="newsroom-card-title"><Link className="newsroom-card-title__link" to={articleHref(item)}>{item.title}</Link></h3>
       <ArticleMeta item={item}/>
       {summary && item.summary ? <p>{item.summary}</p>:null}
     </div>
@@ -123,6 +122,7 @@ export default function NewsroomHomePage() {
   return <div className="newsroom-home">
     <Seo title="Đô Thị Hòa Lạc – Tin tức địa phương" description="Tin tức Hòa Lạc về quy hoạch, hạ tầng, khoa học, kinh tế và đời sống." canonical="/"/>
     <div className="editorial-container">
+      <h1 className="newsroom-home__page-title">Đô Thị Hòa Lạc – Tin tức địa phương</h1>
       <div className="editorial-dateline"><span>Hòa Lạc & vùng lân cận</span><time>{dateLabel}</time></div>
       <section className="editorial-main-section" aria-label="Tiêu điểm và tin mới">
         <SectionHeading title="Tiêu điểm" to="/tin-tuc"/>
