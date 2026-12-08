@@ -33,6 +33,7 @@
 | DTHL-NW-M01.1 | Remove nested/duplicated mobile listing controls | CODE_MERGED / CI_PASS (cc46a7d) | One visible taxonomy rail, search/filter collapsed by default, header search opens form, category context preserved, compact empty state, six-viewport smoke |
 | DTHL-NW-M01.2 | Đồng nhất headline thẻ tin mobile | CODE_MERGED / CI_PASS (fcf5428) | Full-width lead/secondary/topic/listing headlines 18px/700/1.38 including links, no title clipping or content edits, desktop hierarchy unchanged, Chromium six viewports |
 | DTHL-NW-M01.3 | Class tiêu đề thẻ tin dùng chung | CODE_MERGED / PR_CI_PASS (c8b11a3; VPS pending) | Shared heading/link classes across lead/secondary/topic/listing, computed typography parity on phone; keep semantic heading and desktop hierarchy |
+| DTHL-NW-M01.4 | Identical home title markup + WebKit | CODE_DONE / CI_PENDING | Same h3 and full-width link for all home cards; page h1 preserved; one phone typography rule; WebKit equal-string glyph metrics plus six Chromium widths; no title edits |
 | DTHL-NW-M02 | Desktop editorial polish | TODO | Chỉ thực hiện sau khi chủ dự án duyệt mobile trên thiết bị thật; không đổi backend hay đưa lại dịch vụ |
 
 **Thứ tự bắt buộc:** NW00 → NW01 → NW02/NW03 → NW04–NW08 → NW09–NW12 → NW13. Có thể gộp NW02–03 sau gate NW01; không xây lại module legacy. NW01–03 là ưu tiên gần nhất. Phạm vi admin/SEO được bảo vệ từ đầu, cải tiến sâu sau khi public surface ổn định.

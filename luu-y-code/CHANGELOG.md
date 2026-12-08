@@ -1,5 +1,12 @@
 # CHANGELOG — Nhật ký code, test và bàn giao
 
+## 2026-12-08 — M01.4 identical headline markup and WebKit phone check
+
+- Home lead/lower cards now share h3 and full-width link; stable accessible home h1. Explicit shared mobile font and text-size-adjust rule, no lead-only override or title case rewrite.
+- Chromium six-width coverage retained; WebKit iPhone 13 profile compares same-text glyph metrics and computed typography. CI pending; actual iPhone still needs owner acceptance.
+- OPS03 #99 CI 3/3 PASS and merged main 08c94e5. No VPS deployment performed.
+
+
 ## 2026-12-08 — DTHL-OPS03 prevent recurring dirty sitemap on VPS
 
 - Frontend deploy stages generated sitemap outside client/public, validates and copies into next dist before publishing, cleans temp files on success/failure; preserve source and safe pull guard.

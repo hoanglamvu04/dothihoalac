@@ -5,7 +5,7 @@ import {readFile,stat,mkdir,readdir} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 import path from 'node:path';
 import {gzipSync} from 'node:zlib';
-import {chromium} from 'playwright';
+import {chromium,webkit,devices} from 'playwright';
 import {isArchivedPath,isArchivedInternalHref} from '../../src/utils/newsroomScope.mjs';
 
 const origin='http://127.0.0.1:4173';
@@ -17,7 +17,7 @@ const emptyCategory={...category,_id:'650000000000000000000005',slug:'du-an-dtxd
 const area={_id:'650000000000000000000002',slug:'hoa-lac',name:'Hòa Lạc',isActive:true};
 const tag={_id:'650000000000000000000003',slug:'ho-so-thu-nghiem',name:'Chủ đề thử nghiệm',isActive:true};
 const rows=Array.from({length:14},(_,i)=>({
-  _id:(i+1).toString(16).padStart(24,'0'),slug:'nw13-fixture-'+i,title:i===0?'Tin thử nghiệm Newsroom Hòa Lạc':'Bài viết thử nghiệm '+i+' về quy hoạch Hòa Lạc',summary:'Sapo kiểm thử giao diện từ dữ liệu giả lập, không phải tin thật.',contentType:'article',status:'published',visibility:'public',publishedAt:new Date(Date.now()-i*60000).toISOString(),isFeatured:i===0,viewCount:14-i,primaryCategoryId:category,primaryAreaId:area,authorId:{displayName:'Biên tập thử nghiệm'},allowComments:false,tagIds:[tag],...(i===0?{thumbnailMediaId:{url:origin+'/fixture-broken.webp',width:1200,height:675}}:i===1?{thumbnailMediaId:{url:origin+'/fixture-image.svg',width:900,height:600}}:{})
+  _id:(i+1).toString(16).padStart(24,'0'),slug:'nw13-fixture-'+i,title:i===0?'TIN THỬ NGHIỆM NEWSROOM HÒA LẠC':'Bài viết thử nghiệm '+i+' về quy hoạch Hòa Lạc',summary:'Sapo kiểm thử giao diện từ dữ liệu giả lập, không phải tin thật.',contentType:'article',status:'published',visibility:'public',publishedAt:new Date(Date.now()-i*60000).toISOString(),isFeatured:i===0,viewCount:14-i,primaryCategoryId:category,primaryAreaId:area,authorId:{displayName:'Biên tập thử nghiệm'},allowComments:false,tagIds:[tag],...(i===0?{thumbnailMediaId:{url:origin+'/fixture-broken.webp',width:1200,height:675}}:i===1?{thumbnailMediaId:{url:origin+'/fixture-image.svg',width:900,height:600}}:{})
 }));
 const profile={slug:'nw13-project',name:'Hồ sơ thử nghiệm',summary:'Dữ liệu hồ sơ giả lập phục vụ kiểm thử.',topic:tag};
 const detail={...rows[0],article:{presentation:{format:'longform'},sourceNote:'Nguồn kiểm thử',sourceUrl:'https://example.org/source'},body:{bodyHtml:'<h2>Phần thứ nhất</h2><p>Nội dung kiểm thử và <a href="/nha-dat/old">liên kết cũ</a>.</p><h3>Phần thứ hai</h3><p>Phần đọc tiếp.</p>',readingTime:2},editorialRecords:[{kind:'correction',text:'Thông báo đính chính thử nghiệm',reviewedAt:new Date().toISOString()}]};
@@ -62,7 +62,7 @@ async function checkPage(page,label){
   assert.deepEqual(hrefs.filter(href=>href&&!href.startsWith('#')&&isArchivedInternalHref(href,origin+new URL(page.url()).pathname)),[],label+' archived links');
 }
 async function robots(page,value){await page.waitForFunction(expected=>document.querySelector('meta[name="robots"]')?.content.includes(expected),value);}
-test('NW13 production-build Chromium smoke, isolated fixture API, 6 viewport widths', {timeout:300000}, async t=>{
+test('NW13 production-build Chromium smoke (6 widths) and WebKit phone typography, isolated fixture API', {timeout:300000}, async t=>{
   const server=createServer(async(req,res)=>{
     try{
       const pathname=decodeURIComponent(new URL(req.url,origin).pathname);
@@ -92,7 +92,7 @@ test('NW13 production-build Chromium smoke, isolated fixture API, 6 viewport wid
       page.on('pageerror',error=>errors.push(error.message));
       try{
         await page.goto(origin+'/',{waitUntil:'domcontentloaded'});
-        await visible(page,'.editorial-story--lead h1');
+        await visible(page,'.editorial-story--lead h3');
         await visible(page,'.editorial-story--lead .home-media-fallback');
         await checkPage(page,'home '+width);
         const dock=page.getByRole('navigation',{name:'Điều hướng nhanh Đô Thị Hòa Lạc'});
@@ -102,18 +102,20 @@ test('NW13 production-build Chromium smoke, isolated fixture API, 6 viewport wid
           assert.equal(await dock.getByRole('link',{name:width===390?'Ảnh & Video':'Hồ sơ dự án',exact:true}).getAttribute('href'),width===390?'/tin-tuc?category=anh-video':'/ho-so-du-an');
           const geometry=await page.locator('.editorial-top-grid .editorial-story').evaluateAll(nodes=>nodes.map(node=>{
             const image=node.querySelector('.editorial-image'),box=image.getBoundingClientRect(),body=node.querySelector('.editorial-story__body');
-            return {width:box.width,height:box.height,radius:getComputedStyle(image).borderRadius,cardWidth:node.getBoundingClientRect().width,headingFirst:body.firstElementChild.matches('h1,h3')};
+            return {width:box.width,height:box.height,radius:getComputedStyle(image).borderRadius,cardWidth:node.getBoundingClientRect().width,headingFirst:body.firstElementChild.matches('h3.newsroom-card-title')};
           }));
           assert.ok(geometry.length>=2);
-          const headlines=await page.locator('.editorial-top-grid .editorial-story__body > :is(h1,h3)').evaluateAll(nodes=>nodes.map(node=>{
+          const headlines=await page.locator('.editorial-top-grid .editorial-story__body > .newsroom-card-title').evaluateAll(nodes=>nodes.map(node=>{
             const link=node.querySelector('a');
             const style=getComputedStyle(node),linkStyle=getComputedStyle(link);
             const typography=s=>({size:s.fontSize,weight:s.fontWeight,leading:s.lineHeight,family:s.fontFamily,spacing:s.letterSpacing,style:s.fontStyle,transform:s.textTransform});
-            return {headingClass:node.className,linkClass:link.className,heading:typography(style),link:typography(linkStyle)};
+            return {tag:node.tagName,headingClass:node.className,linkClass:link.className,heading:typography(style),link:typography(linkStyle),linkWidth:link.getBoundingClientRect().width,headingWidth:node.getBoundingClientRect().width};
           }));
           assert.ok(headlines.length>=2,'lead and secondary headings exist');
           for(const title of headlines){
+            assert.equal(title.tag,'H3','lead and secondary use identical heading markup');
             assert.equal(title.headingClass,'newsroom-card-title','lead and secondary use the actual same class');
+            assert.ok(Math.abs(title.linkWidth-title.headingWidth)<1,'full-width headline link');
             assert.equal(title.linkClass,'newsroom-card-title__link');
             assert.equal(title.heading.size,'18px','mobile lead and secondary share the same headline size');
             assert.equal(title.heading.weight,'700');
@@ -122,7 +124,9 @@ test('NW13 production-build Chromium smoke, isolated fixture API, 6 viewport wid
             assert.deepEqual(title.link,title.heading,'clickable headline inherits the full typography');
             assert.deepEqual(title.heading,headlines[0].heading,'all large home headline styles are identical');
           }
-          assert.equal(await page.locator('.editorial-story--lead h1.newsroom-card-title').count(),1,'preserve semantic lead h1');
+          assert.equal(await page.locator('.newsroom-home h1').count(),1,'one semantic page h1');
+          assert.equal(await page.locator('.newsroom-home h1').textContent(),'Đô Thị Hòa Lạc – Tin tức địa phương');
+          assert.equal(await page.locator('.editorial-story--lead .newsroom-card-title__link').textContent(),rows[0].title,'preserve uppercase CMS title');
           await page.locator('.editorial-secondary img.content-image').first().waitFor({state:'visible'});
           await page.waitForFunction(()=>document.querySelector('.editorial-secondary img.content-image')?.naturalWidth>0);
           for(const item of geometry){
@@ -136,7 +140,7 @@ test('NW13 production-build Chromium smoke, isolated fixture API, 6 viewport wid
           assert.ok(bottomBox.y+bottomBox.height<=901 && bottomBox.y>=825,'bottom dock visible within viewport');
         }else{
           assert.equal(await dock.isVisible(),false,'desktop/tablet preserves existing shell');
-          const desktopLead=await page.locator('.editorial-story--lead h1').evaluate(node=>getComputedStyle(node).fontSize);
+          const desktopLead=await page.locator('.editorial-story--lead h3').evaluate(node=>getComputedStyle(node).fontSize);
           assert.equal(desktopLead,'26px','desktop/tablet lead hierarchy is unchanged');
         }
         await page.locator('.newsroom-skip-link').focus();
@@ -266,4 +270,45 @@ test('NW13 production-build Chromium smoke, isolated fixture API, 6 viewport wid
       }finally{await context.close();}
     });
   }
+  await t.test('WebKit iPhone 13: same headline markup, computed styles and glyph metrics',async()=>{
+    const safari=await webkit.launch({headless:true});
+    try{
+      const context=await safari.newContext({...devices['iPhone 13'],reducedMotion:'reduce',serviceWorkers:'block'});
+      try{
+        await mock(context,[],true);
+        const page=await context.newPage();
+        await page.goto(origin+'/',{waitUntil:'domcontentloaded'});
+        await visible(page,'.editorial-story--lead .newsroom-card-title__link');
+        await visible(page,'.editorial-secondary .newsroom-card-title__link');
+        assert.equal(await page.locator('.editorial-story--lead .newsroom-card-title__link').textContent(),rows[0].title);
+        const metrics=await page.evaluate(async()=>{
+          await document.fonts.ready;
+          const links=[document.querySelector('.editorial-story--lead .newsroom-card-title__link'),
+            document.querySelector('.editorial-secondary .newsroom-card-title__link')];
+          return links.map(link=>{
+            const saved=link.textContent;
+            try{
+              link.textContent='Hòa Lạc – UBND 2026';
+              const s=getComputedStyle(link),h=link.parentElement;
+              const range=document.createRange();range.selectNodeContents(link);
+              const glyph=range.getBoundingClientRect();
+              return {tag:h.tagName,size:s.fontSize,weight:s.fontWeight,leading:s.lineHeight,family:s.fontFamily,
+                spacing:s.letterSpacing,style:s.fontStyle,transform:s.textTransform,adjust:s.getPropertyValue('-webkit-text-size-adjust'),
+                display:s.display,width:link.getBoundingClientRect().width,glyphWidth:glyph.width,glyphHeight:glyph.height};
+            }finally{link.textContent=saved;}
+          });
+        });
+        assert.equal(metrics.length,2);
+        for(const m of metrics){
+          assert.equal(m.tag,'H3');assert.equal(m.size,'18px');assert.equal(m.weight,'700');
+          assert.equal(m.adjust,'100%');assert.equal(m.display,'block');assert.equal(m.transform,'none');
+          assert.ok(Math.abs(parseFloat(m.leading)-18*1.38)<0.1);
+          assert.ok(m.glyphWidth>0&&m.glyphHeight>0);
+        }
+        assert.deepEqual(metrics[0],metrics[1],'same text has the same actual geometry in lead and secondary links');
+        assert.equal(await page.locator('.newsroom-home h1').count(),1);
+        await checkPage(page,'WebKit home');
+      }finally{await context.close();}
+    }finally{await safari.close();}
+  });
 });
