@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -110,3 +110,64 @@ test('NW13 live-source sitemap validates real taxonomy, editorial dates and comp
   malformed=true;await run('scripts/generate-sitemap.mjs');
   await assert.rejects(()=>run('scripts/verify-sitemap.mjs'));
 });
+
+
+// Run the actual deployment shell in an isolated fake checkout. npm and curl
+// are stubbed; the real sitemap generator and validator still execute.
+for (const failBuild of [false, true]) {
+  test('frontend deploy leaves source sitemap untouched (' + (failBuild ? 'build failure' : 'success') + ')', (t) => {
+    const fixture=mkdtempSync(path.join(tmpdir(),'dthl-deploy-sitemap-'));
+    t.after(()=>rmSync(fixture,{recursive:true,force:true}));
+    const bin=path.join(fixture,'bin');
+    mkdirSync(bin);
+    mkdirSync(path.join(fixture,'public'));
+    mkdirSync(path.join(fixture,'dist'));
+    // The post-build validator imports newsroomScope from src.
+    cpSync(path.join(clientDir,'scripts'),path.join(fixture,'scripts'),{recursive:true});
+    cpSync(path.join(clientDir,'src','utils'),path.join(fixture,'src','utils'),{recursive:true});
+    writeFileSync(path.join(fixture,'package.json'),'{"type":"module"}');
+    cpSync(path.join(clientDir,'deploy.sh'),path.join(fixture,'deploy.sh'));
+    const stale='old source sitemap';
+    writeFileSync(path.join(fixture,'public','sitemap.xml'),stale);
+    writeFileSync(path.join(fixture,'public','sitemap-properties.xml'),'old legacy split');
+    writeFileSync(path.join(fixture,'public','robots.txt'),'User-agent: *');
+    writeFileSync(path.join(fixture,'dist','index.html'),'previous release');
+    writeFileSync(path.join(fixture,'dist','sitemap.xml'),'previous live sitemap');
+    const npmStub=[
+      '#!/usr/bin/env bash','set -euo pipefail',
+      'if [[ "$1" == ci ]]; then exit 0; fi',
+      '[[ "$1" == run && "$2" == build && "$3" == -- && "$4" == --outDir ]]',
+      '[[ -n "$SITEMAP_OUTPUT_DIR" && "$SITEMAP_OUTPUT_DIR" != "$PWD/public" ]]',
+      '"$DTHL_TEST_NODE" scripts/generate-sitemap.mjs',
+      '"$DTHL_TEST_NODE" scripts/verify-sitemap.mjs',
+      'if [[ "$DTHL_TEST_FAIL_BUILD" == 1 ]]; then exit 23; fi',
+      'mkdir -p "$5"','cp -R public/. "$5/"',
+      'printf "new release" > "$5/index.html"',''
+    ].join('\n');
+    writeFileSync(path.join(bin,'npm'),npmStub,{mode:0o755});
+    writeFileSync(path.join(bin,'curl'),'#!/bin/sh\nexit 0\n',{mode:0o755});
+    const result=spawnSync('bash',['deploy.sh'],{
+      cwd:fixture,encoding:'utf8',timeout:45000,
+      env:{...process.env,PATH:bin+path.delimiter+process.env.PATH,DTHL_TEST_NODE:process.execPath,
+        DTHL_TEST_FAIL_BUILD:failBuild?'1':'0',SITEMAP_SKIP_DYNAMIC_FETCH:'true',
+        SITEMAP_ALLOW_STATIC_ONLY:'true',SEO_SITEMAP_STRICT:'false',
+        SITEMAP_ENABLE_GOOGLE_NEWS:'false',VITE_SITE_URL:'https://dothihoalac.vn'}
+    });
+    assert.equal(readFileSync(path.join(fixture,'public','sitemap.xml'),'utf8'),stale);
+    assert.equal(readFileSync(path.join(fixture,'public','sitemap-properties.xml'),'utf8'),'old legacy split');
+    assert.deepEqual(readdirSync(path.join(fixture,'public')).sort(),['robots.txt','sitemap-properties.xml','sitemap.xml']);
+    assert.ok(!readdirSync(fixture).some(name=>name.startsWith('.sitemap.next.')||name.startsWith('.dist.next.')),'temporary directories removed');
+    if(failBuild){
+      assert.notEqual(result.status,0);
+      assert.equal(readFileSync(path.join(fixture,'dist','index.html'),'utf8'),'previous release');
+      assert.equal(readFileSync(path.join(fixture,'dist','sitemap.xml'),'utf8'),'previous live sitemap');
+    }else{
+      assert.equal(result.status,0,result.stderr||result.stdout);
+      assert.equal(readFileSync(path.join(fixture,'dist','index.html'),'utf8'),'new release');
+      assert.match(readFileSync(path.join(fixture,'dist','sitemap.xml'),'utf8'),/<urlset/);
+      assert.doesNotMatch(readFileSync(path.join(fixture,'dist','sitemap-properties.xml'),'utf8'),/<loc>/);
+      assert.equal(readFileSync(path.join(fixture,'dist','robots.txt'),'utf8'),'User-agent: *');
+      assert.ok(JSON.parse(readFileSync(path.join(fixture,'dist','sitemap-status.json'),'utf8')).counts.pages>=7);
+    }
+  });
+}

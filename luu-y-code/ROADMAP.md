@@ -1,5 +1,9 @@
 # ROADMAP — Kế hoạch phát triển và nghiệm thu DTHL
 
+## OPS03 — 08/12/2026
+
+- CODE_DONE / CI_PENDING: frontend deploy must not dirty tracked sitemap.xml. Stage and validate sitemap in separate directory, overwrite generated files in next dist, keep Git guard and existing production smoke. Test success/failure; operator must pull the fix once after resolving existing generated sitemap diff.
+
 ## Newsroom V1 — Lộ trình hiện hành
 
 **07/12/2026:** kế hoạch NEWSROOM thay thế UI01–UI13 định hướng đa dịch vụ. Các bảng cũ bên dưới là lịch sử và các release gates hạ tầng vẫn áp dụng. Nguồn chuẩn: [NEWSROOM_V1.md](NEWSROOM_V1.md), [NEWSROOM_LEGACY_MATRIX.md](NEWSROOM_LEGACY_MATRIX.md).
