@@ -131,6 +131,11 @@
 
 - NW07 PR #92 dependent branch. Added optional article.presentation metadata (standard/longform/photo/video), separate from Docs and articleType; no migration. New photo/video format requires editorial credit + explicit rights attestation; safe canonical HTTPS YouTube/Vimeo outbound link only, no iframe/autoplay/fetch/download/third-party cookies from embedded player. Existing photo/inline images unchanged; no claim that historic media rights have been verified. Longform TOC from sanitized H2/H3, photo figure layout, labeled broken inline image fallback, original captions and lazy loading retained. CMS metadata editor/quality report and public API safe projection. Tests server + client. Native video upload/player and media-rights inventory remain follow-up; no production deployment. CI pending.
 
+### NW09A — Editorial desk and workflow guards (08/12/2026)
+
+- NW07 exact UI SHA 0c02797 all CI PASS: frontend 47965718543, app 47965718788, notes 47965718578. NW08 CI in progress at time of writing. PR #92 draft.
+- Added permission-protected read-only newsroom overview: DB aggregate counts per article state, due/upcoming schedule, public featured count, scheduler config (not runtime health). Retained CMS/Google Docs and current permissions, no new role grants. State gates include review/return/reject, published/scheduled visibility/status and pin changes require publisher; schedule must be future before controller writes. Audit metadata/content updates without body/secret. Worker claims due item atomically, rechecks scheduledAt, caps 100/run, no legacy publication; notification only on actual transition. Unit and Mongo tests, no production flags toggled. UI pending. Quality report advisory (no new global publication block).
+
 ## 0. 2026-11-30 — UI01–UI03: Urban Portal
 
 **Mốc đối chiếu trước thay đổi:** `912477abf86cba47970ef7da15ed7c967c055e19`. Branch `feat/dthl-ui01-03-urban-portal-20261130`.

@@ -836,4 +836,47 @@ test('MongoDB E2E: saved searches, index constraints, tenant isolation, alerts',
     await Tag.updateOne({_id:tag._id},{$set:{isActive:false}});
     await request(app).get('/api/v1/editorial-projects/'+active.slug).expect(404);
   });
+
+  await t.test('NW09 editorial desk scope and real permission guards',async()=>{
+    const Role=(await import('../../src/modules/roles/role.model.js')).default;
+    const Permission=(await import('../../src/modules/roles/permission.model.js')).default;
+    const RolePermission=(await import('../../src/modules/roles/rolePermission.model.js')).default;
+    const UserRole=(await import('../../src/modules/roles/userRole.model.js')).default;
+    const role=await Role.create({name:'NW09 test editor',slug:'nw09-test-editor'});
+    const permission=await Permission.findOneAndUpdate({slug:'edit_article'},{$setOnInsert:{name:'Edit article',slug:'edit_article'}},{upsert:true,new:true});
+    await RolePermission.create({roleId:role._id,permissionId:permission._id});
+    await UserRole.create({userId:userA._id,roleId:role._id});
+    const item=await Content.create({authorId:userA._id,title:'NW09 draft article test',slug:'nw09-draft',contentType:'article',status:'draft',visibility:'public'});
+    const live=await Content.create({authorId:userA._id,title:'NW09 published article test',slug:'nw09-live',contentType:'article',status:'published',visibility:'public',publishedAt:new Date()});
+    try {
+      await request(app).get('/api/v1/admin/articles/newsroom-overview').expect(401);
+      await request(app).get('/api/v1/admin/articles/newsroom-overview').set(b).expect(403);
+      const overview=await request(app).get('/api/v1/admin/articles/newsroom-overview').set(a).expect(200);
+      assert.ok(overview.body.data.counts.draft>=1);
+      await request(app).patch('/api/v1/admin/articles/'+item._id+'/metadata').set(a).send({status:'pending_review'}).expect(200);
+      await request(app).patch('/api/v1/admin/articles/'+item._id+'/metadata').set(a).send({status:'approved'}).expect(403);
+      await request(app).patch('/api/v1/admin/articles/'+item._id+'/metadata').set(a).send({status:'scheduled',scheduledAt:new Date(Date.now()+3600000)}).expect(403);
+      await request(app).patch('/api/v1/admin/articles/'+live._id+'/metadata').set(a).send({status:'draft'}).expect(403);
+      await request(app).patch('/api/v1/admin/articles/'+live._id+'/metadata').set(a).send({visibility:'private'}).expect(403);
+      await request(app).patch('/api/v1/admin/articles/'+live._id+'/metadata').set(a).send({sourceNote:'Updated source note'}).expect(200);
+      assert.equal((await Content.findById(live._id)).status,'published');
+      const Log=(await import('../../src/modules/system/adminActivityLog.model.js')).default;
+      assert.ok(await Log.exists({targetId:item._id,action:'article.metadata.update','newData.status':'pending_review'}));
+    } finally {await UserRole.deleteMany({roleId:role._id});await RolePermission.deleteMany({roleId:role._id});await Role.deleteOne({_id:role._id});}
+  });
+  await t.test('NW09 scheduled publish is atomic, does not publish future posts or archived module',async()=>{
+    const {publishScheduledContent}=await import('../../src/jobs/publishScheduledContent.job.js');
+    const base={authorId:userA._id,status:'scheduled'};
+    const [due,future,legacy]=await Content.create([
+      {...base,title:'NW09 due article',slug:'nw09-due',contentType:'article',scheduledAt:new Date(Date.now()-1000)},
+      {...base,title:'NW09 future article',slug:'nw09-future',contentType:'article',scheduledAt:new Date(Date.now()+3600000)},
+      {...base,title:'NW09 archived due',slug:'nw09-legacy',contentType:'community',scheduledAt:new Date(Date.now()-1000)},
+    ]);
+    await Promise.all([publishScheduledContent({articleOnly:true}),publishScheduledContent({articleOnly:true})]);
+    const result=await Content.findById(due._id);
+    assert.equal(result.status,'published');assert.equal(result.scheduledAt,null);
+    assert.equal((await Content.findById(future._id)).status,'scheduled');
+    assert.equal((await Content.findById(legacy._id)).status,'scheduled');
+    assert.equal(await Notification.countDocuments({targetId:due._id}),1);
+  });
 });

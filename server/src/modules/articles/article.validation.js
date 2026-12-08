@@ -13,6 +13,8 @@ const articleType = z.enum([
 const articleStatus = z.enum([
   'draft',
   'pending_review',
+  'needs_revision',
+  'rejected',
   'approved',
   'scheduled',
   'published',

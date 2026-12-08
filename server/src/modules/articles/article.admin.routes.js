@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import * as c from './article.controller.js';
 import { articleSeoOverview } from './article.seo.service.js';
+import { newsroomOverview } from './article.newsroomOverview.service.js';
 import { requireAuth } from '../../middlewares/auth.middleware.js';
 import { requirePermission } from '../../middlewares/role.middleware.js';
 import { uploadSingleDocument } from '../../middlewares/upload.middleware.js';
@@ -40,6 +41,10 @@ const editorialReadPermissions = [
 r.use(requireAuth);
 
 r.get('/', requirePermission(...editorialReadPermissions), asyncHandler(c.adminList));
+r.get('/newsroom-overview',requirePermission(...editorialReadPermissions),asyncHandler(async(_req,res)=>{
+  res.set('Cache-Control','private, no-store');
+  return sendSuccess(res,{data:await newsroomOverview()});
+}));
 r.get(
   '/seo/overview',
   requirePermission(...editorialReadPermissions),

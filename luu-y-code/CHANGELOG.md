@@ -2,6 +2,10 @@
 
 **Quy tắc:** nhật ký mới nhất trên cùng; không xóa lịch sử cũ; ghi link PR/commit/CI thật, không điền PASS khi chưa chạy. Mọi PR sửa code/config/workflow phải **cập nhật cùng PR file này + STATUS.md**.
 
+## 2026-12-08 — DTHL-NW09A — Editorial desk and workflow guard
+
+- DB-backed overview; role checks, future date validation, audit, atomic scheduler and tests. NW07 CI PASS, NW08 pending, NW09 UI pending. No role grants, migration or release.
+
 ## 2026-12-08 — DTHL-NW08 — Editorial formats
 
 - Photo, video outbound links and longform presentation, verified-by-editor credit/rights attestation, real heading outline and fallback; no iframe or native video upload. Metadata validation and safe public projection, tests. CI pending, PR #92 draft.
