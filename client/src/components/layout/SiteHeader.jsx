@@ -342,6 +342,8 @@ export default function SiteHeader() {
   const userMenuRef = useRef(null);
   const notificationRef = useRef(null);
   const preferencesRef = useRef(null);
+  const mobileMenuButtonRef = useRef(null);
+  const mobileDrawerRef = useRef(null);
 
   const headerHiddenRef = useRef(false);
   const overlayOpenRef = useRef(false);
@@ -755,15 +757,57 @@ export default function SiteHeader() {
       return undefined;
     }
 
-    const previousOverflow =
-      body.style.overflow;
+    const drawer = mobileDrawerRef.current;
+    if (!drawer) return undefined;
+
+    const trigger = mobileMenuButtonRef.current;
+    const previousOverflow = body.style.overflow;
+    const focusable = () => Array.from(drawer.querySelectorAll(
+      'a[href],button,input,select,textarea,[tabindex]',
+    )).filter(node => !node.matches(':disabled') && node.tabIndex >= 0 &&
+      node.getClientRects().length > 0 && !node.closest('[inert],[aria-hidden="true"]'));
+
+    const handleDrawerKeys = (event) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        setMobileOpen(false);
+        return;
+      }
+      if (event.key !== 'Tab') return;
+      const nodes = focusable();
+      const first = nodes[0];
+      const last = nodes.at(-1);
+      const active = document.activeElement;
+      if (!first) {
+        event.preventDefault();
+        drawer.focus();
+      } else if (event.shiftKey && (!drawer.contains(active) || active === first || active === drawer)) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && (!drawer.contains(active) || active === last)) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+    const desktop = window.matchMedia('(min-width: 1021px)');
+    const closeOnDesktop = (event) => {
+      if (event.matches) setMobileOpen(false);
+    };
 
     body.classList.add('dthl-mobile-drawer-open');
     body.style.overflow = 'hidden';
+    (focusable()[0] || drawer).focus({ preventScroll: true });
+    document.addEventListener('keydown', handleDrawerKeys);
+    desktop.addEventListener('change', closeOnDesktop);
 
     return () => {
+      document.removeEventListener('keydown', handleDrawerKeys);
+      desktop.removeEventListener('change', closeOnDesktop);
       body.classList.remove('dthl-mobile-drawer-open');
       body.style.overflow = previousOverflow;
+      if (trigger?.isConnected && trigger.getClientRects().length > 0) {
+        trigger.focus({ preventScroll: true });
+      }
     };
   }, [mobileOpen]);
 
@@ -1623,6 +1667,9 @@ export default function SiteHeader() {
             <button
               type="button"
               className="dthl-mobile-menu-button"
+              ref={mobileMenuButtonRef}
+              aria-haspopup="dialog"
+              aria-controls={mobileOpen ? 'dthl-mobile-drawer' : undefined}
               aria-label={
                 mobileOpen
                   ? 'Đóng menu'
@@ -1666,15 +1713,24 @@ export default function SiteHeader() {
           <button
             type="button"
             className="dthl-mobile-nav__backdrop"
-            aria-label="Đóng menu"
+            tabIndex={-1}
+            aria-hidden="true"
             onClick={() =>
               setMobileOpen(false)
             }
           />
 
-          <div className="dthl-mobile-nav__panel">
+          <div
+            className="dthl-mobile-nav__panel"
+            id="dthl-mobile-drawer"
+            ref={mobileDrawerRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="dthl-mobile-drawer-title"
+            tabIndex={-1}
+          >
             <div className="dthl-mobile-nav__header">
-              <strong>Chuyên mục</strong>
+              <strong id="dthl-mobile-drawer-title">Chuyên mục</strong>
 
               <button
                 type="button"

@@ -1,5 +1,12 @@
 # CHANGELOG — Nhật ký code, test và bàn giao
 
+## 2026-12-08 — NW13 mobile drawer regression
+
+- PR #93, baseline `a900e09`: Chromium 2/6 PASS, 4/6 FAIL do test click nút mở menu bị overlay che (run 47969502336, job 147151695949). Code Notes, frontend workflow, server/Mongo/Nginx và client lint/unit/build PASS.
+- Fix SiteHeader dialog semantics, focus trap/restore, Escape, desktop breakpoint cleanup; update browser acceptance to click actual close control and verify keyboard cycling/scroll unlock. Preserve all six viewports and existing assertions, no forced clicks or skips.
+- New candidate CI pending; no staging, merge or production deployment. No DB changes.
+
+
 ## 2026-12-08 — NW13 archive-page accessibility assertions
 
 - Same-document skip link is not an archived navigation destination; explicitly assert archived canonical absent and preview dynamic schema absent. No skipped browser gate. CI pending.

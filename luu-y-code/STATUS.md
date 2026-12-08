@@ -6,6 +6,12 @@
 **Mốc CI PR gần nhất đã xác minh:** F01 [45535284175](https://github.com/hoanglamvu04/dothihoalac/actions/runs/45535284175) PASS; F07 [45535697220](https://github.com/hoanglamvu04/dothihoalac/actions/runs/45535697220) PASS. CI push `main` commit merge #82 **PASS toàn bộ**: [ứng dụng run 45535845423](https://github.com/hoanglamvu04/dothihoalac/actions/runs/45535845423) (server/client/MongoDB), [frontend 45535845436](https://github.com/hoanglamvu04/dothihoalac/actions/runs/45535845436), [Code Notes Gate 45535845546](https://github.com/hoanglamvu04/dothihoalac/actions/runs/45535845546).
 **Trạng thái tổng thể:** F01/F07/F08 `CODE_MERGED` + `CI_PASS`; OPS01 `CODE_MERGED` + `CI_PASS` trên GitHub, **VPS_NOT_RUN**; **STAGING_CHƯA_NGHIỆM_THU**; **PRODUCTION_CHƯA_TRIỂN_KHAI_BẢN_MỚI**.
 
+## NW13 — 2026-12-08: sửa mobile drawer, CI chờ xác minh
+
+- Candidate trước bản sửa `a900e09f54b6c9415da903c4e2d22855f5208665`: [Code Notes PASS](https://github.com/hoanglamvu04/dothihoalac/actions/runs/47969502439), [frontend PASS](https://github.com/hoanglamvu04/dothihoalac/actions/runs/47969502492); [application FAIL](https://github.com/hoanglamvu04/dothihoalac/actions/runs/47969502336), server/MongoDB/Nginx đều PASS, client lint/unit/build PASS, Chromium 2/6 viewport PASS (1024/1440), 4/6 FAIL (320/360/390/768). [Log client](https://github.com/hoanglamvu04/dothihoalac/actions/runs/47969502336/job/147151695949): click trigger phía sau modal tại smoke line 102 bị intercept bởi nút đóng trong drawer.
+- Sửa SiteHeader: dialog có tên/aria-modal, focus nút đóng, Tab/Shift+Tab trap, Escape và trả focus về trigger, bỏ backdrop khỏi thứ tự Tab, đóng drawer khi chuyển breakpoint desktop. Smoke kiểm tra nút đóng thật, keyboard reopen/wrap/Escape và scroll lock, giữ toàn bộ test sáu viewport. Không ép click, bỏ assertion, mở lại legacy hoặc đổi backend/DB.
+- PR #93 draft; bản sửa cần CI mới trên đúng HEAD. Chưa nghiệm thu staging/origin thật, chưa merge main, chưa deploy. Giữ release gates trong NEWSROOM_RELEASE_CHECKLIST.md. Không bật Google News.
+
 ## NW13 — 2026-12-08: regression và release candidate
 
 - NW12A/B CI phát hiện test cũ cho phép `/quan-tri/viec-lam` (frontend runs 47968341061 và 47968430995). Sửa kỳ vọng đúng phạm vi archive, bổ sung test tất cả admin prefix, giữ source; không bỏ test.

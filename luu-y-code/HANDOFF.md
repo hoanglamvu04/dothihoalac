@@ -140,3 +140,5 @@ NW08–09: optional article.presentation, photo/video need editor rights attesta
 ## Newsroom NW13 release handoff (08/12/2026)
 
 Đọc [NEWSROOM_RELEASE_CHECKLIST.md](NEWSROOM_RELEASE_CHECKLIST.md) trước khi chọn PR #93 làm ứng viên release. Đây là candidate xếp chồng NW01–13, chưa merge/deploy; kiểm tra base/head mới, CI đúng SHA, staging và rollback trước khi xin duyệt. Không khôi phục public API legacy để giải quyết lỗi client. Không chạy test fixture với DB/VPS production.
+
+NW13 baseline a900e09: application run 47969502336 failed only Chromium (4 mobile/tablet widths; desktop 2 passed). Fix uses actual drawer close button and tests keyboard focus/Escape; validate new candidate CI. Do not mark release ready or bypass staging/origin gate.

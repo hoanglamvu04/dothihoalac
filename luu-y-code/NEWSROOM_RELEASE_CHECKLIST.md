@@ -24,4 +24,4 @@
 - [ ] Deploy theo quy trình VPS hiện hành, kiểm tra Nginx/TLS, PM2 API, health, origin, sitemap và smoke production chỉ đọc. Kiểm tra log lỗi sau release; không khởi chạy migration xóa dữ liệu.
 - [ ] Nếu lỗi nghiêm trọng, dừng rollout, phục hồi đồng bộ frontend/backend/Nginx từ bản release trước đã kiểm chứng, giữ nguyên DB (không ghi đè backup lên dữ liệu phát sinh). Chỉ phục hồi DB nếu có kế hoạch riêng được duyệt và hiểu RPO. Lưu ý rollback về portal cũ có thể tái công khai legacy: giữ origin deny policy khi cần, đánh giá tương thích trước khi bật lại. Kiểm tra health, HTTP, API, auth, sitemap và ghi incident. Không force reset hoặc xóa dữ liệu tự động.
 
-Trạng thái hiện tại: CODE_DONE/CI_PENDING cho NW13; STAGING_BLOCKED và chưa production. Đây là checklist, không phải chứng nhận nghiệm thu.
+Trạng thái hiện tại: NW13 CODE_DONE; CI trên a900e09 FAIL (4/6 mobile viewport: overlay chặn click trigger), 2/6 desktop PASS. Bản sửa drawer/focus và browser smoke chờ CI đúng HEAD; STAGING_BLOCKED, chưa merge/production. Đây là checklist, không phải chứng nhận nghiệm thu.

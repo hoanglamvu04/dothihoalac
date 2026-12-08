@@ -96,10 +96,33 @@ test('NW13 production-build Chromium smoke, isolated fixture API, 6 viewport wid
         assert.equal(await page.locator('.newsroom-skip-link').evaluate(node=>node===document.activeElement),true);
         await page.keyboard.press('Enter');
         assert.equal(await page.locator('#newsroom-main').evaluate(node=>node===document.activeElement),true);
-        if(await page.getByRole('button',{name:'Mở menu',exact:true}).isVisible()){
-          await page.getByRole('button',{name:'Mở menu',exact:true}).click();
-          assert.equal(await page.locator('.dthl-mobile-menu-button').getAttribute('aria-expanded'),'true');
-          await page.locator('.dthl-mobile-menu-button').click();
+        const trigger=page.locator('.dthl-mobile-menu-button');
+        if(await trigger.isVisible()){
+          await trigger.click();
+          const drawer=page.getByRole('dialog',{name:'Chuyên mục',exact:true});
+          const close=drawer.getByRole('button',{name:'Đóng menu',exact:true});
+          await drawer.waitFor({state:'visible'});
+          assert.equal(await trigger.getAttribute('aria-expanded'),'true');
+          await page.waitForFunction(()=>document.activeElement===document.querySelector('.dthl-mobile-nav__header button'));
+          // The real overlay intentionally covers the original trigger. Close via its own control.
+          await close.click();
+          await drawer.waitFor({state:'detached'});
+          assert.equal(await trigger.getAttribute('aria-expanded'),'false');
+          await page.waitForFunction(()=>document.activeElement===document.querySelector('.dthl-mobile-menu-button'));
+          // Keyboard reopen; ensure focus stays within the dialog in both directions.
+          await page.keyboard.press('Enter');
+          await drawer.waitFor({state:'visible'});
+          await page.waitForFunction(()=>document.activeElement===document.querySelector('.dthl-mobile-nav__header button'));
+          await page.keyboard.press('Shift+Tab');
+          assert.equal(await drawer.evaluate(node=>node.contains(document.activeElement)),true,'reverse Tab stays in mobile drawer');
+          assert.equal(await close.evaluate(node=>node===document.activeElement),false,'reverse Tab wraps to last control');
+          await page.keyboard.press('Tab');
+          assert.equal(await close.evaluate(node=>node===document.activeElement),true,'Tab wraps to close button');
+          await page.keyboard.press('Escape');
+          await drawer.waitFor({state:'detached'});
+          assert.equal(await trigger.getAttribute('aria-expanded'),'false');
+          await page.waitForFunction(()=>document.activeElement===document.querySelector('.dthl-mobile-menu-button'));
+          assert.equal(await page.evaluate(()=>document.body.classList.contains('dthl-mobile-drawer-open')),false,'drawer scroll lock released');
         }
         await page.goto(origin+'/tin-tuc?category=quy-hoach',{waitUntil:'domcontentloaded'});
         await visible(page,'.nr-results .nr-story-row');
