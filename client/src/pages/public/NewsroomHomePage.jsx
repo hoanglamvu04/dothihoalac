@@ -5,9 +5,10 @@ import Seo from '../../components/common/Seo';
 import ContentImage from '../../components/content/ContentImage';
 import HomeMediaFallback from '../../components/content/HomeMediaFallback';
 import { NewsroomPopularSection } from '../../components/content/NewsroomContextRail';
+import NewsroomAreaCarousel from '../../components/content/NewsroomAreaCarousel';
 import { articleApi } from '../../api/content.api';
 import { useTaxonomy } from '../../context/TaxonomyContext';
-import { newsroomTopics, newsroomArticleRows, allocateNewsroomStories, newsroomPublishedTime } from '../../utils/newsroomEditorial.mjs';
+import { newsroomTopics, newsroomArticleRows, allocateNewsroomStories, newsroomPublishedTime, newsroomCommuneAreas } from '../../utils/newsroomEditorial.mjs';
 import './NewsroomEditorialHome.css';
 
 const articleHref = item => '/tin-tuc/' + encodeURIComponent(item.slug);
@@ -65,7 +66,8 @@ function EmptyState() {
 }
 
 export default function NewsroomHomePage() {
-  const { categories, initialized, loading:taxonomyLoading, reload:reloadTaxonomy }=useTaxonomy();
+  const { categories, areas, initialized, loading:taxonomyLoading, reload:reloadTaxonomy }=useTaxonomy();
+  const communes=useMemo(()=>newsroomCommuneAreas(areas),[areas]);
   const groups=useMemo(()=>newsroomTopics(categories),[categories]);
   const groupKey=JSON.stringify(groups.map(group=>[group.key,group.categories.map(category=>category.slug)]));
   const [revision,setRevision]=useState(0);
@@ -155,6 +157,10 @@ export default function NewsroomHomePage() {
           </div>}
         </section>;
       }):null}
+      {initialized&&!taxonomyLoading?<div className="editorial-commune-feeds" aria-label="Tin theo xã">
+        {communes.map(area=><NewsroomAreaCarousel key={area.key+':'+(area.slug||'missing')} area={area}
+          renderStory={item=><StoryCard item={item} summary/>}/>)}
+      </div>:null}
       {!latest.loading&&!latest.error&&!topicLoading&&initialized?<NewsroomPopularSection excludeIds={occupied.map(item=>item._id||item.id)} excludeSlugs={occupied.map(item=>item.slug)}/>:null}
       <div className="editorial-more"><Link to="/ho-so-du-an">Hồ sơ dự án <ArrowRight size={16} aria-hidden="true"/></Link> <Link to="/tin-tuc">Đọc tất cả tin tức <ArrowRight size={16} aria-hidden="true"/></Link></div>
     </div>

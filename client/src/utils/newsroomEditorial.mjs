@@ -168,3 +168,33 @@ export function allocateNewsroomRail(popularRows,latestRows,options={}) {
   });
   return {popular,latest};
 }
+
+// M01.6: editorial order is explicit; use only active taxonomy matches, never
+// guess a slug or assign a news item to a commune from its title.
+export const NEWSROOM_COMMUNE_NAMES=Object.freeze(['Yên Xuân','Hòa Lạc','Yên Bài','Đoài Phương','Thạch Thất','Hạ Bằng','Tây Phương','Kiều Phú','Phú Cát']);
+export const AREA_STORIES_PER_COLUMN=2;
+export const AREA_INITIAL_COLUMNS=5;
+function communeKey(value) {
+  return String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/đ/g,'d').trim().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').replace(/^xa-/,'');
+}
+export function newsroomCommuneAreas(areas=[]) {
+  const candidates=(Array.isArray(areas)?areas:[]).filter(area=>area?.isActive!==false&&typeof area?.slug==='string'&&/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(area.slug)&&(!area.areaType||area.areaType==='commune'));
+  return NEWSROOM_COMMUNE_NAMES.map(name=>{
+    const key=communeKey(name);
+    const matches=candidates.filter(area=>communeKey(area.name)===key||communeKey(area.slug)===key);
+    const exact=matches.find(area=>area.slug===key)||matches.find(area=>area.slug==='xa-'+key);
+    const selected=exact||(matches.length===1?matches[0]:null);
+    return {key,name,slug:selected?.slug||null};
+  });
+}
+export function newsroomAreaRequest(area,nextPage,snapshot) {
+  return {area,page:nextPage||1,limit:nextPage?AREA_STORIES_PER_COLUMN:AREA_INITIAL_COLUMNS*AREA_STORIES_PER_COLUMN,publishedTo:snapshot};
+}
+export function newsroomAreaNeedsPage(nextPage,total,targetColumn) {
+  return nextPage===0||(nextPage<=targetColumn&&nextPage<=Math.ceil(total/AREA_STORIES_PER_COLUMN));
+}
+export function newsroomAreaColumns(items) {
+  const columns=[];
+  for(let index=0;index<items.length;index+=AREA_STORIES_PER_COLUMN)columns.push(items.slice(index,index+AREA_STORIES_PER_COLUMN));
+  return columns;
+}

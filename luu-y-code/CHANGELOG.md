@@ -1,5 +1,11 @@
 # CHANGELOG — Nhật ký code, test và bàn giao
 
+## 2026-12-08 — M01.6 commune feeds and rolling prefetch
+
+- Nine real-taxonomy commune sections use existing StoryCard, 2 rows / 1 visible column, swipe/arrow pager and area link. Initial fetch 10, rolling 2 per additional column; lazy viewport activation, snapshot filter, dedupe, stop at total, errors/retry. Keep existing homepage sections and article-only public API.
+- M01.5 previous CI Chromium passed, WebKit rounded actual 24px line vs 24.84 computed; compare against measured single-line height while keeping clamp/overflow assertions. Combined PR #101 new CI pending; no production deployment.
+
+
 ## 2026-12-08 — M01.5 two-line news card headline
 
 - Shared title link uses native two-line clamp and ellipsis on mobile and desktop, including latest and reading rails. Short titles stay one line. Full original title remains in the DOM, article detail, CMS and SEO.
