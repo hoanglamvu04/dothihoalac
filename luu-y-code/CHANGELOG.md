@@ -1,5 +1,11 @@
 # CHANGELOG — Nhật ký code, test và bàn giao
 
+## 2026-12-08 — NW13 regression fixes
+
+- Update archived admin route contract/test; retain source and test Mongo authorization and transitions.
+- Fix live taxonomy slug validation; test real HTTP fixture source and fail closed on malformed taxonomy. Extend lint coverage. CI pending; no deploy.
+
+
 **Quy tắc:** nhật ký mới nhất trên cùng; không xóa lịch sử cũ; ghi link PR/commit/CI thật, không điền PASS khi chưa chạy. Mọi PR sửa code/config/workflow phải **cập nhật cùng PR file này + STATUS.md**.
 
 ## 2026-12-08 — DTHL-NW12B — Newsroom-only UI

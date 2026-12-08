@@ -113,6 +113,8 @@ jobs:
           src/pages/admin/ArticleUrlImportButton.jsx
           src/pages/admin/GoogleDocsArticleLauncher.jsx
           src/pages/admin/ModerationQueuePage.jsx
+          src/pages/admin/NewsroomModerationQueuePage.jsx
+          src/pages/admin/EditorialRecordsPanel.jsx
           src/pages/admin/ProjectWorkspacePage.jsx
           src/pages/create/CommunityStudioPage.jsx
           src/pages/create/ContentStudioEntryPage.jsx
@@ -183,6 +185,12 @@ jobs:
           src/modules/notifications/notification.controller.js
           src/middlewares/newsroomInteraction.middleware.js
           src/utils/newsroomPublicPolicy.js
+          src/modules/articles/article.editorialRecord.model.js
+          src/modules/articles/article.editorialRecord.service.js
+          src/modules/articles/article.sitemap.service.js
+          src/modules/moderation/moderation.controller.js
+          src/modules/moderation/moderation.service.js
+          src/modules/moderation/adminContent.routes.js
           src/modules/system/system.service.js
           src/modules/leads/lead.routes.js
           src/modules/notifications/notification.model.js

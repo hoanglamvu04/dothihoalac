@@ -1,12 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { ARCHIVED_PUBLIC_PREFIXES,SUSPENDED_ACCOUNT_PREFIXES,NEWSROOM_NAV_ITEMS,isArchivedPath,isPublicStaticSlug,newsroomNotificationDestination,newsSearchLocation,isArchivedInternalHref } from '../src/utils/newsroomScope.mjs';
+import { ARCHIVED_PUBLIC_PREFIXES,ARCHIVED_ADMIN_PREFIXES,SUSPENDED_ACCOUNT_PREFIXES,NEWSROOM_NAV_ITEMS,isArchivedPath,isPublicStaticSlug,newsroomNotificationDestination,newsSearchLocation,isArchivedInternalHref } from '../src/utils/newsroomScope.mjs';
 test('legacy roots, deep routes and static slugs are archived',()=>{
-  for(const prefix of [...ARCHIVED_PUBLIC_PREFIXES,...SUSPENDED_ACCOUNT_PREFIXES]){
+  for(const prefix of [...ARCHIVED_PUBLIC_PREFIXES,...ARCHIVED_ADMIN_PREFIXES,...SUSPENDED_ACCOUNT_PREFIXES]){
     assert.ok(isArchivedPath(prefix)); assert.ok(isArchivedPath(prefix+'/slug')); assert.ok(isArchivedPath(prefix.toUpperCase()+'/'));
   }
-  for(const path of ['/','/tin-tuc/bat-dong-san','/tin-tuc','/quan-tri/viec-lam','/gui-tin','/tai-khoan/bao-mat','/khu-vuc/hoa-lac']) assert.equal(isArchivedPath(path),false);
+  for(const path of ['/','/tin-tuc/bat-dong-san','/tin-tuc','/quan-tri/bai-viet','/ho-so-du-an','/gui-tin','/tai-khoan/bao-mat','/khu-vuc/hoa-lac']) assert.equal(isArchivedPath(path),false);
   assert.equal(isArchivedPath('/trang/tim-homestay'),true); assert.equal(isPublicStaticSlug('gioi-thieu'),true);
 });
 test('navigation and article search omit legacy destinations and filters',()=>{
@@ -36,4 +36,15 @@ test('new public composition does not call archived feed modules',()=>{
 test('CMS and ad links suppress archived internal URLs, not external sources or news topics', () => {
   for (const href of ['/nha-dat/abc','https://www.dothihoalac.vn/viec-lam','https://dothihoalac.com/cong-dong','/%63ong-dong/a','//dothihoalac.vn/trang/tim-homestay','../nha-dat/a','/tai-khoan/noi-dung']) assert.equal(isArchivedInternalHref(href, '/tin-tuc/article'), true, href);
   for (const href of ['/tin-tuc?category=bat-dong-san','/tin-tuc/nha-dat','https://maps.dothihoalac.vn/','https://example.org/viec-lam','#nguon','mailto:a@example.org']) assert.equal(isArchivedInternalHref(href, '/tin-tuc/article'), false, href);
+});
+
+test('NW12 removes dormant admin page wiring without deleting source',()=>{
+  const app=readFileSync(new URL('../src/app/App.jsx',import.meta.url),'utf8');
+  for(const prefix of ARCHIVED_ADMIN_PREFIXES){
+    assert.ok(isArchivedPath(prefix));
+    assert.doesNotMatch(app,new RegExp('path="(?:/quan-tri/)?'+prefix.split('/').at(-1)+'(?:/[^"]*)?"'));
+    assert.equal(isArchivedInternalHref(prefix),true);
+  }
+  assert.match(app,/NewsroomModerationQueuePage/);
+  assert.ok(readFileSync(new URL('../src/pages/admin/ModerationQueuePage.jsx',import.meta.url),'utf8').length>0);
 });

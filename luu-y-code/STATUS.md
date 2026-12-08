@@ -6,6 +6,12 @@
 **Mốc CI PR gần nhất đã xác minh:** F01 [45535284175](https://github.com/hoanglamvu04/dothihoalac/actions/runs/45535284175) PASS; F07 [45535697220](https://github.com/hoanglamvu04/dothihoalac/actions/runs/45535697220) PASS. CI push `main` commit merge #82 **PASS toàn bộ**: [ứng dụng run 45535845423](https://github.com/hoanglamvu04/dothihoalac/actions/runs/45535845423) (server/client/MongoDB), [frontend 45535845436](https://github.com/hoanglamvu04/dothihoalac/actions/runs/45535845436), [Code Notes Gate 45535845546](https://github.com/hoanglamvu04/dothihoalac/actions/runs/45535845546).
 **Trạng thái tổng thể:** F01/F07/F08 `CODE_MERGED` + `CI_PASS`; OPS01 `CODE_MERGED` + `CI_PASS` trên GitHub, **VPS_NOT_RUN**; **STAGING_CHƯA_NGHIỆM_THU**; **PRODUCTION_CHƯA_TRIỂN_KHAI_BẢN_MỚI**.
 
+## NW13 — 2026-12-08: regression và release candidate
+
+- NW12A/B CI phát hiện test cũ cho phép `/quan-tri/viec-lam` (frontend runs 47968341061 và 47968430995). Sửa kỳ vọng đúng phạm vi archive, bổ sung test tất cả admin prefix, giữ source; không bỏ test.
+- Sửa escape regex Unicode trong sitemap area và payload taxonomy lỗi; test HTTP mock live-source, không dùng dữ liệu production. Bổ sung Mongo RBAC/transition để khóa mutation legacy nhưng giữ read nội bộ.
+- CI chưa xác minh SHA sửa mới; tiếp tục browser/accessibility trước nghiệm thu. Không merge/deploy bán phần.
+
 ## Định hướng hiện hành — NEWSROOM V1 (07/12/2026)
 
 - Chủ dự án chốt chuyển sang nền tảng tin tức địa phương. Bảo tồn code/dữ liệu cũ, gỡ khỏi public app, route, link, API/discovery và sitemap; không xóa DB. Tin tức/chuyên mục/CMS/SEO/auth/RBAC giữ lại.

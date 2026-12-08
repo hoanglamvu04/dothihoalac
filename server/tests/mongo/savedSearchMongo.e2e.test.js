@@ -896,4 +896,35 @@ test('MongoDB E2E: saved searches, index constraints, tenant isolation, alerts',
     const pub=await request(app).get('/api/v1/articles/'+item.slug).expect(200);
     assert.equal(pub.body.data.editorialRecords.length,1);
   });
+  await t.test('NW12 and NW13 actual Mongo API prevents archived moderation mutations',async()=>{
+    const Role=(await import('../../src/modules/roles/role.model.js')).default;
+    const Permission=(await import('../../src/modules/roles/permission.model.js')).default;
+    const RolePermission=(await import('../../src/modules/roles/rolePermission.model.js')).default;
+    const UserRole=(await import('../../src/modules/roles/userRole.model.js')).default;
+    const role=await Role.create({name:'NW13 reviewer',slug:'nw13-reviewer'});
+    for(const slug of ['approve_article','publish_article','moderate_property']){
+      const permission=await Permission.findOneAndUpdate({slug},{$setOnInsert:{name:slug,slug}},{upsert:true,new:true});
+      await RolePermission.create({roleId:role._id,permissionId:permission._id});
+    }
+    await UserRole.create({userId:userA._id,roleId:role._id});
+    const [article,legacy]=await Content.create([
+      {authorId:userA._id,title:'NW13 article review',slug:'nw13-review',contentType:'article',status:'pending_review',visibility:'public'},
+      {authorId:userA._id,title:'NW13 old listing',slug:'nw13-old',contentType:'property',status:'pending_review',visibility:'public'},
+    ]);
+    try{
+      const queue=await request(app).get('/api/v1/admin/moderation/queue').set(a).query({limit:100}).expect(200);
+      assert.ok(queue.body.data.every(item=>item.contentType==='article'));
+      assert.ok(queue.body.data.some(item=>String(item._id)===String(article._id)));
+      const filtered=await request(app).get('/api/v1/admin/moderation/queue').set(a).query({type:'property'}).expect(200);
+      assert.deepEqual(filtered.body.data,[]);
+      await request(app).post('/api/v1/admin/contents/'+legacy._id+'/approve').set(a).send({publishNow:true}).expect(404);
+      await request(app).patch('/api/v1/admin/contents/property/'+legacy._id+'/status').set(a).send({status:'published'}).expect(404);
+      await request(app).get('/api/v1/admin/contents/property/'+legacy._id).set(a).expect(200);
+      await request(app).post('/api/v1/admin/contents/'+article._id+'/approve').set(a).send({publishNow:false}).expect(200);
+      await request(app).post('/api/v1/admin/contents/'+article._id+'/approve').set(a).send({publishNow:true}).expect(409);
+      assert.equal((await Content.findById(legacy._id)).status,'pending_review');
+      assert.equal((await Content.findById(article._id)).status,'approved');
+    }finally{await UserRole.deleteMany({roleId:role._id});await RolePermission.deleteMany({roleId:role._id});await Role.deleteOne({_id:role._id});}
+  });
+
 });

@@ -153,14 +153,18 @@ async function fetchAreas(apiBase) {
       ? payload.data.areas
       : Array.isArray(payload?.areas)
         ? payload.areas
-        : [];
+        : null;
+    if(!areas)throw new Error('Invalid taxonomy areas payload');
 
     const active = areas.filter(
       (item) => item?.isActive !== false && String(item?.slug || '').trim(),
     );
 
     const map = new Map();
-    active.filter(item=>/^[\\p{L}\\p{N}_-]{1,300}$/u.test(item.slug)).forEach((item) => map.set(item.slug, item));
+    for (const item of active) {
+      if(!/^[\p{L}\p{N}_-]{1,300}$/u.test(item.slug))throw new Error('Invalid active area slug');
+      map.set(item.slug,item);
+    }
     return [...map.values()];
   } catch (error) {
     console.warn(`[sitemap] Area fetch failed: ${error.message}`);
