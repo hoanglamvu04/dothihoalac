@@ -1,5 +1,11 @@
 # CHANGELOG — Nhật ký code, test và bàn giao
 
+## 2026-12-08 — DTHL-OPS03 prevent recurring dirty sitemap on VPS
+
+- Frontend deploy stages generated sitemap outside client/public, validates and copies into next dist before publishing, cleans temp files on success/failure; preserve source and safe pull guard.
+- Extend existing sitemap test suite to exercise deploy with stale public sitemap and a failed build, using real generator/validator and isolated mock npm/curl. CI pending. No VPS deployment or data change.
+
+
 ## 2026-12-08 — M01.3 merged and main integration convention
 
 - PR #98 `cd83d4a` passed all three workflows, merged main `c8b11a3`. Main push checks triggered, no VPS deployment.

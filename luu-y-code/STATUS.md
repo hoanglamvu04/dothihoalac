@@ -6,6 +6,12 @@
 **Mốc CI PR gần nhất đã xác minh:** F01 [45535284175](https://github.com/hoanglamvu04/dothihoalac/actions/runs/45535284175) PASS; F07 [45535697220](https://github.com/hoanglamvu04/dothihoalac/actions/runs/45535697220) PASS. CI push `main` commit merge #82 **PASS toàn bộ**: [ứng dụng run 45535845423](https://github.com/hoanglamvu04/dothihoalac/actions/runs/45535845423) (server/client/MongoDB), [frontend 45535845436](https://github.com/hoanglamvu04/dothihoalac/actions/runs/45535845436), [Code Notes Gate 45535845546](https://github.com/hoanglamvu04/dothihoalac/actions/runs/45535845546).
 **Trạng thái tổng thể:** F01/F07/F08 `CODE_MERGED` + `CI_PASS`; OPS01 `CODE_MERGED` + `CI_PASS` trên GitHub, **VPS_NOT_RUN**; **STAGING_CHƯA_NGHIỆM_THU**; **PRODUCTION_CHƯA_TRIỂN_KHAI_BẢN_MỚI**.
 
+## DTHL-OPS03 — Isolate generated sitemap during frontend deploy (08/12/2026)
+
+- Owner reports repeated `REFUSED: tracked local changes found` after successful frontend deploy. Previous VPS status identified tracked client/public/sitemap.xml; current screenshot shows refusal, actual current diff still requires VPS inspection.
+- Root cause confirmed in source: npm prebuild generates and verifies sitemap in client/public by default. Deploy now uses isolated SITEMAP_OUTPUT_DIR, copies generated XML/JSON into unpublished dist and verifies again before swap. Keeps normal public assets, existing live API source, rollback and strict Git pull guard. Does not alter existing manual npm build behavior, API, database or Nginx.
+- Existing sitemap CI test suite extended with deploy success/failure fixtures using real generator/validator. CI_PENDING; not deployed. One-time restore generated sitemap only after inspecting VPS diff. No blanket reset/clean.
+
 ## DTHL-NW-M01.3 — Dùng chung class tiêu đề thẻ tin (08/12/2026)
 
 - Main `fcf5428` (M01.2) verified 3/3 push CI PASS: [application](https://github.com/hoanglamvu04/dothihoalac/actions/runs/48010984611), [notes](https://github.com/hoanglamvu04/dothihoalac/actions/runs/48010984582), [frontend](https://github.com/hoanglamvu04/dothihoalac/actions/runs/48010984591).
