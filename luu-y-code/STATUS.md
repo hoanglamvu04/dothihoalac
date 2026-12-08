@@ -6,6 +6,12 @@
 **Mốc CI PR gần nhất đã xác minh:** F01 [45535284175](https://github.com/hoanglamvu04/dothihoalac/actions/runs/45535284175) PASS; F07 [45535697220](https://github.com/hoanglamvu04/dothihoalac/actions/runs/45535697220) PASS. CI push `main` commit merge #82 **PASS toàn bộ**: [ứng dụng run 45535845423](https://github.com/hoanglamvu04/dothihoalac/actions/runs/45535845423) (server/client/MongoDB), [frontend 45535845436](https://github.com/hoanglamvu04/dothihoalac/actions/runs/45535845436), [Code Notes Gate 45535845546](https://github.com/hoanglamvu04/dothihoalac/actions/runs/45535845546).
 **Trạng thái tổng thể:** F01/F07/F08 `CODE_MERGED` + `CI_PASS`; OPS01 `CODE_MERGED` + `CI_PASS` trên GitHub, **VPS_NOT_RUN**; **STAGING_CHƯA_NGHIỆM_THU**; **PRODUCTION_CHƯA_TRIỂN_KHAI_BẢN_MỚI**.
 
+## DTHL-NW-M01.3 — Dùng chung class tiêu đề thẻ tin (08/12/2026)
+
+- Main `fcf5428` (M01.2) verified 3/3 push CI PASS: [application](https://github.com/hoanglamvu04/dothihoalac/actions/runs/48010984611), [notes](https://github.com/hoanglamvu04/dothihoalac/actions/runs/48010984582), [frontend](https://github.com/hoanglamvu04/dothihoalac/actions/runs/48010984591).
+- Owner screenshots show both title links inspect at 18px, but requests the exact same class. Add `newsroom-card-title` and `newsroom-card-title__link` to lead, secondary, topic and listing cards. One shared mobile typography selector; remove obsolete 20px rule. Keep semantic h1/h3/h2, source casing, desktop hierarchy, images, metadata and layout. No API/DB changes.
+- Extend existing Chromium smoke to assert actual class and full computed typography equality at phone widths; CI pending, not deployed. Uppercase titles authored in CMS remain uppercase, not a separate visual style.
+
 ## DTHL-NW-M01.2 — Đồng nhất tiêu đề thẻ tin mobile (08/12/2026)
 
 - Main `cc46a7d` (PR #95) verified push CI 3/3 PASS: [Code Notes](https://github.com/hoanglamvu04/dothihoalac/actions/runs/47990513740), [Frontend](https://github.com/hoanglamvu04/dothihoalac/actions/runs/47990513817), [Application](https://github.com/hoanglamvu04/dothihoalac/actions/runs/47990513845).

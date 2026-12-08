@@ -38,13 +38,13 @@
   aspect-ratio:auto; object-fit:cover; border-radius:0;
 }
 .newsroom-home .editorial-story__body { min-width:0; display:flex; flex-direction:column; gap:6px; }
-.newsroom-home .editorial-story h1,.newsroom-home .editorial-story h3,.newsroom-home .editorial-timeline h3 {
+.newsroom-home .newsroom-card-title,.newsroom-home .editorial-timeline h3 {
   margin:0; font-size:var(--editorial-title); font-weight:700; line-height:1.43;
   letter-spacing:-.012em; overflow-wrap:anywhere; color:var(--brand-text);
 }
-.newsroom-home .editorial-story--lead h1 { font-size:26px; line-height:1.35; font-weight:760; }
-.newsroom-home .editorial-story h1 a,.newsroom-home .editorial-story h3 a,.newsroom-home .editorial-timeline h3 a { color:inherit; text-decoration:none; }
-.newsroom-home .editorial-story h1 a:hover,.newsroom-home .editorial-story h3 a:hover,.newsroom-home .editorial-timeline h3 a:hover { color:var(--brand-primary); }
+@media(min-width:761px) { .newsroom-home .editorial-story--lead .newsroom-card-title { font-size:26px; line-height:1.35; font-weight:760; } }
+.newsroom-home .newsroom-card-title__link,.newsroom-home .editorial-timeline h3 a { color:inherit; text-decoration:none; }
+.newsroom-home .newsroom-card-title__link:hover,.newsroom-home .editorial-timeline h3 a:hover { color:var(--brand-primary); }
 .newsroom-home .editorial-story p { margin:0; font-size:15px; line-height:1.65; color:var(--brand-muted); overflow-wrap:anywhere; }
 .newsroom-home .editorial-meta { display:flex; flex-wrap:wrap; gap:4px 8px; color:var(--brand-muted); font-size:var(--editorial-meta); line-height:1.45; }
 .newsroom-home .editorial-category { color:var(--brand-primary); font-weight:650; }
@@ -96,7 +96,6 @@
   .newsroom-home { --editorial-title:16px; --editorial-section:16px; padding:10px 0 24px; }
   .newsroom-home .editorial-container { width:calc(100% - 24px); }
   .newsroom-home .editorial-top-grid { grid-template-columns:minmax(0,1fr); gap:16px; }
-  .newsroom-home .editorial-story--lead h1 { font-size:20px; }
   .newsroom-home .editorial-secondary { grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
   .newsroom-home .editorial-secondary>.editorial-story+.editorial-story { border-top:0; padding-top:0; }
   .newsroom-home .editorial-timeline ol { grid-template-columns:minmax(0,1fr); }

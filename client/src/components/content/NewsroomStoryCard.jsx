@@ -25,7 +25,7 @@ export default function NewsroomStoryCard({item,eager=false,summary=true}) {
   return <article className="nr-story-row">
     <Link to={to} className="nr-story-image-link" aria-label={item.title}><NewsroomStoryMedia item={item} eager={eager}/></Link>
     <div className="nr-story-copy">
-      <h2><Link to={to}>{item.title}</Link></h2>
+      <h2 className="newsroom-card-title"><Link className="newsroom-card-title__link" to={to}>{item.title}</Link></h2>
       <NewsroomStoryMeta item={item}/>
       {summary&&item.summary?<p>{truncate(item.summary,210)}</p>:null}
     </div>

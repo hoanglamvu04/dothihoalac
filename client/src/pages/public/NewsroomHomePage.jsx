@@ -38,7 +38,7 @@ function StoryCard({ item, lead = false, summary = false }) {
   return <article className={'editorial-story'+(lead?' editorial-story--lead':'')}>
     <StoryImage item={item} lead={lead}/>
     <div className="editorial-story__body">
-      <Heading><Link to={articleHref(item)}>{item.title}</Link></Heading>
+      <Heading className="newsroom-card-title"><Link className="newsroom-card-title__link" to={articleHref(item)}>{item.title}</Link></Heading>
       <ArticleMeta item={item}/>
       {summary && item.summary ? <p>{item.summary}</p>:null}
     </div>
