@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { Search, SlidersHorizontal, X } from 'lucide-react';
 import Seo from '../../components/common/Seo';
 import NewsroomStoryCard from '../../components/content/NewsroomStoryCard';
@@ -21,17 +21,34 @@ const find=(items,value)=>items.find(item=>String(item.slug)===value||String(ite
 const slugOf=(items,value)=>find(items,value)?.slug||value;
 const selectOptions=(items,value)=>items.some(item=>item.slug===value)||!value?items:[...items,{slug:value,name:'Không còn trong danh mục'}];
 
-function FilterForm({filters,categories,areas,tags,fixedArea,onApply,busy,onRefresh}) {
+function FilterForm({filters,categories,areas,tags,fixedArea,onApply,busy,onRefresh,openSearch}) {
   const [draft,setDraft]=useState(filters);
+  const detailsRef=useRef(null);
+  const mobileSearchRef=useRef(null);
+  const desktopSearchRef=useRef(null);
   const change=(key,value)=>setDraft(previous=>({...previous,[key]:value}));
   const count=['category','area','tag','q','date','sort'].filter(key=>filters[key]).length;
-  return <form className="nr-filter-form" onSubmit={event=>{event.preventDefault();onApply({...draft,q:draft.q.trim(),page:1});}}>
-    <div className="nr-search-row">
-      <label className="nr-search-field"><Search aria-hidden="true" size={18}/><input type="search" aria-label="Tìm tin tức" placeholder="Tìm tin tức, quy hoạch, hạ tầng…" maxLength={200} value={draft.q} onChange={event=>change('q',event.target.value)}/></label>
-      <button className="nr-submit" type="submit">Tìm kiếm</button>
-    </div>
-    <details className="nr-filter-details">
-      <summary><SlidersHorizontal size={16} aria-hidden="true"/> Bộ lọc{count?' ('+count+')':''}</summary>
+  const extraCount=['area','tag','q','date'].filter(key=>filters[key]).length;
+  useEffect(()=>{
+    if(!openSearch)return;
+    if(window.matchMedia('(max-width:760px)').matches){
+      if(detailsRef.current)detailsRef.current.open=true;
+      mobileSearchRef.current?.focus({preventScroll:true});
+    }else desktopSearchRef.current?.focus({preventScroll:true});
+  },[openSearch]);
+  const searchRow=(mobile)=><div className={'nr-search-row nr-search-row--'+(mobile?'mobile':'desktop')}>
+    <label className="nr-search-field"><Search aria-hidden="true" size={18}/><input ref={mobile?mobileSearchRef:desktopSearchRef} type="search" aria-label="Tìm tin tức" placeholder="Tìm tin tức, quy hoạch, hạ tầng…" maxLength={200} value={draft.q} onChange={event=>change('q',event.target.value)}/></label>
+    <button className="nr-submit" type="submit">Tìm kiếm</button>
+  </div>;
+  return <form className="nr-filter-form" onSubmit={event=>{
+    event.preventDefault();
+    if(window.matchMedia('(max-width:760px)').matches&&detailsRef.current)detailsRef.current.open=false;
+    onApply({...draft,q:draft.q.trim(),page:1});
+  }}>
+    {searchRow(false)}
+    <details className="nr-filter-details" ref={detailsRef}>
+      <summary><SlidersHorizontal size={16} aria-hidden="true"/><span className="nr-filter-label--desktop">Bộ lọc{count?' ('+count+')':''}</span><span className="nr-filter-label--mobile">Tìm & lọc{extraCount?' ('+extraCount+')':''}</span></summary>
+      {searchRow(true)}
       <div className="nr-filter-fields">
         <label>Chuyên mục<select value={draft.category} onChange={event=>change('category',event.target.value)}><option value="">Tất cả chuyên mục</option>{selectOptions(categories,draft.category).map(item=><option key={item.slug} value={item.slug}>{item.label||item.name}</option>)}</select></label>
         {!fixedArea?<label>Khu vực<select value={draft.area} onChange={event=>change('area',event.target.value)}><option value="">Tất cả khu vực</option>{selectOptions(areas,draft.area).map(item=><option key={item.slug} value={item.slug}>{item.name}</option>)}</select></label>:null}
@@ -39,7 +56,7 @@ function FilterForm({filters,categories,areas,tags,fixedArea,onApply,busy,onRefr
         <label>Ngày đăng<input type="date" value={draft.date} onChange={event=>change('date',event.target.value)}/></label>
         <label>Sắp xếp<select value={draft.sort} onChange={event=>change('sort',event.target.value)}><option value="">Mới nhất</option><option value="popular">Đọc nhiều (tổng lượt xem)</option></select></label>
       </div>
-      <div className="nr-filter-actions"><button type="button" onClick={()=>setDraft({...empty})}>Xóa điều kiện</button><button type="button" disabled={busy} onClick={onRefresh}>{busy?'Đang tải…':'Tải lại danh mục'}</button><button className="nr-submit" type="submit">Áp dụng</button></div>
+      <div className="nr-filter-actions"><button type="button" onClick={()=>setDraft(window.matchMedia('(max-width:760px)').matches?{...empty,category:filters.category,sort:filters.sort}:{...empty})}>Xóa điều kiện</button><button type="button" disabled={busy} onClick={onRefresh}>{busy?'Đang tải…':'Tải lại danh mục'}</button><button className="nr-submit" type="submit">Áp dụng</button></div>
     </details>
   </form>;
 }
@@ -53,7 +70,7 @@ function ResultPage({filters,fixedArea,path,onPage}) {
   return <div className="nr-list-layout">
     <section className="nr-results" aria-label="Danh sách tin">
       <header className="nr-results-head"><h2>{filters.q?'Kết quả tìm kiếm':filters.sort==='popular'?'Tin đọc nhiều':'Tin mới nhất'}</h2><span>{total.toLocaleString('vi-VN')} bài viết</span></header>
-      {rows.length?rows.map((item,index)=><NewsroomStoryCard key={item._id||item.slug} item={item} eager={index===0}/>):<EmptyState title="Chưa có tin phù hợp" description="Thử thay đổi điều kiện lọc hoặc quay về dòng tin mới nhất."/>}
+      {rows.length?rows.map((item,index)=><NewsroomStoryCard key={item._id||item.slug} item={item} eager={index===0}/>):<div className="nr-list-empty"><EmptyState title="Chưa có tin phù hợp" description="Thử thay đổi điều kiện lọc hoặc xem các tin mới nhất." actionLabel="Xem tất cả tin" actionTo={path}/></div>}
       {totalPages>1?<nav className="nr-pages" aria-label="Phân trang tin tức">
         {pageLinks(filters.page,totalPages).map(page=><Link key={page} to={path+(newsFilterSearch({...filters,page})?'?'+newsFilterSearch({...filters,page}):'')} aria-current={page===filters.page?'page':undefined} onClick={event=>{if(!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&!event.altKey&&event.button===0){event.preventDefault();onPage(page);}}}>{page}</Link>)}
       </nav>:null}
@@ -63,6 +80,8 @@ function ResultPage({filters,fixedArea,path,onPage}) {
 }
 export default function ArticlesPage({fixedArea=null}) {
   const [search,setSearch]=useSearchParams();
+  const location=useLocation();
+  const openSearch=location.state?.openNewsFilters?location.key:'';
   const taxonomy=useTaxonomy();
   const categories=useMemo(()=>newsroomCategories(taxonomy.categories),[taxonomy.categories]);
   const areas=useMemo(()=>taxonomy.areas.filter(item=>item.slug&&item.isActive!==false),[taxonomy.areas]);
@@ -86,14 +105,16 @@ export default function ArticlesPage({fixedArea=null}) {
   };
   const page=next=>{setSearch(newsFilterSearch({...filters,page:next}));window.scrollTo({top:0,behavior:'auto'});};
   const chips=[['category',category?.label||filters.category],['area',area?.name||filters.area],['tag',tag?.name||filters.tag],['q',filters.q],['date',filters.date],['sort',filters.sort?'Đọc nhiều':'']].filter(([name])=>filters[name]);
+  const contextChip=name=>name==='category'||name==='sort';
+  const hasExtraFilters=chips.some(([name])=>!contextChip(name));
   return <section className="nr-reading nr-listing">
     <Seo title={heading+(filters.page>1?' – Trang '+filters.page:'')} description={'Tin mới về quy hoạch, hạ tầng và đời sống tại '+(fixedArea?.name||'Hòa Lạc')+'.'} {...seo}/>
     <div className="nr-reading-container">
       <nav className="nr-breadcrumb" aria-label="Điều hướng"><Link to="/">Trang chủ</Link><span>/</span>{fixedArea?<Link to="/tin-tuc">Tin tức</Link>:null}<span aria-current="page">{heading}</span></nav>
       <header className="nr-list-header"><h1>{heading}</h1><div className="nr-list-sort"><Link to={path+(newsFilterSearch({...filters,sort:'',page:1})?'?'+newsFilterSearch({...filters,sort:'',page:1}):'')} aria-current={!filters.sort?'page':undefined}>Mới nhất</Link><Link to={path+'?'+newsFilterSearch({...filters,sort:'popular',page:1})} aria-current={filters.sort?'page':undefined}>Đọc nhiều</Link></div></header>
       <nav className="nr-category-rail" aria-label="Chuyên mục"><Link to={path+(newsFilterSearch({...filters,category:'',page:1})?'?'+newsFilterSearch({...filters,category:'',page:1}):'')} aria-current={!filters.category?'page':undefined}>Tất cả</Link>{categories.map(item=><Link key={item.slug} to={path+'?'+newsFilterSearch({...filters,category:item.slug,page:1})} aria-current={item.slug===filters.category?'page':undefined}>{item.label}</Link>)}</nav>
-      <FilterForm key={key} filters={filters} categories={categories} areas={areas} tags={tags} fixedArea={fixedArea} onApply={apply} busy={taxonomy.loading} onRefresh={()=>void taxonomy.reload({fresh:true}).catch(()=>{})}/>
-      {chips.length?<div className="nr-filter-chips" aria-label="Bộ lọc đang áp dụng">{chips.map(([name,label])=><button key={name} type="button" onClick={()=>apply({...filters,[name]:''})}>{label}<X size={13} aria-hidden="true"/></button>)}<button type="button" onClick={()=>apply(empty)}>Xóa tất cả</button></div>:null}
+      <FilterForm key={key} openSearch={openSearch} filters={filters} categories={categories} areas={areas} tags={tags} fixedArea={fixedArea} onApply={apply} busy={taxonomy.loading} onRefresh={()=>void taxonomy.reload({fresh:true}).catch(()=>{})}/>
+      {chips.length?<div className={'nr-filter-chips'+(hasExtraFilters?'':' nr-filter-chips--context-only')} aria-label="Bộ lọc đang áp dụng">{chips.map(([name,label])=><button key={name} className={contextChip(name)?'nr-filter-chip--context':undefined} type="button" onClick={()=>apply({...filters,[name]:''})}>{label}<X size={13} aria-hidden="true"/></button>)}<button className="nr-filter-clear--desktop" type="button" onClick={()=>apply(empty)}>Xóa tất cả</button>{hasExtraFilters?<button className="nr-filter-clear--mobile" type="button" onClick={()=>apply({...empty,category:filters.category,sort:filters.sort})}>Xóa bộ lọc</button>:null}</div>:null}
       <ResultPage key={path+'?'+key} filters={filters} fixedArea={fixedArea?.slug||''} path={path} onPage={page}/>
     </div>
   </section>;

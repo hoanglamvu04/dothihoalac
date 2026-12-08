@@ -1,5 +1,12 @@
 # CHANGELOG — Nhật ký code, test và bàn giao
 
+## 2026-12-08 — M01.1 compact mobile listing
+
+- M01 #94 merged main 8215db2, push CI 3/3 PASS. User screenshot reports duplicate category navigation and excessive search/filter chrome.
+- Phone listing uses shared header taxonomy, one title/sort row and collapsible search/filters. Header magnifier opens the form. Hide context-only chips, retain actual advanced filter chips and preserve current category when clearing. Compact empty state with all-news link. Desktop, URL/SEO, API/DB/CMS unchanged.
+- Extend browser tests; CI pending; no deploy.
+
+
 ## 2026-12-08 — DTHL-NW-M01 mobile-first editorial refresh
 
 - Base main 75b7bfc (merged #93, push CI all PASS). Owner approved square large article cards, explicitly only borrowing card composition from reference; build own mobile header/dock and preserve DTHL identity.

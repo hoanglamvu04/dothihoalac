@@ -93,7 +93,9 @@ function ProtectedEditor({ basePath, sessionPrefix, children }) {
 
 function NewsSearchRedirect() {
   const { search } = useLocation();
-  return <Navigate to={newsSearchLocation(search)} replace />;
+  // The header magnifier opens the existing search form, not another page or indexable filter URL.
+  const openNewsFilters=!new URLSearchParams(search).get('q');
+  return <Navigate to={newsSearchLocation(search)} state={openNewsFilters?{openNewsFilters:true}:undefined} replace />;
 }
 
 function PublicStaticRoute() {
