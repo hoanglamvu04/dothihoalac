@@ -21,6 +21,7 @@ import { cleanHtml } from '../../utils/sanitizeHtml.js';
 import { isArchivedInternalHref } from '../../utils/newsroomPublicPolicy.js';
 import { publicPresentation } from './article.presentation.js';
 import { publicEditorialRecords } from './article.editorialRecord.service.js';
+import { articleSitemapPage } from './article.sitemap.service.js';
 
 const FACET_CACHE_TTL_MS = 60_000;
 let facetRowsCache = null;
@@ -154,6 +155,11 @@ async function getPublishedArticleFacets(query = {}) {
 }
 
 export async function list(req, res) {
+  if(req.query.sitemap==='1') {
+    const page=await articleSitemapPage(req.query);
+    res.set('Cache-Control','no-store');
+    return sendSuccess(res,{data:page.items,meta:page.meta});
+  }
   // Facet trước đây quét toàn bộ bài đã xuất bản cho mọi request, kể cả
   // homepage và sidebar không sử dụng dữ liệu này. Chỉ tính khi client yêu cầu.
   const includeFacets = wantsFacets(req.query.includeFacets);

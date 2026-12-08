@@ -17,7 +17,7 @@
 | DTHL-NW08 | Ảnh/video/longform | CODE_DONE (V1 outbound video) / CI_PASS (3e5e15f) / STAGING_BLOCKED (PR #92 draft) | Quyền sử dụng, caption, lazyload, layout |
 | DTHL-NW09 | Bàn biên tập/CMS | CODE_DONE / CI_PASS (fa426c4) / STAGING_BLOCKED (PR #92 draft) | Review hiện có, editorial workflow, ghim, lịch xuất bản, RBAC, audit |
 | DTHL-NW10 | Nguồn tin và đính chính | CODE_DONE / CI_PENDING (release candidate) | Attribution, xác minh nguồn, lịch sử cập nhật, approval |
-| DTHL-NW11 | SEO & discovery tin | TODO | Sitemap/news structured data, canonical, indexability; điều kiện pháp lý/nguồn và Google News nếu phù hợp |
+| DTHL-NW11 | SEO & discovery tin | CODE_DONE / CI_PENDING (Google News gated) | Sitemap/news structured data, canonical, indexability; điều kiện pháp lý/nguồn và Google News nếu phù hợp |
 | DTHL-NW12 | Tinh gọn tiện ích và module dormant | TODO | Review lần cuối external links, account/admin scope, archive không bị đưa lại public; không xóa dữ liệu |
 | DTHL-NW13 | Performance/mobile/accessibility/acceptance | TODO | Kiểm tra đầy đủ UI/API/SEO, regression, staging, release gates, rollback |
 

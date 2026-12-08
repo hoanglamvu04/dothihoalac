@@ -86,7 +86,7 @@ export default function Seo({
   noindex = false,
   jsonLd = null,
 }) {
-  const area = areaSeoOverrides(title, description, canonical);
+  const area = noindex ? null : areaSeoOverrides(title, description, canonical);
   const missingPage =
     title === 'Không tìm thấy trang' ||
     title === 'Không tìm thấy khu vực';

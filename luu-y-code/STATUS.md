@@ -151,6 +151,10 @@
 
 - NW10–13 branch `feat/dthl-nw10-13-release-candidate-20261208` based on PR #92 docs SHA 248101b (code fa426c4 green); main unchanged. NW10 separate append-only editorial record collection; editor submits source evidence/correction (correction requires public published article); publisher/system approves/rejects atomically; only approved public records projected without actor IDs. No changes to old source fields or Docs sync; record itself holds actor/timestamp decision. CMS and public article UI; safe URL validation; Mongo regression. No automatic claim that sources verified; staff review required, original article must be corrected separately. CI pending. NW11 SEO, NW12 legacy admin/links, NW13 local CI and release gates next. No deployment or migration/destructive action.
 
+### NW11 — SEO and discovery (08/12/2026)
+
+- PR #93 draft. Article sitemap mode projects only public articles and derives lastmod from article/body/approved correction records, not view updates; stable ID pagination, fail on invalid/incomplete feed; real active areas on live fetch (core fixtures only offline). Split/combined counts, duplicates, allowed paths and optional Google News file verified; atomic refresh includes new file. Google News generation OFF by default, enable SITEMAP_ENABLE_GOOGLE_NEWS=true only after owner/legal/source review; 48h recent published non-sponsored articles, max 1000, vi language; no submission or guaranteed indexing. Reference https://developers.google.com/search/docs/crawling-indexing/sitemaps/news-sitemap . Profile routes indexable only if real nonempty content; discovery via internal links, not added to main sitemap until profile data audit. Noindex routes suppress page JSON-LD; remove static homepage canonical; update dates include approved records; SEO Center links. SPA needs browser render/origin acceptance (no SSR added). Tests pending.
+
 ## 0. 2026-11-30 — UI01–UI03: Urban Portal
 
 **Mốc đối chiếu trước thay đổi:** `912477abf86cba47970ef7da15ed7c967c055e19`. Branch `feat/dthl-ui01-03-urban-portal-20261130`.

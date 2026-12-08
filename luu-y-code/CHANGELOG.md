@@ -2,6 +2,10 @@
 
 **Quy tắc:** nhật ký mới nhất trên cùng; không xóa lịch sử cũ; ghi link PR/commit/CI thật, không điền PASS khi chưa chạy. Mọi PR sửa code/config/workflow phải **cập nhật cùng PR file này + STATUS.md**.
 
+## 2026-12-08 — DTHL-NW11 — SEO discovery
+
+- Public sitemap projection and editorial timestamps; live taxonomy, strict split/combined count checks, optional Google News XML default OFF, preview noindex/schema, profile indexing guard, tests. PR #93 draft; no submission, deployment, or index guarantees.
+
 ## 2026-12-08 — DTHL-NW10 — Editorial source and correction records
 
 - Add append-only editorial review records, permission-gated approval, public approved records only, CMS tab, regression tests. CI pending; branch on #92; no release.

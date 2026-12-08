@@ -102,6 +102,7 @@ export default function AdminSeoPage() {
         </button>
       </header>
 
+      <p className="admin-seo-note">Sitemap chính: <a href="/sitemap.xml" target="_blank" rel="noopener noreferrer">sitemap.xml</a>. Google News: <a href="/sitemap-google-news.xml" target="_blank" rel="noopener noreferrer">sitemap riêng (chỉ bật sau nghiệm thu quyền nguồn)</a>. Sitemap không bảo đảm được lập chỉ mục; kiểm tra kết quả trong Search Console.</p>
       {error ? <div className="admin-alert error" role="alert">{error}</div> : null}
       {loading ? <p role="status">Đang kiểm tra bài viết…</p> : null}
 

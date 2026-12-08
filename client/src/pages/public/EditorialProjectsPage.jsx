@@ -27,7 +27,7 @@ function ProfilePage({slug,page}) {
   const pages=Number(state.data?.meta?.totalPages)||1;
   const items=newsroomArticleRows(state.data);
   return <section className="nr-reading nr-project-page">
-    <Seo title={profile?.name||(state.error?.response?.status===404?'Không tìm thấy trang':'Hồ sơ dự án')} canonical={path+(page>1?'?page='+page:'')} noindex/>
+    <Seo title={profile?.name||(state.error?.response?.status===404?'Không tìm thấy trang':'Hồ sơ dự án')} description={profile?.summary||'Hồ sơ biên tập và dòng tin dự án tại Hòa Lạc.'} canonical={path+(page>1?'?page='+page:'')} noindex={state.loading||Boolean(state.error)||!state.data?.items?.length||page>pages}/>
     <div className="nr-reading-container">
       <nav className="nr-breadcrumb" aria-label="Điều hướng"><Link to="/">Trang chủ</Link><span>/</span><Link to={base}>Hồ sơ dự án</Link>{profile?<><span>/</span><span>{profile.name}</span></>:null}</nav>
       <header className="nr-list-header"><h1>{profile?.name||'Hồ sơ dự án'}</h1><Link to="/tin-tuc">Tin tức</Link></header>

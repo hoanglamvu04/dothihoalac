@@ -128,7 +128,9 @@ export function buildNewsArticleJsonLd({
   return compact([
     {
       '@context': 'https://schema.org',
-      '@type': 'NewsArticle',
+      '@type': item?.isSponsored||item?.article?.articleType==='sponsored'?'Article':item?.article?.articleType==='guide'?'Article':'NewsArticle',
+      inLanguage: 'vi-VN',
+      articleSection: item?.primaryCategoryId?.name,
       headline: title,
       description,
       image: imageUrl

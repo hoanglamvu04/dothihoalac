@@ -152,7 +152,7 @@ export function editorialSourceUrl(value) {
   } catch {return '';}
 }
 export function articleEditorialUpdatedAt(item) {
-  const dates=[item?.article?.updatedAt,item?.body?.updatedAt].map(value=>Date.parse(value||'')).filter(Number.isFinite);
+  const dates=[item?.article?.updatedAt,item?.body?.updatedAt,...(Array.isArray(item?.editorialRecords)?item.editorialRecords.map(record=>record.reviewedAt):[])].map(value=>Date.parse(value||'')).filter(Number.isFinite);
   const published=Date.parse(item?.publishedAt||'');
   // Content.updatedAt also changes on interactions. Do not present those as edits.
   const last=dates.length?Math.max(...dates):NaN;

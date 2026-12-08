@@ -263,7 +263,8 @@ export function useDocumentTitle(
         : `${plainTitle} | ${SITE_NAME}`;
     const resolvedDescription = String(description || DEFAULT_DESCRIPTION).trim();
     const canonicalPath = normalizeCanonicalPath(currentPath);
-    const canonicalUrl = absoluteUrl(canonical || canonicalPath) || SITE_ORIGIN;
+    const candidate=absoluteUrl(canonical || canonicalPath);
+    const canonicalUrl=candidate&&new URL(candidate).origin===new URL(SITE_ORIGIN).origin?candidate:absoluteUrl(canonicalPath)||SITE_ORIGIN;
     const customImageUrl = absoluteUrl(image);
     const imageUrl = customImageUrl || DEFAULT_SOCIAL_IMAGE;
     const removedPage = isArchivedPath(currentPath) || plainTitle === 'Không tìm thấy trang' || plainTitle === 'Không tìm thấy khu vực';
@@ -301,7 +302,7 @@ export function useDocumentTitle(
     setNamedMeta('twitter:description', resolvedDescription);
     setNamedMeta('twitter:image', imageUrl);
 
-    if (removedPage) {
+    if (effectiveNoindex) {
       document.head.querySelector('script[data-dthl-seo-jsonld="true"]')?.remove();
       return;
     }

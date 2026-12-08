@@ -56,7 +56,7 @@ SITEMAP_STATUS_FILE="$STAGE_DIR/sitemap-status.json" node --input-type=module -e
 # remains intact; a new sitemap is never published from an incomplete fetch.
 # Empty legacy split urlsets intentionally overwrite old deployed sitemap files.
 for file in \
-  sitemap-pages.xml sitemap-areas.xml sitemap-news.xml \
+  sitemap-pages.xml sitemap-areas.xml sitemap-news.xml sitemap-google-news.xml \
   sitemap-community.xml sitemap-properties.xml sitemap-jobs.xml \
   sitemap-status.json sitemap.xml; do
   if [[ ! -s "$STAGE_DIR/$file" ]]; then
@@ -66,7 +66,7 @@ for file in \
 done
 
 for file in \
-  sitemap-pages.xml sitemap-areas.xml sitemap-news.xml \
+  sitemap-pages.xml sitemap-areas.xml sitemap-news.xml sitemap-google-news.xml \
   sitemap-community.xml sitemap-properties.xml sitemap-jobs.xml \
   sitemap-status.json sitemap.xml; do
   mv -f "$STAGE_DIR/$file" "$DIST_DIR/$file"
