@@ -1,5 +1,11 @@
 # CHANGELOG — Nhật ký code, test và bàn giao
 
+## 2026-12-08 — NW13 integrated CI verified, Newsroom V1 code complete
+
+- Runtime candidate `2718654115ca1b542c8e6578de3cf808c2d3feee`: [Code Notes](https://github.com/hoanglamvu04/dothihoalac/actions/runs/47971106275), [frontend](https://github.com/hoanglamvu04/dothihoalac/actions/runs/47971106290), [application](https://github.com/hoanglamvu04/dothihoalac/actions/runs/47971106160) all PASS. Application jobs 4/4 PASS: frontend unit 70/70; backend 106 PASS, 1 SKIP; MongoDB E2E 31/31 and read-only audit/preflight PASS; VPS helper 7/7 and disposable Nginx archive PASS; [Chromium](https://github.com/hoanglamvu04/dothihoalac/actions/runs/47971106160/job/147157135650) all six widths PASS (7/7 Node test entries including parent); production build PASS. Largest JS chunk gzip 122707 bytes (not real CWV).
+- Docs-only handoff after verified runtime candidate. PR #93 remains draft; staging/origin/approval pending. No production deployment, DB mutation or feature enablement.
+
+
 ## 2026-12-08 — NW13 mobile drawer regression
 
 - PR #93, baseline `a900e09`: Chromium 2/6 PASS, 4/6 FAIL do test click nút mở menu bị overlay che (run 47969502336, job 147151695949). Code Notes, frontend workflow, server/Mongo/Nginx và client lint/unit/build PASS.

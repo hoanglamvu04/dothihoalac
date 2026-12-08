@@ -5,8 +5,8 @@
 ## 1. Candidate và CI
 
 - [ ] Kiểm tra HEAD main, base PR #93, toàn bộ diff; không merge từng đợt nếu có thể mở lại legacy/API hoặc mất route tin. Nếu main thay đổi, tích hợp trên branch candidate rồi chạy lại tất cả CI.
-- [ ] Xác minh đúng SHA: frontend lint/unit/build, server tests, MongoDB E2E/RBAC, Nginx container/origin policy, Code Notes, Chromium fixture 6 widths (320/360/390/768/1024/1440). Browser report gzip là đo bundle, không phải Core Web Vitals thực.
-- [ ] Nếu có lỗi, sửa nguyên nhân và giữ assertions; không bỏ gate. Fixture không dùng dữ liệu/thông tin đăng nhập production.
+- [x] Xác minh trên runtime SHA `2718654`: Runtime candidate `2718654115ca1b542c8e6578de3cf808c2d3feee`: [Code Notes](https://github.com/hoanglamvu04/dothihoalac/actions/runs/47971106275), [frontend](https://github.com/hoanglamvu04/dothihoalac/actions/runs/47971106290), [application](https://github.com/hoanglamvu04/dothihoalac/actions/runs/47971106160) all PASS. Application jobs 4/4 PASS: frontend unit 70/70; backend 106 PASS, 1 SKIP; MongoDB E2E 31/31 and read-only audit/preflight PASS; VPS helper 7/7 and disposable Nginx archive PASS; [Chromium](https://github.com/hoanglamvu04/dothihoalac/actions/runs/47971106160/job/147157135650) all six widths PASS (7/7 Node test entries including parent); production build PASS. Largest JS chunk gzip 122707 bytes (not real CWV). Recheck current HEAD checks before merge.
+- [x] Sửa lỗi mobile drawer, giữ kiểm thử sáu viewport và các assertions; không bỏ gate. Fixture không dùng dữ liệu/thông tin đăng nhập production.
 
 ## 2. Staging thực — chưa thực hiện
 
@@ -24,4 +24,4 @@
 - [ ] Deploy theo quy trình VPS hiện hành, kiểm tra Nginx/TLS, PM2 API, health, origin, sitemap và smoke production chỉ đọc. Kiểm tra log lỗi sau release; không khởi chạy migration xóa dữ liệu.
 - [ ] Nếu lỗi nghiêm trọng, dừng rollout, phục hồi đồng bộ frontend/backend/Nginx từ bản release trước đã kiểm chứng, giữ nguyên DB (không ghi đè backup lên dữ liệu phát sinh). Chỉ phục hồi DB nếu có kế hoạch riêng được duyệt và hiểu RPO. Lưu ý rollback về portal cũ có thể tái công khai legacy: giữ origin deny policy khi cần, đánh giá tương thích trước khi bật lại. Kiểm tra health, HTTP, API, auth, sitemap và ghi incident. Không force reset hoặc xóa dữ liệu tự động.
 
-Trạng thái hiện tại: NW13 CODE_DONE; CI trên a900e09 FAIL (4/6 mobile viewport: overlay chặn click trigger), 2/6 desktop PASS. Bản sửa drawer/focus và browser smoke chờ CI đúng HEAD; STAGING_BLOCKED, chưa merge/production. Đây là checklist, không phải chứng nhận nghiệm thu.
+Trạng thái hiện tại: NW01–13 CODE_DONE, runtime candidate `2718654` CI_PASS; STAGING_BLOCKED, chưa merge/production. Mốc main đã đối chiếu 5c4b1b4, candidate behind 0; kiểm tra lại base/HEAD và review toàn diff trước release. Đây là checklist, không phải chứng nhận nghiệm thu.

@@ -4,7 +4,7 @@
 
 ## 0. Bắt buộc — định hướng mới từ 07/12/2026
 
-Đọc [NEWSROOM_V1.md](NEWSROOM_V1.md), [NEWSROOM_LEGACY_MATRIX.md](NEWSROOM_LEGACY_MATRIX.md) rồi ROADMAP phần Newsroom và STATUS. **DTHL-NW01 đang ở gate CI/staging (PR #89 draft)**, không làm UI04 theo hướng portal cũ. Bảo tồn source/DB nhưng gỡ các module cũ khỏi route/import/prefetch/link công khai, public API, discovery, sitemap và HTTP. Không phát hành bán phần, không phá CMS/auth/RBAC, không xóa dữ liệu. Giữ định hướng tin tức là trung tâm; chỉ phục hồi module archive nếu được duyệt riêng. Cập nhật tiến độ đúng evidence sau mỗi PR.
+Đọc [NEWSROOM_V1.md](NEWSROOM_V1.md), [NEWSROOM_LEGACY_MATRIX.md](NEWSROOM_LEGACY_MATRIX.md) rồi ROADMAP phần Newsroom và STATUS. **Newsroom NW01–13 đã CODE_DONE/CI_PASS trên runtime SHA `2718654` (PR #93 draft), còn staging/origin và phê duyệt phát hành**, không làm UI04 theo hướng portal cũ. Bảo tồn source/DB nhưng gỡ các module cũ khỏi route/import/prefetch/link công khai, public API, discovery, sitemap và HTTP. Không phát hành bán phần, không phá CMS/auth/RBAC, không xóa dữ liệu. Giữ định hướng tin tức là trung tâm; chỉ phục hồi module archive nếu được duyệt riêng. Cập nhật tiến độ đúng evidence sau mỗi PR.
 
 ## 1. Ngữ cảnh dự án
 
@@ -142,3 +142,6 @@ NW08–09: optional article.presentation, photo/video need editor rights attesta
 Đọc [NEWSROOM_RELEASE_CHECKLIST.md](NEWSROOM_RELEASE_CHECKLIST.md) trước khi chọn PR #93 làm ứng viên release. Đây là candidate xếp chồng NW01–13, chưa merge/deploy; kiểm tra base/head mới, CI đúng SHA, staging và rollback trước khi xin duyệt. Không khôi phục public API legacy để giải quyết lỗi client. Không chạy test fixture với DB/VPS production.
 
 NW13 baseline a900e09: application run 47969502336 failed only Chromium (4 mobile/tablet widths; desktop 2 passed). Fix uses actual drawer close button and tests keyboard focus/Escape; validate new candidate CI. Do not mark release ready or bypass staging/origin gate.
+
+**Kết quả mới nhất 08/12/2026:** Runtime candidate `2718654115ca1b542c8e6578de3cf808c2d3feee`: [Code Notes](https://github.com/hoanglamvu04/dothihoalac/actions/runs/47971106275), [frontend](https://github.com/hoanglamvu04/dothihoalac/actions/runs/47971106290), [application](https://github.com/hoanglamvu04/dothihoalac/actions/runs/47971106160) all PASS. Application jobs 4/4 PASS: frontend unit 70/70; backend 106 PASS, 1 SKIP; MongoDB E2E 31/31 and read-only audit/preflight PASS; VPS helper 7/7 and disposable Nginx archive PASS; [Chromium](https://github.com/hoanglamvu04/dothihoalac/actions/runs/47971106160/job/147157135650) all six widths PASS (7/7 Node test entries including parent); production build PASS. Largest JS chunk gzip 122707 bytes (not real CWV).
+Không tiếp tục phát triển NW14. Nghiệm thu staging/origin trước merge; nếu thiếu môi trường, báo BLOCKED và chuyển runbook cho người vận hành. Kiểm tra HEAD mới nhất; docs-only follow-up không thay mã nguồn đã kiểm thử. Không tự deploy production.

@@ -19,7 +19,9 @@
 | DTHL-NW10 | Nguồn tin và đính chính | CODE_DONE / CI_PASS (ac5a4cd) / STAGING_BLOCKED | Attribution, xác minh nguồn, lịch sử cập nhật, approval |
 | DTHL-NW11 | SEO & discovery tin | CODE_DONE / CI_PASS (0a3f3df; Google News gated) / STAGING_BLOCKED | Sitemap/news structured data, canonical, indexability; điều kiện pháp lý/nguồn và Google News nếu phù hợp |
 | DTHL-NW12 | Tinh gọn tiện ích và module dormant | CODE_DONE / CI_PASS (563701a) / STAGING_BLOCKED (PR #93 draft) | Review lần cuối external links, account/admin scope, archive không bị đưa lại public; không xóa dữ liệu |
-| DTHL-NW13 | Performance/mobile/accessibility/acceptance | CODE_DONE / previous CI_FAIL (a900e09, mobile drawer 4/6) / fix CI_PENDING / STAGING_BLOCKED (PR #93 draft) | Kiểm tra đầy đủ UI/API/SEO, regression, staging, release gates, rollback |
+| DTHL-NW13 | Performance/mobile/accessibility/acceptance | CODE_DONE / CI_PASS (2718654, Chromium 6/6) / STAGING_BLOCKED (PR #93 draft) | Kiểm tra đầy đủ UI/API/SEO, regression, staging, release gates, rollback |
+
+**Mốc 08/12/2026:** NW01–13 đã đạt CI tích hợp trên runtime SHA `2718654`; chuyển trọng tâm sang staging và release checklist, không mở thêm NW14. Chưa merge/deploy; xác minh CI trên HEAD mới nhất.
 
 **Thứ tự bắt buộc:** NW00 → NW01 → NW02/NW03 → NW04–NW08 → NW09–NW12 → NW13. Có thể gộp NW02–03 sau gate NW01; không xây lại module legacy. NW01–03 là ưu tiên gần nhất. Phạm vi admin/SEO được bảo vệ từ đầu, cải tiến sâu sau khi public surface ổn định.
 
