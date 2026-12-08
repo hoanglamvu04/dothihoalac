@@ -25,6 +25,10 @@ import {
   LogOut,
   Menu,
   MessageCircle,
+  House,
+  Layers,
+  Clock3,
+  PlaySquare,
   Minimize2,
   MousePointerClick,
   Newspaper,
@@ -42,6 +46,8 @@ import {
 
 import logoMark from '../../assets/logo-mark.svg';
 import { useAuth } from '../../context/AuthContext';
+import { useTaxonomy } from '../../context/TaxonomyContext';
+import { newsroomCategories } from '../../utils/newsroomEditorial.mjs';
 import { notificationApi } from '../../api/interaction.api';
 import Avatar from '../common/Avatar';
 import { ADMIN_ROLES } from '../../utils/constants';
@@ -275,7 +281,7 @@ function NotificationTypeIcon({ notification }) {
   return <BellRing size={20} />;
 }
 
-export default function SiteHeader() {
+export default function SiteHeader({ showMobileDock = false }) {
   const {
     user,
     isAuthenticated,
@@ -284,6 +290,13 @@ export default function SiteHeader() {
 
   const navigate = useNavigate();
   const location = useLocation();
+  const { categories } = useTaxonomy();
+  const mediaCategory = newsroomCategories(categories).find(item => item.topic === 'visual');
+  const activeCategory = new URLSearchParams(location.search).get('category') || '';
+  const homeActive = location.pathname === '/';
+  const latestActive = location.pathname === '/tin-tuc' && !activeCategory && !location.search;
+  const mediaActive = Boolean(mediaCategory && location.pathname === '/tin-tuc' && activeCategory === mediaCategory.slug);
+  const projectsActive = !mediaCategory && /^\/ho-so-du-an(?:\/|$)/.test(location.pathname);
 
   const [mobileOpen, setMobileOpen] =
     useState(false);
@@ -343,6 +356,7 @@ export default function SiteHeader() {
   const notificationRef = useRef(null);
   const preferencesRef = useRef(null);
   const mobileMenuButtonRef = useRef(null);
+  const drawerOpenerRef = useRef(null);
   const mobileDrawerRef = useRef(null);
 
   const headerHiddenRef = useRef(false);
@@ -760,7 +774,7 @@ export default function SiteHeader() {
     const drawer = mobileDrawerRef.current;
     if (!drawer) return undefined;
 
-    const trigger = mobileMenuButtonRef.current;
+    const trigger = drawerOpenerRef.current || mobileMenuButtonRef.current;
     const previousOverflow = body.style.overflow;
     const focusable = () => Array.from(drawer.querySelectorAll(
       'a[href],button,input,select,textarea,[tabindex]',
@@ -805,6 +819,7 @@ export default function SiteHeader() {
       desktop.removeEventListener('change', closeOnDesktop);
       body.classList.remove('dthl-mobile-drawer-open');
       body.style.overflow = previousOverflow;
+      drawerOpenerRef.current = null;
       if (trigger?.isConnected && trigger.getClientRects().length > 0) {
         trigger.focus({ preventScroll: true });
       }
@@ -994,6 +1009,15 @@ export default function SiteHeader() {
       }
     };
 
+  const openMobileMenu = (event) => {
+    drawerOpenerRef.current = event.currentTarget;
+    forceHeaderVisible();
+    setNotificationOpen(false);
+    setUserOpen(false);
+    setPreferencesOpen(false);
+    setMobileOpen(true);
+  };
+
   const showHeaderActivator =
     headerHidden &&
     (headerMode === 'smart' ||
@@ -1032,6 +1056,26 @@ export default function SiteHeader() {
 
       <div className="dthl-header-main">
         <div className="dthl-container dthl-header-main__inner">
+            <button
+              type="button"
+              className="dthl-mobile-menu-button"
+              ref={mobileMenuButtonRef}
+              aria-haspopup="dialog"
+              aria-controls={mobileOpen ? 'dthl-mobile-drawer' : undefined}
+              aria-label={
+                mobileOpen
+                  ? 'Đóng menu'
+                  : 'Mở menu'
+              }
+              aria-expanded={mobileOpen}
+              onClick={openMobileMenu}
+            >
+              {mobileOpen ? (
+                <X size={24} />
+              ) : (
+                <Menu size={24} />
+              )}
+            </button>
           <Link
             className="dthl-brand"
             to="/"
@@ -1099,6 +1143,9 @@ export default function SiteHeader() {
             </button>
           </form>
 
+          <Link className="newsroom-mobile-search-link" to="/tim-kiem" aria-label="Tìm tin tức">
+            <Search size={23} aria-hidden="true"/>
+          </Link>
           <div className="dthl-header-actions">
             <div
               className="dthl-header-preferences"
@@ -1664,34 +1711,7 @@ export default function SiteHeader() {
               </div>
             )}
 
-            <button
-              type="button"
-              className="dthl-mobile-menu-button"
-              ref={mobileMenuButtonRef}
-              aria-haspopup="dialog"
-              aria-controls={mobileOpen ? 'dthl-mobile-drawer' : undefined}
-              aria-label={
-                mobileOpen
-                  ? 'Đóng menu'
-                  : 'Mở menu'
-              }
-              aria-expanded={mobileOpen}
-              onClick={() => {
-                forceHeaderVisible();
-                setNotificationOpen(false);
-                setUserOpen(false);
 
-                setMobileOpen(
-                  (current) => !current,
-                );
-              }}
-            >
-              {mobileOpen ? (
-                <X size={24} />
-              ) : (
-                <Menu size={24} />
-              )}
-            </button>
           </div>
         </div>
       </div>
@@ -1777,7 +1797,14 @@ export default function SiteHeader() {
               <PrimaryNavigation mobile onNavigate={() => setMobileOpen(false)} />
             </div>
 
-            <div className="dthl-mobile-header-settings">
+            <div className="newsroom-drawer-links">
+              <Link to="/ho-so-du-an" onClick={() => setMobileOpen(false)}>Hồ sơ dự án</Link>
+              <Link to="/lien-he" onClick={() => setMobileOpen(false)}>Liên hệ</Link>
+            </div>
+
+            <details className="newsroom-drawer-preferences">
+              <summary><SlidersHorizontal size={17} aria-hidden="true"/> Tùy chọn hiển thị</summary>
+              <div className="dthl-mobile-header-settings">
               <div className="dthl-mobile-header-settings__heading">
                 <SlidersHorizontal size={18} />
 
@@ -1847,9 +1874,9 @@ export default function SiteHeader() {
               </button>
             </div>
 
-            <div className="dthl-mobile-nav__divider" />
+            </details>
 
-            <Link to="/gui-tin" onClick={() => setMobileOpen(false)}>Gửi thông tin</Link>
+            <div className="dthl-mobile-nav__divider" />
 
             {!isAuthenticated ? (
               <div className="dthl-mobile-auth">
@@ -1928,6 +1955,15 @@ export default function SiteHeader() {
         </div>
       ) : null}
       </header>
+
+      {showMobileDock ? (
+        <nav className="newsroom-mobile-dock" aria-label="Điều hướng nhanh Đô Thị Hòa Lạc">
+          <Link to="/" aria-current={homeActive?'page':undefined}><House size={22} aria-hidden="true"/><span>Trang chủ</span></Link>
+          <button type="button" onClick={openMobileMenu} aria-haspopup="dialog" aria-expanded={mobileOpen} aria-controls={mobileOpen?'dthl-mobile-drawer':undefined}><Layers size={22} aria-hidden="true"/><span>Chuyên mục</span></button>
+          <Link to="/tin-tuc" aria-current={latestActive?'page':undefined}><Clock3 size={22} aria-hidden="true"/><span>Mới nhất</span></Link>
+          <Link to={mediaCategory?.to || '/ho-so-du-an'} aria-current={mediaActive||projectsActive?'page':undefined}>{mediaCategory?<PlaySquare size={22} aria-hidden="true"/>:<Newspaper size={22} aria-hidden="true"/>}<span>{mediaCategory?'Ảnh & Video':'Hồ sơ dự án'}</span></Link>
+        </nav>
+      ) : null}
 
       {showHeaderActivator ? (
         <button

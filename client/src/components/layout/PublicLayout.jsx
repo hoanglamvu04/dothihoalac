@@ -33,6 +33,7 @@ export default function PublicLayout() {
   const normalizedPath = location.pathname.replace(/\/+$/, '') || '/';
   const authRoute = isAuthenticationPath(normalizedPath);
   const topSlot = pageTopAdSlot(normalizedPath);
+  const showMobileDock = !authRoute && !/^\/(?:tai-khoan|gui-tin)(?:\/|$)/.test(normalizedPath);
   const isReading=/^\/(?:tin-tuc(?:\/[^/]+){0,2}|khu-vuc\/[^/]+|ho-so-du-an(?:\/[^/]+)?)$/.test(normalizedPath);
 
   return (
@@ -40,12 +41,13 @@ export default function PublicLayout() {
       className={[
         'app-shell',
         authRoute ? 'app-shell--auth-route' : '',
+        showMobileDock ? 'app-shell--newsroom-dock' : '',
       ]
         .filter(Boolean)
         .join(' ')}
     >
       <a className="newsroom-skip-link" href="#newsroom-main">Bỏ qua điều hướng, tới nội dung chính</a>
-      <SiteHeader />
+      <SiteHeader showMobileDock={showMobileDock} />
 
       {!authRoute && isReading ? (
         <>

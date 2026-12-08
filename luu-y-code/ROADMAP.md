@@ -21,7 +21,12 @@
 | DTHL-NW12 | Tinh gọn tiện ích và module dormant | CODE_DONE / CI_PASS (563701a) / STAGING_BLOCKED (PR #93 draft) | Review lần cuối external links, account/admin scope, archive không bị đưa lại public; không xóa dữ liệu |
 | DTHL-NW13 | Performance/mobile/accessibility/acceptance | CODE_DONE / CI_PASS (2718654, Chromium 6/6) / STAGING_BLOCKED (PR #93 draft) | Kiểm tra đầy đủ UI/API/SEO, regression, staging, release gates, rollback |
 
-**Mốc 08/12/2026:** NW01–13 đã đạt CI tích hợp trên runtime SHA `2718654`; chuyển trọng tâm sang staging và release checklist, không mở thêm NW14. Chưa merge/deploy; xác minh CI trên HEAD mới nhất.
+**Mốc 08/12/2026:** NW01–13 đã merge qua PR #93 vào main `75b7bfc`, CI push 3/3 PASS. Chủ dự án yêu cầu làm mới giao diện sau khi thấy bản mobile. Thực hiện M01 riêng, không mở lại module legacy.
+
+| ID | Đợt | Trạng thái | Điều kiện nghiệm thu |
+| --- | --- | --- | --- |
+| DTHL-NW-M01 | Mobile-first: thẻ tin + header/menu/dock | CODE_DONE / CI_PENDING | 320/360/390px: ảnh 3:2 góc vuông full width, tiêu đề/sapo, taxonomy thật, dock không chồng account/auth/editor, focus/trap/restore; desktop/tablet smoke không hồi quy |
+| DTHL-NW-M02 | Desktop editorial polish | TODO | Chỉ thực hiện sau khi chủ dự án duyệt mobile trên thiết bị thật; không đổi backend hay đưa lại dịch vụ |
 
 **Thứ tự bắt buộc:** NW00 → NW01 → NW02/NW03 → NW04–NW08 → NW09–NW12 → NW13. Có thể gộp NW02–03 sau gate NW01; không xây lại module legacy. NW01–03 là ưu tiên gần nhất. Phạm vi admin/SEO được bảo vệ từ đầu, cải tiến sâu sau khi public surface ổn định.
 
