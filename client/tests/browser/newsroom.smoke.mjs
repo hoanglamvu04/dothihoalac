@@ -180,6 +180,7 @@ test('NW13 production-build Chromium smoke, isolated fixture API, 6 viewport wid
         }
         await page.locator('.nr-filter-details summary').click();
         assert.equal(await page.locator('.nr-filter-details').getAttribute('open'),'');
+        assert.equal(await page.locator('.nr-search-row--mobile').isVisible(),width<=760,'only the appropriate search row is visible');
         await checkPage(page,'listing '+width);
         if(width<=760){
           const geometry=await page.locator('.nr-results .nr-story-row').first().evaluate(node=>{

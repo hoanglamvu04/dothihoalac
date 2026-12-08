@@ -123,7 +123,7 @@
 
 /* M01.1: mobile listing has one category rail (the shared header), not two.
    Search and advanced filters expand on demand; desktop controls remain intact. */
-.nr-search-row--mobile,.nr-filter-label--mobile,.nr-filter-clear--mobile { display:none; }
+.nr-filter-form .nr-search-row--mobile,.nr-filter-form .nr-filter-label--mobile,.nr-filter-chips .nr-filter-clear--mobile { display:none; }
 @media(max-width:760px) {
   .app-shell .nr-listing .nr-breadcrumb,.app-shell .nr-listing .nr-category-rail,
   .app-shell .nr-listing .nr-search-row--desktop,.app-shell .nr-listing .nr-filter-label--desktop,
