@@ -1,5 +1,10 @@
 # CHANGELOG — Nhật ký code, test và bàn giao
 
+## 2026-12-08 — NW13 archive-page accessibility assertions
+
+- Same-document skip link is not an archived navigation destination; explicitly assert archived canonical absent and preview dynamic schema absent. No skipped browser gate. CI pending.
+
+
 ## 2026-12-08 — NW13 browser runner compatibility
 
 - Client CI pin Ubuntu 24.04 to resolve Playwright dependency failure on Ubuntu 26.04 (run 47969192448). Preserve six-width browser gate. CI pending.

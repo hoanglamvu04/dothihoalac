@@ -56,7 +56,7 @@ async function checkPage(page,label){
   const dimensions=await page.evaluate(()=>({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}));
   assert.ok(dimensions.scroll<=dimensions.width+2,label+' horizontal overflow '+JSON.stringify(dimensions));
   const hrefs=await page.locator('a[href]').evaluateAll(nodes=>nodes.map(node=>node.getAttribute('href')));
-  assert.deepEqual(hrefs.filter(href=>isArchivedInternalHref(href,origin+new URL(page.url()).pathname)),[],label+' archived links');
+  assert.deepEqual(hrefs.filter(href=>href&&!href.startsWith('#')&&isArchivedInternalHref(href,origin+new URL(page.url()).pathname)),[],label+' archived links');
 }
 async function robots(page,value){await page.waitForFunction(expected=>document.querySelector('meta[name="robots"]')?.content.includes(expected),value);}
 test('NW13 production-build Chromium smoke, isolated fixture API, 6 viewport widths', {timeout:300000}, async t=>{
@@ -120,9 +120,11 @@ test('NW13 production-build Chromium smoke, isolated fixture API, 6 viewport wid
           await checkPage(page,'project '+width);
           await page.goto(origin+'/tin-tuc/nw13-preview',{waitUntil:'domcontentloaded'});
           await visible(page,'.nr-preview');await robots(page,'noindex');
+          assert.equal(await page.locator('script[data-dthl-seo-jsonld="true"]').count(),0,'draft has no dynamic public schema');
           assert.equal(await page.locator('.nr-related,.nr-editorial-records').count(),0);
           await page.goto(origin+'/cong-dong/old',{waitUntil:'domcontentloaded'});
           await visible(page,'.not-found-page h1');await robots(page,'noindex');
+          assert.equal(await page.locator('link[rel="canonical"]').count(),0,'archived route has no canonical');
           await checkPage(page,'archived route '+width);
           assert.ok(isArchivedPath('/cong-dong/old'));
         }

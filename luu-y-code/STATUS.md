@@ -10,7 +10,7 @@
 
 - NW12A/B CI phát hiện test cũ cho phép `/quan-tri/viec-lam` (frontend runs 47968341061 và 47968430995). Sửa kỳ vọng đúng phạm vi archive, bổ sung test tất cả admin prefix, giữ source; không bỏ test.
 - Sửa escape regex Unicode trong sitemap area và payload taxonomy lỗi; test HTTP mock live-source, không dùng dữ liệu production. Bổ sung Mongo RBAC/transition để khóa mutation legacy nhưng giữ read nội bộ.
-- CI chưa xác minh SHA sửa mới; tiếp tục browser/accessibility trước nghiệm thu. Không merge/deploy bán phần.
+- Browser smoke distinguishes same-document fragment navigation (skip link on 404) from outbound archived links, asserts no canonical on archive and no dynamic public JSON-LD in draft preview. CI chưa xác minh SHA sửa mới; tiếp tục browser/accessibility trước nghiệm thu. Không merge/deploy bán phần.
 
 ## NW13 — browser/accessibility candidate
 
