@@ -2,6 +2,10 @@
 
 **Quy tắc:** nhật ký mới nhất trên cùng; không xóa lịch sử cũ; ghi link PR/commit/CI thật, không điền PASS khi chưa chạy. Mọi PR sửa code/config/workflow phải **cập nhật cùng PR file này + STATUS.md**.
 
+## 2026-12-08 — DTHL-NW07–09 — CI evidence
+
+- Full code SHA fa426c4 all CI PASS (47966515334/47966515318/47966515441), including MongoDB and Nginx. NW07 0c02797 and NW08 3e5e15f also PASS. Notes-only record; PR #92 draft, staging blocked; no merge/release. Limitations and next NW10–12 in STATUS.
+
 ## 2026-12-08 — DTHL-NW09B — Newsroom desk UI
 
 - Actual status counters, schedule and pinned list, role-aware review and publication UI, fixed UTC+07 schedule, unsaved metadata guard, tests. NW08 CI PASS. PR #92 draft, no deployment.
