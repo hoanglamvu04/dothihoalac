@@ -809,4 +809,31 @@ test('MongoDB E2E: saved searches, index constraints, tenant isolation, alerts',
     assert.equal(new Set(slugs).size,slugs.length);
     assert.deepEqual((await request(app).get('/api/v1/articles?tag=nw06-tag-not-found').expect(200)).body.data,[]);
   });
+
+  await t.test('NW07 editorial profiles are opt-in, public, article-only and projected',async()=>{
+    const Project=(await import('../../src/modules/projects/project.model.js')).default;
+    const Tag=(await import('../../src/modules/taxonomy/tag.model.js')).default;
+    const tag=await Tag.create({name:'NW07 dự án',slug:'nw07-project-topic'});
+    const [active,hidden,legacy]=await Project.create([
+      {name:'NW07 hồ sơ công khai',slug:'nw07-profile',isPublic:true,editorialTagId:tag._id,editorialSummary:'Mô tả đã biên tập',risks:'private risk'},
+      {name:'NW07 nội bộ',slug:'nw07-hidden',isPublic:false,editorialTagId:tag._id,editorialSummary:'Nội bộ'},
+      {name:'NW07 tracker cũ',slug:'nw07-legacy',isPublic:true},
+    ]);
+    await Content.create([
+      {authorId:userA._id,title:'NW07 public timeline story',slug:'nw07-public-story',contentType:'article',status:'published',visibility:'public',tagIds:[tag._id],publishedAt:new Date()},
+      {authorId:userA._id,title:'NW07 private timeline story',slug:'nw07-private-story',contentType:'article',status:'published',visibility:'private',tagIds:[tag._id]},
+      {authorId:userA._id,title:'NW07 archived story',slug:'nw07-community-story',contentType:'community',status:'published',visibility:'public',tagIds:[tag._id]},
+    ]);
+    const listing=await request(app).get('/api/v1/editorial-projects').expect(200);
+    assert.ok(listing.body.data.some(item=>item.slug===active.slug));
+    assert.ok(!listing.body.data.some(item=>[hidden.slug,legacy.slug].includes(item.slug)));
+    const result=await request(app).get('/api/v1/editorial-projects/'+active.slug).expect(200);
+    assert.equal(result.body.data.profile.summary,'Mô tả đã biên tập');
+    assert.equal(result.body.data.profile.risks,undefined);
+    assert.deepEqual(result.body.data.items.map(item=>item.slug),['nw07-public-story']);
+    await request(app).get('/api/v1/editorial-projects/'+hidden.slug).expect(404);
+    await request(app).get('/api/v1/editorial-projects/'+legacy.slug).expect(404);
+    await Tag.updateOne({_id:tag._id},{$set:{isActive:false}});
+    await request(app).get('/api/v1/editorial-projects/'+active.slug).expect(404);
+  });
 });

@@ -118,6 +118,11 @@
 - PR #91 draft; backend NW06A SHA 2db7da2. Popular/latest rail uses article ID+slug exclusion across listing/detail/related and home; popular is cumulative positive recorded viewCount, not unique readers or trending. No fabricated metrics. Home popular only when distinct real items exist. Responsive shared cards, topic/area links, retry. API public list cache max 80 entries / 15s, expired rows removed; requests abort on scope change, refresh on content-changed; preview/detail not cached. Client regression tests and CI lint coverage. CI pending for new SHA.
 - Acceptance remains staging browser/auth/CMS/API/SEO, NW01 origin gate and dependent #89/#90 before #91. No migration or deploy. Next NW07–09 after exact CI and current source review.
 
+### NW07A — Editorial project scope (08/12/2026)
+
+- User yêu cầu làm 3 đợt NW07/08/09. Base PR #91 SHA 9cedc9d CI PASS: frontend 47883346540, application 47883346543 (server/client/Mongo/Nginx), notes 47883346527. #89/#90/#91 chưa merge; staging blocked. Branch `feat/dthl-nw07-09-editorial-profiles-cms-20261208`.
+- NW07 acceptance: topic groups use active tags/public articles, no inferred project match; project profiles opt-in via explicit editorialTagId + dedicated editorialSummary + isPublic. New read-only /api/v1/editorial-projects safe allowlist only; no raw tracker risks/progress/metadata or automatic publication. Existing /projects API untouched for compatibility; admin permission MANAGE_SYSTEM preserved, validate and audit profile changes. No migration required, existing records dormant by default. E2E public/private/legacy/deactivated tag. UI and CI pending. NW08/NW09 continue in same dependent branch.
+
 ## 0. 2026-11-30 — UI01–UI03: Urban Portal
 
 **Mốc đối chiếu trước thay đổi:** `912477abf86cba47970ef7da15ed7c967c055e19`. Branch `feat/dthl-ui01-03-urban-portal-20261130`.

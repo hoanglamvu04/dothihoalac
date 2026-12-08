@@ -1,6 +1,7 @@
 import mongoose from 'mongoose';
 
 import Area from '../taxonomy/area.model.js';
+import Tag from '../taxonomy/tag.model.js';
 import Project from './project.model.js';
 import ApiError from '../../utils/ApiError.js';
 import { escapeRegex } from '../../utils/escapeRegex.js';
@@ -146,6 +147,7 @@ function applyBody(project, data = {}) {
     'description',
     'objectives',
     'currentUpdate',
+    'editorialSummary',
     'risks',
     'nextSteps',
   ];
@@ -169,6 +171,7 @@ function applyBody(project, data = {}) {
     'startDate',
     'expectedCompletionDate',
     'completedAt',
+    'editorialTagId',
     'isFeatured',
     'isPublic',
     'sortOrder',
@@ -203,6 +206,12 @@ function applyBody(project, data = {}) {
   } else if (data.status !== undefined && data.completedAt === undefined) {
     project.completedAt = null;
   }
+}
+
+async function validateEditorialProfile(project) {
+  if (!project.editorialTagId || !project.isPublic) return;
+  if (!String(project.editorialSummary || '').trim()) throw new ApiError(422, 'Nhập mô tả biên tập riêng trước khi công khai hồ sơ.', 'EDITORIAL_PROFILE_SUMMARY_REQUIRED');
+  if (!await Tag.exists({ _id: project.editorialTagId, isActive: true })) throw new ApiError(422, 'Chủ đề biên tập không hoạt động.', 'EDITORIAL_PROFILE_TAG_INVALID');
 }
 
 async function getAdminSummary() {
@@ -407,6 +416,7 @@ export async function create(admin, data, ipAddress) {
   });
 
   applyBody(project, data);
+  await validateEditorialProfile(project);
   await project.save();
 
   await writeAuditLog({
@@ -415,7 +425,7 @@ export async function create(admin, data, ipAddress) {
     targetType: 'project',
     targetId: project._id,
     oldData: null,
-    newData: { name: project.name, code: project.code, status: project.status },
+    newData: { name: project.name, code: project.code, status: project.status, editorialTagId: project.editorialTagId, isPublic: project.isPublic },
     ipAddress,
   });
 
@@ -433,6 +443,7 @@ export async function update(admin, id, data, ipAddress) {
     expectedCompletionDate: project.expectedCompletionDate,
     isPublic: project.isPublic,
     isFeatured: project.isFeatured,
+    editorialTagId: project.editorialTagId,
   };
 
   if (data.slug !== undefined || (data.name !== undefined && !project.slug)) {
@@ -444,6 +455,7 @@ export async function update(admin, id, data, ipAddress) {
   }
 
   applyBody(project, data);
+  await validateEditorialProfile(project);
   project.updatedBy = admin?._id || null;
   await project.save();
 
@@ -460,6 +472,7 @@ export async function update(admin, id, data, ipAddress) {
       expectedCompletionDate: project.expectedCompletionDate,
       isPublic: project.isPublic,
       isFeatured: project.isFeatured,
+    editorialTagId: project.editorialTagId,
     },
     ipAddress,
   });

@@ -71,6 +71,8 @@ const projectBody = z.object({
   milestones: z.array(milestone).max(60).optional(),
   sourceUrls: z.array(source).max(30).optional(),
 
+  editorialTagId: oid.nullable().optional(),
+  editorialSummary: z.string().trim().max(2000).optional(),
   isFeatured: z.boolean().optional(),
   isPublic: z.boolean().optional(),
   sortOrder: z.coerce.number().int().min(-100000).max(100000).optional(),

@@ -2,6 +2,10 @@
 
 **Quy tắc:** nhật ký mới nhất trên cùng; không xóa lịch sử cũ; ghi link PR/commit/CI thật, không điền PASS khi chưa chạy. Mọi PR sửa code/config/workflow phải **cập nhật cùng PR file này + STATUS.md**.
 
+## 2026-12-08 — DTHL-NW07A — Editorial project projection
+
+- NW06 exact 9cedc9d all CI PASS (47883346540/47883346543/47883346527). Opt-in project editorial tag + separate public summary, read-only projected endpoint, article timeline and validation, audit and Mongo tests. Old tracker API/records preserved. UI and CI pending; no release.
+
 ## 2026-12-08 — DTHL-NW06B — Discovery UI and cache
 
 - Shared distinct latest/popular rails, home positive views only, article detail excludes related cards, bounded public cache/abort/refresh. Client tests; CI pending. PR #91 draft and staging blocked.
