@@ -72,10 +72,10 @@ function assertContentActionPermission(auth, content, actionType) {
   }
 }
 
-export async function dashboard() {
+export async function dashboard({articleOnly=false}={}) {
   const [userCount, pendingContent, pendingReports, newLeads, comments] = await Promise.all([
     User.countDocuments({ deletedAt: null }),
-    Content.countDocuments({ status: 'pending_review', deletedAt: null }),
+    Content.countDocuments({ status: 'pending_review', deletedAt: null, ...(articleOnly?{contentType:'article'}:{}) }),
     Report.countDocuments({ status: 'pending' }),
     LeadRequest.countDocuments({ status: 'new' }),
     Comment.countDocuments({ status: 'published' }),
@@ -83,9 +83,9 @@ export async function dashboard() {
   return { userCount, pendingContent, pendingReports, newLeads, comments };
 }
 
-export async function queue(q, auth) {
+export async function queue(q, auth,{articleOnly=false}={}) {
   const { page, limit, skip } = parsePagination(q);
-  const allowedTypes = allowedModerationContentTypes(auth);
+  const allowedTypes = articleOnly ? (['approve_article','publish_article','manage_system'].some(permission=>hasPermission(auth,permission))?['article']:[]) : allowedModerationContentTypes(auth);
 
   if (!allowedTypes.length) {
     return { items: [], meta: buildPaginationMeta({ page, limit, total: 0 }) };
@@ -112,11 +112,17 @@ export async function queue(q, auth) {
   return { items: await annotateModerationQueue(items, allowedTypes), meta: buildPaginationMeta({ page, limit, total }) };
 }
 
-export async function action(admin, auth, contentId, actionType, data, ip) {
-  const content = await Content.findById(contentId);
+export async function action(admin, auth, contentId, actionType, data, ip,{articleOnly=false}={}) {
+  const content = await Content.findOne({_id:contentId,deletedAt:null,...(articleOnly?{contentType:'article'}:{})});
   if (!content) throw new ApiError(404, 'Không tìm thấy nội dung.', 'CONTENT_NOT_FOUND');
 
-  assertContentActionPermission(auth, content, actionType);
+  if(articleOnly){
+    const canPublish=hasPermission(auth,PERMISSIONS.PUBLISH_ARTICLE)||hasPermission(auth,PERMISSIONS.MANAGE_SYSTEM);
+    const canApprove=canPublish||hasPermission(auth,PERMISSIONS.APPROVE_ARTICLE);
+    if(!canApprove||((['hide','restore'].includes(actionType)||data.publishNow)&&!canPublish))throw new ApiError(403,'Bạn không có quyền kiểm duyệt hoặc xuất bản bài này.','CONTENT_MODERATION_FORBIDDEN');
+    const expected=actionType==='hide'?'published':actionType==='restore'?'hidden':'pending_review';
+    if(content.status!==expected)throw new ApiError(409,'Trạng thái bài đã thay đổi; hãy tải lại.','CONTENT_MODERATION_CONFLICT');
+  }else assertContentActionPermission(auth, content, actionType);
 
   const oldStatus = content.status;
   const next = transitionMap[actionType];
@@ -126,7 +132,7 @@ export async function action(admin, auth, contentId, actionType, data, ip) {
   if (actionType === 'approve' && data.publishNow) {
     if (
       content.contentType === 'article' &&
-      !hasPermission(auth, PERMISSIONS.PUBLISH_ARTICLE)
+      !hasPermission(auth, PERMISSIONS.PUBLISH_ARTICLE) && !(articleOnly&&hasPermission(auth,PERMISSIONS.MANAGE_SYSTEM))
     ) {
       throw new ApiError(
         403,
@@ -138,7 +144,11 @@ export async function action(admin, auth, contentId, actionType, data, ip) {
     content.publishedAt = new Date();
   }
   if (actionType === 'restore' && !content.publishedAt) content.publishedAt = new Date();
-  await content.save();
+  if(articleOnly){
+    const changed=await Content.updateOne({_id:content._id,contentType:'article',deletedAt:null,status:oldStatus},{$set:{status:content.status,publishedAt:content.publishedAt||null,scheduledAt:null}});
+    if(changed.matchedCount!==1)throw new ApiError(409,'Trạng thái bài đã thay đổi; hãy tải lại.','CONTENT_MODERATION_CONFLICT');
+    content.scheduledAt=null;
+  }else await content.save();
   await ModerationAction.create({
     targetType: 'content',
     targetId: contentId,

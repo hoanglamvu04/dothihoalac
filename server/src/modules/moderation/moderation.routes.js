@@ -8,14 +8,7 @@ import { PERMISSIONS } from '../../constants/permissions.js';
 import asyncHandler from '../../utils/asyncHandler.js';
 
 const r = Router();
-const contentModerationPermissions = [
-  PERMISSIONS.APPROVE_ARTICLE,
-  PERMISSIONS.PUBLISH_ARTICLE,
-  PERMISSIONS.MODERATE_COMMUNITY,
-  PERMISSIONS.MODERATE_PROPERTY,
-  PERMISSIONS.MODERATE_JOB,
-  PERMISSIONS.MODERATE_COMMENT,
-];
+const contentModerationPermissions = [PERMISSIONS.APPROVE_ARTICLE,PERMISSIONS.PUBLISH_ARTICLE,PERMISSIONS.MANAGE_SYSTEM];
 const reportPermissions = [
   PERMISSIONS.MANAGE_USERS,
   PERMISSIONS.MODERATE_COMMUNITY,

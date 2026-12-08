@@ -155,6 +155,10 @@
 
 - PR #93 draft. Article sitemap mode projects only public articles and derives lastmod from article/body/approved correction records, not view updates; stable ID pagination, fail on invalid/incomplete feed; real active areas on live fetch (core fixtures only offline). Split/combined counts, duplicates, allowed paths and optional Google News file verified; atomic refresh includes new file. Google News generation OFF by default, enable SITEMAP_ENABLE_GOOGLE_NEWS=true only after owner/legal/source review; 48h recent published non-sponsored articles, max 1000, vi language; no submission or guaranteed indexing. Reference https://developers.google.com/search/docs/crawling-indexing/sitemaps/news-sitemap . Profile routes indexable only if real nonempty content; discovery via internal links, not added to main sitemap until profile data audit. Noindex routes suppress page JSON-LD; remove static homepage canonical; update dates include approved records; SEO Center links. SPA needs browser render/origin acceptance (no SSR added). Tests pending.
 
+### NW12A — Dormant API and origin scope (08/12/2026)
+
+- NW10 ac5a4cd CI PASS 47967540785/47967540689/47967540690; NW11 0a3f3df CI PASS 47967885602/47967885656/47967885706. #93 draft. Generic moderation API article-only/current status, remove legacy writes, leave pre-existing permission-gated list/detail reads for historical data; keep reports/comments/users/CRM/ads/admin project tracker. Retire raw public /projects API in favor of /editorial-projects opt-in projection; compatibility: external consumers of old /projects must migrate; no external integration verified. Legacy admin URLs join 410 policy and frontend/backend link checks. No deleted data or role changes. UI follow-up and CI pending; no release.
+
 ## 0. 2026-11-30 — UI01–UI03: Urban Portal
 
 **Mốc đối chiếu trước thay đổi:** `912477abf86cba47970ef7da15ed7c967c055e19`. Branch `feat/dthl-ui01-03-urban-portal-20261130`.

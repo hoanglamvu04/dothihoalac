@@ -18,6 +18,7 @@ const ARCHIVED_PREFIXES = [
   '/tu-van', '/tu-van-kien-truc', '/uoc-tinh-chi-phi-xay-dung', '/tim-homestay', '/dat-villa',
   '/tai-khoan/noi-dung', '/tai-khoan/bai-viet', '/tai-khoan/tin-nha-dat',
   '/tai-khoan/tim-kiem-da-luu', '/tai-khoan/hoat-dong', '/tai-khoan/bao-cao',
+  '/quan-tri/cong-dong','/quan-tri/nha-dat','/quan-tri/viec-lam',
 ];
 const under = (path, prefix) => path === prefix || path.startsWith(prefix + '/');
 export function isArchivedPath(value) {
@@ -46,7 +47,7 @@ export function isNewsroomBanner(item) {
   if (!value) return true;
   try {
     const url = new URL(value, NEWSROOM_SITE);
-    return ['http:', 'https:'].includes(url.protocol) && !isArchivedInternalHref(value);
+    return ['http:', 'https:'].includes(url.protocol) && !url.username && !url.password && !isArchivedInternalHref(value);
   } catch { return false; }
 }
 
