@@ -101,16 +101,16 @@
   .app-shell .newsroom-home .editorial-image :is(img,.home-media-fallback),
   .app-shell .nr-results .nr-story-media :is(img,.home-media-fallback) { border-radius:0 !important; }
   .app-shell .newsroom-home .editorial-story__body,.app-shell .nr-results .nr-story-copy { gap:8px; }
-  /* M01.2: feature priority is position and image, not oversized mobile text.
-     Match the heading and its clickable text across lead, secondary and listing cards. */
-  .app-shell .newsroom-home .editorial-story .editorial-story__body > :is(h1,h3),
-  .app-shell .nr-results .nr-story-copy > h2 {
-    font-size:var(--newsroom-mobile-card-title); line-height:var(--newsroom-mobile-card-leading);
-    font-weight:700; letter-spacing:-.012em; overflow-wrap:anywhere;
+  /* M01.3: one class for all large mobile card headings and their links.
+     Semantic heading levels differ; the visual contract does not. */
+  .app-shell :is(.newsroom-home,.nr-results) :is(.editorial-story__body,.nr-story-copy) > .newsroom-card-title {
+    font:inherit; font-size:var(--newsroom-mobile-card-title);
+    line-height:var(--newsroom-mobile-card-leading); font-weight:700;
+    letter-spacing:-.012em; text-transform:none; overflow-wrap:anywhere;
+    margin:0; color:var(--brand-text);
   }
-  .app-shell .newsroom-home .editorial-story .editorial-story__body > :is(h1,h3) > a,
-  .app-shell .nr-results .nr-story-copy > h2 > a {
-    font-size:inherit; line-height:inherit; font-weight:inherit; letter-spacing:inherit;
+  .app-shell :is(.newsroom-home,.nr-results) :is(.editorial-story__body,.nr-story-copy) > .newsroom-card-title > .newsroom-card-title__link {
+    font:inherit; letter-spacing:inherit; text-transform:inherit;
   }
   .app-shell .newsroom-home .editorial-story p,.app-shell .nr-results .nr-story-copy p {
     font-size:15px; line-height:1.5; color:var(--brand-text);

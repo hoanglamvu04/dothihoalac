@@ -1,5 +1,12 @@
 # CHANGELOG — Nhật ký code, test và bàn giao
 
+## 2026-12-08 — M01.3 shared headline class
+
+- Main fcf5428 verified 3/3 push CI PASS. Owner requests identical classes, not just matching font size.
+- Apply `newsroom-card-title` / `newsroom-card-title__link` to all large home and listing cards; a single mobile class-based typography rule, remove old lead-only 20px override. Retain semantic headings, original title text and desktop hierarchy.
+- Strengthen existing browser regression for shared classes, font family, size, weight, line height, letter spacing and text transform. CI pending; no VPS deployment or database change.
+
+
 ## 2026-12-08 — M01.2 uniform mobile headline scale
 
 - PR #95 merged main cc46a7d, push CI 3/3 PASS. Owner reports oversized first headline on mobile.

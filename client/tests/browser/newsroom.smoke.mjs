@@ -106,18 +106,23 @@ test('NW13 production-build Chromium smoke, isolated fixture API, 6 viewport wid
           }));
           assert.ok(geometry.length>=2);
           const headlines=await page.locator('.editorial-top-grid .editorial-story__body > :is(h1,h3)').evaluateAll(nodes=>nodes.map(node=>{
-            const style=getComputedStyle(node),linkStyle=getComputedStyle(node.querySelector('a'));
-            return {size:style.fontSize,weight:style.fontWeight,leading:style.lineHeight,linkSize:linkStyle.fontSize,linkWeight:linkStyle.fontWeight,linkLeading:linkStyle.lineHeight};
+            const link=node.querySelector('a');
+            const style=getComputedStyle(node),linkStyle=getComputedStyle(link);
+            const typography=s=>({size:s.fontSize,weight:s.fontWeight,leading:s.lineHeight,family:s.fontFamily,spacing:s.letterSpacing,style:s.fontStyle,transform:s.textTransform});
+            return {headingClass:node.className,linkClass:link.className,heading:typography(style),link:typography(linkStyle)};
           }));
           assert.ok(headlines.length>=2,'lead and secondary headings exist');
           for(const title of headlines){
-            assert.equal(title.size,'18px','mobile lead and secondary share the same headline size');
-            assert.equal(title.weight,'700');
-            assert.ok(Math.abs(parseFloat(title.leading)-18*1.38)<0.1);
-            assert.equal(title.linkSize,title.size,'clickable headline inherits font size');
-            assert.equal(title.linkWeight,title.weight);
-            assert.equal(title.linkLeading,title.leading);
+            assert.equal(title.headingClass,'newsroom-card-title','lead and secondary use the actual same class');
+            assert.equal(title.linkClass,'newsroom-card-title__link');
+            assert.equal(title.heading.size,'18px','mobile lead and secondary share the same headline size');
+            assert.equal(title.heading.weight,'700');
+            assert.ok(Math.abs(parseFloat(title.heading.leading)-18*1.38)<0.1);
+            assert.equal(title.heading.transform,'none','source title is not transformed');
+            assert.deepEqual(title.link,title.heading,'clickable headline inherits the full typography');
+            assert.deepEqual(title.heading,headlines[0].heading,'all large home headline styles are identical');
           }
+          assert.equal(await page.locator('.editorial-story--lead h1.newsroom-card-title').count(),1,'preserve semantic lead h1');
           await page.locator('.editorial-secondary img.content-image').first().waitFor({state:'visible'});
           await page.waitForFunction(()=>document.querySelector('.editorial-secondary img.content-image')?.naturalWidth>0);
           for(const item of geometry){
@@ -204,8 +209,11 @@ test('NW13 production-build Chromium smoke, isolated fixture API, 6 viewport wid
           });
           assert.ok(geometry.width>=width-32 && Math.abs(geometry.width/geometry.height-1.5)<0.03);
           assert.equal(geometry.radius,'0px');
-          const listingTitle=await page.locator('.nr-results .nr-story-copy > h2').first().evaluate(node=>({size:getComputedStyle(node).fontSize,weight:getComputedStyle(node).fontWeight,linkSize:getComputedStyle(node.querySelector('a')).fontSize}));
-          assert.deepEqual(listingTitle,{size:'18px',weight:'700',linkSize:'18px'},'listing and home full-width card headlines share the same scale');
+          const listingTitle=await page.locator('.nr-results .nr-story-copy > h2').first().evaluate(node=>{
+            const link=node.querySelector('a');
+            return {headingClass:node.className,linkClass:link.className,size:getComputedStyle(node).fontSize,weight:getComputedStyle(node).fontWeight,linkSize:getComputedStyle(link).fontSize};
+          });
+          assert.deepEqual(listingTitle,{headingClass:'newsroom-card-title',linkClass:'newsroom-card-title__link',size:'18px',weight:'700',linkSize:'18px'},'listing and home share the headline class and scale');
           await page.locator('.nr-search-row--mobile input').fill('Hòa Lạc');
           await page.locator('.nr-search-row--mobile button').click();
           await page.waitForURL(url=>url.searchParams.get('category')==='quy-hoach'&&url.searchParams.get('q')==='Hòa Lạc');
