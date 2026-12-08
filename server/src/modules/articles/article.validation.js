@@ -117,6 +117,7 @@ export const articleUrlImportSchema = z.object({
 
 export const articleMetadataSchema = z.object({
   body: z.object({
+    presentation: z.object({format:z.enum(['standard','longform','photo','video']),credit:z.string().max(500).optional(),rightsConfirmed:z.boolean().optional(),videoUrl:z.string().max(2000).optional()}).optional(),
     articleType: articleType.optional(),
     primaryCategoryId: oid.nullable().optional(),
     primaryAreaId: oid.nullable().optional(),

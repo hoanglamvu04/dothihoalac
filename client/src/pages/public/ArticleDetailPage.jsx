@@ -19,6 +19,7 @@ import { bodyContainsVisibleMediaId } from '../../utils/articleMedia';
 import { buildNewsArticleJsonLd } from '../../utils/structuredData';
 import { isArchivedInternalHref } from '../../utils/newsroomScope.mjs';
 import { newsroomPublishedTime, uniqueNewsroomStories, editorialSourceUrl, articleEditorialUpdatedAt } from '../../utils/newsroomEditorial.mjs';
+import { canonicalEditorialVideo } from '../../utils/newsroomPresentation.mjs';
 import './NewsroomArticle.css';
 
 function plain(value) { return String(value||'').replace(/<[^>]*>/g,' ').replace(/&nbsp;/gi,' ').replace(/\s+/g,' ').trim(); }
@@ -95,9 +96,13 @@ function ArticleReading({slug}) {
   const jsonLd=useMemo(()=>publicArticle?buildNewsArticleJsonLd({item,title,description,imageUrl:image,authorName:author,publishedAt:item.publishedAt,updatedAt:updated||item.publishedAt}):null,[publicArticle,item,title,description,image,author,updated]);
   const reading=Number(item?.body?.readingTime)||Math.max(1,Math.ceil(plain(html).split(/\s+/).filter(Boolean).length/220));
   const views=Number(item?.viewCount);
+  const presentation=item?.article?.presentation;
+  const format=['photo','longform','video'].includes(presentation?.format)?presentation.format:'standard';
+  const videoUrl=format==='video'?canonicalEditorialVideo(presentation?.videoUrl):'';
+  const credit=text(presentation?.credit);
   if(state.error)return <section className="nr-article-page"><Seo title={state.error?.response?.status===404?'Không tìm thấy trang':'Không thể tải bài viết'} noindex/><div className="nr-article-container"><ErrorState error={state.error} onRetry={()=>setRevision(value=>value+1)}/><Link to="/tin-tuc">Quay lại tin tức</Link></div></section>;
   if(!item)return <><Seo title="Đang tải bài viết" noindex/><PageLoading/></>;
-  return <section className="nr-article-page">
+  return <section className={"nr-article-page nr-format-"+format}>
     {publicArticle?<Seo title={title} description={description} canonical={canonical} image={image} type="article" jsonLd={jsonLd}/>:<Seo title="Bản xem trước bài viết" description="Nội dung chưa xuất bản." noindex/>}
     <div className="nr-article-container">
       <nav className="nr-breadcrumb" aria-label="Điều hướng bài viết"><Link to="/">Trang chủ</Link><span>/</span><Link to="/tin-tuc">Tin tức</Link>{categorySlug&&['all','article'].includes(category?.contentScope)?<><span>/</span><Link to={'/tin-tuc?category='+encodeURIComponent(categorySlug)}>{category.name}</Link></>:null}</nav>
@@ -105,7 +110,7 @@ function ArticleReading({slug}) {
         <article className="nr-article-main">
           {preview?<div className="nr-preview"><ShieldCheck size={18} aria-hidden="true"/> Bản xem trước · Chưa công khai</div>:null}
           <header className="nr-article-head">
-            <div className="nr-article-labels"><span>{category?.name||'Tin Hòa Lạc'}</span>{item.isSponsored?<span>Nội dung tài trợ</span>:null}</div>
+            <div className="nr-article-labels"><span>{category?.name||'Tin Hòa Lạc'}</span>{format!=='standard'?<span>{({photo:'Phóng sự ảnh',video:'Video',longform:'Longform'})[format]}</span>:null}{item.isSponsored?<span>Nội dung tài trợ</span>:null}</div>
             <h1>{title}</h1>
             {summary?<p className="nr-article-summary">{summary}</p>:null}
             <div className="nr-article-byline">
@@ -117,7 +122,9 @@ function ArticleReading({slug}) {
             {updated?<p className="nr-article-updated"><ArticleTime value={updated} label="Cập nhật nội dung:"/></p>:null}
           </header>
           {cover?<figure className="nr-article-cover"><ContentImage media={item.thumbnailMediaId} alt={item.thumbnailMediaId?.altText||title} ratio="hero" loading="eager" sizes="(max-width: 980px) 100vw, 850px" fallback={<HomeMediaFallback item={item}/>}/></figure>:null}
-          <div className="nr-article-body"><ArticleBody html={html}/></div>
+          {videoUrl?<section className="nr-video-source"><strong>Video tại nguồn</strong><p>Video được mở tại nền tảng cung cấp; website không tự tải trình phát.</p><a href={videoUrl} target="_blank" rel="noopener noreferrer nofollow">Xem video trên {videoUrl.includes("youtube.com")?"YouTube":"Vimeo"}</a></section>:null}
+          <div className="nr-article-body"><ArticleBody html={html} withOutline={format==='longform'} readerMode/></div>
+          {credit?<p className="nr-media-credit">Nguồn ảnh / video: {credit}</p>:null}
           <ArticleSource article={item.article}/>
           {Array.isArray(item.tagIds)&&item.tagIds.some(tag=>tag?.slug&&tag?.name)?<nav className="nr-tags" aria-label="Chủ đề bài viết">{item.tagIds.filter(tag=>tag?.slug&&tag?.name).map(tag=><Link key={tag.slug} to={'/tin-tuc?tag='+encodeURIComponent(tag.slug)}>{tag.name}</Link>)}</nav>:null}
           <div className="nr-reactions"><ReactionBar key={item._id} content={item}/></div>

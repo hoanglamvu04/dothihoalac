@@ -83,3 +83,10 @@ test('popular and latest rails never duplicate the page or each other; zero view
   assert.deepEqual(result.popular.map(row=>row._id),['c']);
   assert.deepEqual(result.latest.map(row=>row._id),['b','d']);
 });
+
+import { canonicalEditorialVideo,headingOutline } from '../src/utils/newsroomPresentation.mjs';
+test('reader video links and longform outline use safe canonical values',()=>{
+  assert.equal(canonicalEditorialVideo('https://youtube.com.evil.test/watch?v=abcdefghijk'),'');
+  assert.equal(canonicalEditorialVideo('https://youtu.be/abcdefghijk?si=tracking'),'https://www.youtube.com/watch?v=abcdefghijk');
+  assert.deepEqual(headingOutline([{label:'Mở đầu',level:2},{label:' '},{label:'  Tiếp  theo ',level:3}]),[{id:'nr-section-1',label:'Mở đầu',level:2,index:0},{id:'nr-section-3',label:'Tiếp theo',level:3,index:2}]);
+});

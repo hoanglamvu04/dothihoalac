@@ -34,6 +34,7 @@ import { apiErrorMessage } from '../../api/http';
 import { useToast } from '../../context/ToastContext';
 import { CONTENT_STATUS } from '../../utils/constants';
 import { formatDateTime } from '../../utils/formatters';
+import { PRESENTATION_OPTIONS,canonicalEditorialVideo } from '../../utils/newsroomPresentation.mjs';
 
 import './ArticleWorkspacePage.css';
 import './ArticleEditorPanels.css';
@@ -76,6 +77,7 @@ function localDateTime(value) {
 function formFromItem(item) {
   return {
     articleType: item?.article?.articleType || 'news',
+    presentation: {format:item?.article?.presentation?.format||'standard',credit:item?.article?.presentation?.credit||'',rightsConfirmed:item?.article?.presentation?.rightsConfirmed===true,videoUrl:item?.article?.presentation?.videoUrl||''},
     primaryCategoryId: idOf(item?.primaryCategoryId),
     primaryAreaId: idOf(item?.primaryAreaId),
     tagIds: Array.isArray(item?.tagIds) ? item.tagIds.map(idOf).filter(Boolean) : [],
@@ -233,10 +235,18 @@ export default function ArticleWorkspacePage() {
       return;
     }
 
+    const presentation=form.presentation;
+    if (['photo','video'].includes(presentation.format)&&(!presentation.credit.trim()||!presentation.rightsConfirmed)) {
+      toast.error('Hãy ghi nguồn và xác nhận quyền sử dụng ảnh/video.');return;
+    }
+    if (presentation.format==='video'&&!canonicalEditorialVideo(presentation.videoUrl)) {
+      toast.error('Hãy nhập liên kết video YouTube hoặc Vimeo hợp lệ.');return;
+    }
     setBusy('save');
     try {
       const updated = await adminApi.updateArticleMetadata(id, {
         articleType: form.articleType,
+        presentation:{...presentation,videoUrl:presentation.format==='video'?canonicalEditorialVideo(presentation.videoUrl):''},
         primaryCategoryId: idOf(form.primaryCategoryId),
         primaryAreaId: idOf(form.primaryAreaId),
         tagIds: form.tagIds.map(idOf).filter(Boolean),
@@ -462,6 +472,13 @@ export default function ArticleWorkspacePage() {
               </FormField>
             </div>
 
+            <fieldset className="editorial-presentation-fields"><legend>Trình bày ảnh, video & longform</legend>
+              <FormField label="Định dạng trình bày"><select value={form.presentation.format} onChange={event=>apply('presentation',{...form.presentation,format:event.target.value})}>{PRESENTATION_OPTIONS.map(([value,label])=><option key={value} value={value}>{label}</option>)}</select></FormField>
+              {form.presentation.format==='video'?<FormField label="Liên kết video YouTube/Vimeo (công khai)"><input type="url" maxLength={2000} value={form.presentation.videoUrl} onChange={event=>apply('presentation',{...form.presentation,videoUrl:event.target.value})}/></FormField>:null}
+              <FormField label="Nguồn / credit ảnh, video"><textarea rows={2} maxLength={500} value={form.presentation.credit} onChange={event=>apply('presentation',{...form.presentation,credit:event.target.value})}/></FormField>
+              <label><input type="checkbox" checked={form.presentation.rightsConfirmed} onChange={event=>apply('presentation',{...form.presentation,rightsConfirmed:event.target.checked})}/> Tôi đã kiểm tra quyền sử dụng media và ghi nguồn chính xác.</label>
+              <p>Giữ ảnh và chú thích trong Google Docs; video là liên kết mở tại nguồn, không tự tải trình phát bên thứ ba. Longform tạo mục lục từ Heading 2–3 thực tế.</p>
+            </fieldset>
             <TaxonomyFields
               scope="article"
               categoryId={form.primaryCategoryId}

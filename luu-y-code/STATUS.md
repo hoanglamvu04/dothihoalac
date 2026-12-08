@@ -127,6 +127,10 @@
 
 - PR #92 draft, backend 1a71021. Public /ho-so-du-an and /ho-so-du-an/:slug show only approved explicit editorial summaries and tagged published articles as chronology (real dates, links); new route noindex pending NW11 and not added to sitemap. Topic link rail uses article-only counts; /tin-tuc?tag= existing canonical policy, title uses tag. Project Workspace has opt-in topic and separate public summary; preserve manage_system and source tracker; legacy /projects response does not expose new editorial fields. Origin kept-path smoke updated. CI pending; no real profile auto-created, admin must curate existing records. No deployment.
 
+### NW08 — Editorial media and longform (08/12/2026)
+
+- NW07 PR #92 dependent branch. Added optional article.presentation metadata (standard/longform/photo/video), separate from Docs and articleType; no migration. New photo/video format requires editorial credit + explicit rights attestation; safe canonical HTTPS YouTube/Vimeo outbound link only, no iframe/autoplay/fetch/download/third-party cookies from embedded player. Existing photo/inline images unchanged; no claim that historic media rights have been verified. Longform TOC from sanitized H2/H3, photo figure layout, labeled broken inline image fallback, original captions and lazy loading retained. CMS metadata editor/quality report and public API safe projection. Tests server + client. Native video upload/player and media-rights inventory remain follow-up; no production deployment. CI pending.
+
 ## 0. 2026-11-30 — UI01–UI03: Urban Portal
 
 **Mốc đối chiếu trước thay đổi:** `912477abf86cba47970ef7da15ed7c967c055e19`. Branch `feat/dthl-ui01-03-urban-portal-20261130`.

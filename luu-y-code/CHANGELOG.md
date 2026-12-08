@@ -2,6 +2,10 @@
 
 **Quy tắc:** nhật ký mới nhất trên cùng; không xóa lịch sử cũ; ghi link PR/commit/CI thật, không điền PASS khi chưa chạy. Mọi PR sửa code/config/workflow phải **cập nhật cùng PR file này + STATUS.md**.
 
+## 2026-12-08 — DTHL-NW08 — Editorial formats
+
+- Photo, video outbound links and longform presentation, verified-by-editor credit/rights attestation, real heading outline and fallback; no iframe or native video upload. Metadata validation and safe public projection, tests. CI pending, PR #92 draft.
+
 ## 2026-12-08 — DTHL-NW07B — Project profiles and topic UI
 
 - Dedicated opt-in profiles and chronology; active topic links, Project Workspace controls, noindex pending NW11, no automatic project publication. Legacy project API excludes new editorial metadata. CI pending, PR #92 draft.

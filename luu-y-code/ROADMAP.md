@@ -14,7 +14,7 @@
 | DTHL-NW05 | Chi tiết bài viết | CODE_DONE / CI_PASS (f234c4b) / STAGING_BLOCKED (PR #91 draft) | Đọc tốt, sapo, tác giả/nguồn, timestamp, caption, related |
 | DTHL-NW06 | Mới nhất/đọc nhiều/liên quan | CODE_DONE / CI_PASS (9cedc9d) / STAGING_BLOCKED (PR #91 draft) | Dữ liệu thật, cache, relevance, không số liệu giả |
 | DTHL-NW07 | Hồ sơ chủ đề và dự án | CODE_DONE / CI_PENDING (PR #92 draft) | Tập hợp bài, timeline, taxonomy, editorial links |
-| DTHL-NW08 | Ảnh/video/longform | TODO | Quyền sử dụng, caption, lazyload, layout |
+| DTHL-NW08 | Ảnh/video/longform | CODE_DONE (V1 outbound video) / CI_PENDING (PR #92 draft) | Quyền sử dụng, caption, lazyload, layout |
 | DTHL-NW09 | Bàn biên tập/CMS | TODO | Review hiện có, editorial workflow, ghim, lịch xuất bản, RBAC, audit |
 | DTHL-NW10 | Nguồn tin và đính chính | TODO | Attribution, xác minh nguồn, lịch sử cập nhật, approval |
 | DTHL-NW11 | SEO & discovery tin | TODO | Sitemap/news structured data, canonical, indexability; điều kiện pháp lý/nguồn và Google News nếu phù hợp |

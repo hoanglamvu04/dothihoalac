@@ -9,6 +9,7 @@ import ApiError from '../../utils/ApiError.js';
 import { updateContentWithBody } from '../contents/content.service.js';
 import { adminArticleDetail } from './article.admin.detail.service.js';
 import { articleQualityChecks } from './article.quality.js';
+import { normalizePresentation } from './article.presentation.js';
 
 async function getArticleContent(id) {
   if (!mongoose.isValidObjectId(id)) {
@@ -52,7 +53,7 @@ export async function articleQualityReport(id) {
   const validInlineCount = inlineMediaIds.filter((mediaId) =>
     validMediaIds.has(String(mediaId))).length;
 
-  return articleQualityChecks({
+  const report = articleQualityChecks({
     content,
     body,
     hasCover: Boolean(
@@ -62,6 +63,18 @@ export async function articleQualityReport(id) {
     validInlineCount,
     invalidInlineCount: inlineMediaIds.length - validInlineCount,
   });
+  const article=await Article.findOne({contentId:content._id}).select('presentation').lean();
+  if (article?.presentation) {
+    try {
+      const presentation=normalizePresentation(article.presentation);
+      if(presentation.format==='photo'&&validInlineCount===0&&!report.checks.some(check=>check.code==='inactive_cover')) {
+        report.checks.push({code:'photo_content',level:'warn',message:'Phóng sự ảnh nên có ảnh trong thân bài và chú thích riêng.'});report.warnings++;
+      }
+    } catch {
+      report.checks.push({code:'media_rights',level:'block',message:'Kiểm tra nguồn, quyền sử dụng và liên kết video trong phần trình bày.'});report.blockers++;report.ready=false;
+    }
+  }
+  return report;
 }
 
 export async function listArticleRevisions(id, limit = 25) {

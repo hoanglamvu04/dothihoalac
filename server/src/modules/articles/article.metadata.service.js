@@ -4,6 +4,7 @@ import Content from '../contents/content.model.js';
 import Article from './article.model.js';
 import { adminArticleDetail } from './article.admin.detail.service.js';
 import ApiError from '../../utils/ApiError.js';
+import { normalizePresentation } from './article.presentation.js';
 
 function normalizeText(value) {
   return typeof value === 'string'
@@ -72,6 +73,7 @@ function applyArticleChanges(
   data,
 ) {
   article.editorId = userId;
+  if (data.presentation !== undefined) article.presentation = normalizePresentation(data.presentation);
 
   if (data.articleType !== undefined) {
     article.articleType = data.articleType;

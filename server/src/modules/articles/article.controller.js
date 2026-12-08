@@ -18,6 +18,7 @@ import { sendCreated, sendSuccess } from '../../utils/apiResponse.js';
 import ApiError from '../../utils/ApiError.js';
 import { cleanHtml } from '../../utils/sanitizeHtml.js';
 import { isArchivedInternalHref } from '../../utils/newsroomPublicPolicy.js';
+import { publicPresentation } from './article.presentation.js';
 
 const FACET_CACHE_TTL_MS = 60_000;
 let facetRowsCache = null;
@@ -205,6 +206,7 @@ export async function detail(req, res) {
   // Never include CMS connector IDs, draft tokens or internal document metadata in a public response.
   const article = item.article ? Object.fromEntries(['articleType','sourceNote','sourceUrl','sourceCanonicalUrl','sourceDomain','originalPublishedAt','coverMode','updatedAt'].map(key => [key,item.article[key]])) : null;
   if (article) {
+    article.presentation = publicPresentation(item.article?.presentation);
     for (const key of ['sourceUrl', 'sourceCanonicalUrl']) {
       if (isArchivedInternalHref(article[key], basePath)) article[key] = '';
     }
