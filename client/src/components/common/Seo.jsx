@@ -6,13 +6,13 @@ const SITE_ORIGIN = String(
   .trim()
   .replace(/\/+$/, '');
 
-function areaSeoOverrides(title, description) {
+function areaSeoOverrides(title, description, explicitCanonical) {
   if (typeof window === 'undefined') return null;
 
   const path = window.location.pathname || '';
   if (!path.startsWith('/khu-vuc/')) return null;
 
-  const missingArea = title === 'Không tìm thấy khu vực';
+  const missingArea = title === 'Không tìm thấy khu vực' || title === 'Không tìm thấy trang';
   if (missingArea) {
     return {
       title,
@@ -23,16 +23,17 @@ function areaSeoOverrides(title, description) {
     };
   }
 
-  const resolvedTitle = `${title} – Tin tức, BĐS & cộng đồng`;
+  const resolvedTitle = `${title} – Tin tức địa phương`;
   const resolvedDescription =
     description ||
-    `Tin tức, cộng đồng, việc làm và thị trường bất động sản tại ${title}, Hòa Lạc – Thạch Thất, Hà Nội.`;
-  const canonicalUrl = `${SITE_ORIGIN}${path}`;
+    `Tin tức, quy hoạch, hạ tầng và đời sống tại ${title}, Hòa Lạc – Thạch Thất, Hà Nội.`;
+  const canonicalPath = explicitCanonical || path;
+  const canonicalUrl = new URL(canonicalPath, SITE_ORIGIN).href;
 
   return {
     title: resolvedTitle,
     description: resolvedDescription,
-    canonical: path,
+    canonical: canonicalPath,
     noindex: false,
     jsonLd: [
       {
@@ -85,7 +86,7 @@ export default function Seo({
   noindex = false,
   jsonLd = null,
 }) {
-  const area = areaSeoOverrides(title, description);
+  const area = noindex ? null : areaSeoOverrides(title, description, canonical);
   const missingPage =
     title === 'Không tìm thấy trang' ||
     title === 'Không tìm thấy khu vực';

@@ -10,7 +10,7 @@ import {
 import { taxonomyApi } from '../api/taxonomy.api';
 
 const TaxonomyContext = createContext(null);
-const TAXONOMY_CACHE_KEY = 'dthl:taxonomy-cache:v3';
+const TAXONOMY_CACHE_KEY = 'dthl:taxonomy-cache:newsroom-v1';
 const TAXONOMY_INVALIDATION_KEY = 'dthl:taxonomy-invalidated-at';
 const TAXONOMY_CHANGED_EVENT = 'dthl:taxonomy-changed';
 const TAXONOMY_CACHE_TTL_MS = 10 * 60 * 1000;
@@ -138,7 +138,7 @@ export function TaxonomyProvider({ children }) {
       } catch {
         // Ignore storage failures and still refresh from API.
       }
-      void reload({ fresh: true });
+      void reload({ fresh: true }).catch(() => {});
     };
 
     const handleStorage = (event) => {
@@ -196,7 +196,7 @@ export function useTaxonomy() {
 
   useEffect(() => {
     if (!context.initialized && !context.loading) {
-      void context.reload();
+      void context.reload().catch(() => {});
     }
   }, [context.initialized, context.loading, context.reload]);
 

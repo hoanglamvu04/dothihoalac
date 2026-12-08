@@ -16,7 +16,7 @@ import { TaxonomyProvider } from '../context/TaxonomyContext';
 import { BrandingProvider } from '../context/BrandingContext';
 import ScrollToTop from '../components/layout/ScrollToTop';
 import PublicLayout from '../components/layout/PublicLayout';
-import AccountLayout from '../components/layout/AccountLayout';
+import AccountLayout from '../components/layout/NewsroomAccountLayout';
 import AdminLayout from '../components/layout/AdminLayout';
 import ProtectedRoute from '../components/auth/ProtectedRoute';
 import GuestRoute from '../components/auth/GuestRoute';
@@ -26,24 +26,15 @@ import { PageLoading } from '../components/common/Loading';
 import ErrorBoundary from '../components/common/ErrorBoundary';
 import { trackPageView } from '../utils/analytics';
 import { trackXHubPageView } from '../utils/xhubAnalytics.mjs';
-import { isPersistedContentId } from '../utils/content';
-import { legacyPropertyLocation } from '../utils/portalNavigation.mjs';
+import { isPublicStaticSlug, newsSearchLocation } from '../utils/newsroomScope.mjs';
 
-const HomePage = lazy(() => import('../pages/public/HomePage'));
+const HomePage = lazy(() => import('../pages/public/NewsroomHomePage'));
 const ArticlesPage = lazy(() => import('../pages/public/ArticlesPage'));
 const ArticleDetailPage = lazy(() => import('../pages/public/ArticleDetailPage'));
-const CommunityPage = lazy(() => import('../pages/public/CommunityPage'));
-const CommunityDetailPage = lazy(() => import('../pages/public/CommunityDetailPage'));
-const PropertiesPage = lazy(() => import('../pages/public/PropertiesPage'));
-const PropertyDetailPage = lazy(() => import('../pages/public/PropertyDetailPage'));
-const JobsPage = lazy(() => import('../pages/public/JobsPage'));
-const JobDetailPage = lazy(() => import('../pages/public/JobDetailPage'));
-const SearchPage = lazy(() => import('../pages/public/SearchPage'));
-const AreaPage = lazy(() => import('../pages/public/AreaPage'));
-const PublicProfilePage = lazy(() => import('../pages/public/PublicProfilePage'));
+const AreaPage = lazy(() => import('../pages/public/NewsroomAreaPage'));
+const EditorialProjectsPage = lazy(() => import('../pages/public/EditorialProjectsPage'));
 const StaticPage = lazy(() => import('../pages/public/StaticPage'));
 const ContactPage = lazy(() => import('../pages/public/ContactPage'));
-const LeadPage = lazy(() => import('../pages/public/LeadPage'));
 const NotFoundPage = lazy(() => import('../pages/public/NotFoundPage'));
 const LoginPage = lazy(() => import('../pages/auth/LoginPage'));
 const RegisterPage = lazy(() => import('../pages/auth/RegisterPage'));
@@ -52,32 +43,22 @@ const ResetPasswordPage = lazy(() => import('../pages/auth/ResetPasswordPage'));
 const VerifyEmailPage = lazy(() => import('../pages/auth/VerifyEmailPage'));
 const VerifyPhonePage = lazy(() => import('../pages/auth/VerifyPhonePage'));
 
-const CreateHubPage = lazy(() => import('../pages/create/CreateHubPage'));
-const ContentStudioEntryPage = lazy(() => import('../pages/create/ContentStudioEntryPage'));
-const CommunityStudioPage = lazy(() => import('../pages/create/CommunityStudioPage'));
-const PropertyStudioAdapter = lazy(() => import('../pages/create/PropertyStudioAdapter'));
-const JobStudioPage = lazy(() => import('../pages/create/JobStudioPage'));
 const NewsTipPage = lazy(() => import('../pages/create/NewsTipPage'));
 
-const AccountOverviewPage = lazy(() => import('../pages/account/AccountOverviewPage'));
+const AccountOverviewPage = lazy(() => import('../pages/account/NewsroomAccountOverview'));
+const NewsroomBookmarksPage = lazy(() => import('../pages/account/NewsroomBookmarksPage'));
 const ProfileSettingsPage = lazy(() => import('../pages/account/ProfileSettingsPage'));
 const SecurityPage = lazy(() => import('../pages/account/SecurityPage'));
 const SessionsPage = lazy(() => import('../pages/account/SessionsPage'));
 const NotificationsPage = lazy(() => import('../pages/account/NotificationsPage'));
-const SavedSearchesPage = lazy(() => import('../pages/account/SavedSearchesPage'));
-const MyContentPage = lazy(() => import('../pages/account/MyContentPage'));
-const BookmarksPage = lazy(() => import('../pages/account/BookmarksPage'));
-const ReportsPage = lazy(() => import('../pages/account/ReportsPage'));
-const ActivityPage = lazy(() => import('../pages/account/ActivityPage'));
 
 const AdminDashboardPage = lazy(() => import('../pages/admin/AdminDashboardPage'));
-const ModerationQueuePage = lazy(() => import('../pages/admin/ModerationQueuePage'));
+const ModerationQueuePage = lazy(() => import('../pages/admin/NewsroomModerationQueuePage'));
 const AdminArticlesPage = lazy(() => import('../pages/admin/AdminArticlesPage'));
 const AdminSeoPage = lazy(() => import('../pages/admin/AdminSeoPage'));
 const AdminMediaPage = lazy(() => import('../pages/admin/AdminMediaPage'));
 const AdminProjectsPage = lazy(() => import('../pages/admin/AdminProjectsPage'));
 const ProjectWorkspacePage = lazy(() => import('../pages/admin/ProjectWorkspacePage'));
-const AdminManagedContentPage = lazy(() => import('../pages/admin/AdminManagedContentPage'));
 const AdminCommentsPage = lazy(() => import('../pages/admin/AdminCommentsPage'));
 const AdminSourceWatchPage = lazy(() => import('../pages/admin/AdminSourceWatchPage'));
 const ArticleWorkspacePage = lazy(() => import('../pages/admin/ArticleWorkspacePage'));
@@ -110,29 +91,14 @@ function ProtectedEditor({ basePath, sessionPrefix, children }) {
   );
 }
 
-function LegacyStudioRedirect({ type }) {
-  const { editorId } = useParams();
-  const location = useLocation();
-  const queryId = new URLSearchParams(location.search).get('edit');
-  const id = isPersistedContentId(queryId)
-    ? queryId
-    : isPersistedContentId(editorId)
-      ? editorId
-      : '';
-
-  const base =
-    type === 'community'
-      ? '/cong-dong/create'
-      : type === 'property'
-        ? '/studio/bat-dong-san'
-        : '/studio/viec-lam';
-
-  return <Navigate to={id ? `${base}/${encodeURIComponent(id)}` : base} replace />;
+function NewsSearchRedirect() {
+  const { search } = useLocation();
+  return <Navigate to={newsSearchLocation(search)} replace />;
 }
 
-function LegacyPropertyRedirect() {
-  const { search, hash } = useLocation();
-  return <Navigate to={legacyPropertyLocation(search, hash)} replace />;
+function PublicStaticRoute() {
+  const { slug } = useParams();
+  return isPublicStaticSlug(slug) ? <StaticPage fixedSlug={slug.toLowerCase()} /> : <NotFoundPage />;
 }
 
 function RouterEffects() {
@@ -173,9 +139,6 @@ const router = createBrowserRouter(
         <Route path="du-an" element={<AdminProjectsPage />} />
         <Route path="du-an/moi" element={<ProjectWorkspacePage />} />
         <Route path="du-an/:id" element={<ProjectWorkspacePage />} />
-        <Route path="cong-dong" element={<AdminManagedContentPage type="community" />} />
-        <Route path="nha-dat" element={<AdminManagedContentPage type="property" />} />
-        <Route path="viec-lam" element={<AdminManagedContentPage type="job" />} />
         <Route path="binh-luan" element={<AdminCommentsPage />} />
         <Route path="theo-doi-nguon" element={<AdminSourceWatchPage />} />
 
@@ -202,47 +165,20 @@ const router = createBrowserRouter(
         <Route path="tin-tuc/:id/:slug" element={<ArticleDetailPage />} />
         <Route path="tin-tuc/:slug" element={<ArticleDetailPage />} />
 
-        <Route path="cong-dong" element={<CommunityPage />} />
-        <Route
-          path="cong-dong/create"
-          element={<Protected><ContentStudioEntryPage contentType="community" /></Protected>}
-        />
-        <Route
-          path="cong-dong/create/:editorId"
-          element={<Protected><CommunityStudioPage /></Protected>}
-        />
-        <Route path="cong-dong/:id/:slug" element={<CommunityDetailPage />} />
-        <Route path="cong-dong/:slug" element={<CommunityDetailPage />} />
-
-        <Route path="bat-dong-san" element={<PropertiesPage />} />
-        <Route path="bat-dong-san/:id/:slug" element={<PropertyDetailPage />} />
-        <Route path="bat-dong-san/:slug" element={<PropertyDetailPage />} />
-
-        <Route path="nha-dat" element={<LegacyPropertyRedirect />} />
         <Route path="quy-hoach" element={<Navigate to="/tin-tuc?category=quy-hoach" replace />} />
-        <Route path="nha-dat/:id/:slug" element={<PropertyDetailPage />} />
-        <Route path="nha-dat/:slug" element={<PropertyDetailPage />} />
 
-        <Route path="viec-lam" element={<JobsPage />} />
-        <Route path="viec-lam/:id/:slug" element={<JobDetailPage />} />
-        <Route path="viec-lam/:slug" element={<JobDetailPage />} />
-
-        <Route path="tim-kiem" element={<SearchPage />} />
+        <Route path="tim-kiem" element={<NewsSearchRedirect />} />
         <Route path="khu-vuc/:slug" element={<AreaPage />} />
-        <Route path="thanh-vien/:username" element={<PublicProfilePage />} />
+        <Route path="ho-so-du-an" element={<EditorialProjectsPage />} />
+        <Route path="ho-so-du-an/:slug" element={<EditorialProjectsPage />} />
         <Route path="lien-he" element={<ContactPage />} />
-        <Route path="tu-van-kien-truc" element={<LeadPage type="architecture_design" />} />
-        <Route path="uoc-tinh-chi-phi-xay-dung" element={<LeadPage type="cost_estimation" />} />
-        <Route path="tim-homestay" element={<LeadPage type="homestay_search" />} />
-        <Route path="dat-villa" element={<LeadPage type="villa_booking" />} />
-        <Route path="trang/:slug" element={<StaticPage />} />
+        <Route path="trang/:slug" element={<PublicStaticRoute />} />
         <Route path="gioi-thieu" element={<StaticPage fixedSlug="gioi-thieu" />} />
         <Route path="dieu-khoan-su-dung" element={<StaticPage fixedSlug="dieu-khoan-su-dung" />} />
         <Route path="chinh-sach-quyen-rieng-tu" element={<StaticPage fixedSlug="chinh-sach-quyen-rieng-tu" />} />
         <Route path="quy-dinh-dang-bai" element={<StaticPage fixedSlug="quy-dinh-dang-bai" />} />
         <Route path="dieu-khoan" element={<StaticPage fixedSlug="dieu-khoan-su-dung" />} />
         <Route path="chinh-sach-quyen-rieng" element={<StaticPage fixedSlug="chinh-sach-quyen-rieng-tu" />} />
-        <Route path="tu-van" element={<LeadPage />} />
 
         <Route path="dang-nhap" element={<GuestRoute><LoginPage /></GuestRoute>} />
         <Route path="dang-ky" element={<GuestRoute><RegisterPage /></GuestRoute>} />
@@ -251,40 +187,6 @@ const router = createBrowserRouter(
 
         <Route path="xac-thuc-email" element={<Protected><VerifyEmailPage /></Protected>} />
         <Route path="xac-thuc-so-dien-thoai" element={<Protected><VerifyPhonePage /></Protected>} />
-        <Route path="dang-bai" element={<Protected><CreateHubPage /></Protected>} />
-
-        <Route
-          path="studio/cong-dong"
-          element={<Protected><LegacyStudioRedirect type="community" /></Protected>}
-        />
-        <Route
-          path="studio/cong-dong/:editorId"
-          element={<Protected><LegacyStudioRedirect type="community" /></Protected>}
-        />
-        <Route
-          path="studio/bat-dong-san"
-          element={<Protected><ContentStudioEntryPage contentType="property" /></Protected>}
-        />
-        <Route
-          path="studio/bat-dong-san/:editorId"
-          element={<Protected><PropertyStudioAdapter /></Protected>}
-        />
-        <Route
-          path="studio/viec-lam"
-          element={<Protected><ContentStudioEntryPage contentType="job" /></Protected>}
-        />
-        <Route
-          path="studio/viec-lam/:editorId"
-          element={<Protected><JobStudioPage /></Protected>}
-        />
-
-        <Route path="dang-bai/cong-dong" element={<Protected><LegacyStudioRedirect type="community" /></Protected>} />
-        <Route path="dang-bai/cong-dong/:editorId" element={<Protected><LegacyStudioRedirect type="community" /></Protected>} />
-        <Route path="dang-bai/nha-dat" element={<Protected><LegacyStudioRedirect type="property" /></Protected>} />
-        <Route path="dang-bai/nha-dat/:editorId" element={<Protected><LegacyStudioRedirect type="property" /></Protected>} />
-        <Route path="dang-bai/viec-lam" element={<Protected><LegacyStudioRedirect type="job" /></Protected>} />
-        <Route path="dang-bai/viec-lam/:editorId" element={<Protected><LegacyStudioRedirect type="job" /></Protected>} />
-
         <Route
           path="gui-tin"
           element={
@@ -308,16 +210,7 @@ const router = createBrowserRouter(
           <Route path="bao-mat" element={<SecurityPage />} />
           <Route path="phien-dang-nhap" element={<SessionsPage />} />
           <Route path="thong-bao" element={<NotificationsPage />} />
-          <Route path="tim-kiem-da-luu" element={<SavedSearchesPage />} />
-          <Route path="hoat-dong" element={<ActivityPage mode="all" />} />
-          <Route path="hoat-dong/tim-kiem" element={<ActivityPage mode="search" />} />
-          <Route path="hoat-dong/binh-luan" element={<ActivityPage mode="comment" />} />
-          <Route path="hoat-dong/da-thich" element={<ActivityPage mode="like" />} />
-          <Route path="noi-dung" element={<MyContentPage />} />
-          <Route path="bai-viet" element={<Navigate to="/tai-khoan/noi-dung" replace />} />
-          <Route path="tin-nha-dat" element={<Navigate to="/tai-khoan/noi-dung?type=property" replace />} />
-          <Route path="da-luu" element={<BookmarksPage />} />
-          <Route path="bao-cao" element={<ReportsPage />} />
+          <Route path="da-luu" element={<NewsroomBookmarksPage />} />
         </Route>
 
         <Route path="*" element={<NotFoundPage />} />

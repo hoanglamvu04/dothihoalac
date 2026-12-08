@@ -1,813 +1,143 @@
-import {
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
-
-import {
-  Link,
-  useParams,
-} from 'react-router-dom';
-
-import {
-  ArrowLeft,
-  CalendarDays,
-  ChevronUp,
-  Clock3,
-  Eye,
-  Link2,
-  Newspaper,
-  Tag,
-  UserRound,
-} from 'lucide-react';
-
+import { useEffect, useMemo, useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import { CalendarDays, Clock3, Link2, ShieldCheck } from 'lucide-react';
 import Seo from '../../components/common/Seo';
-import Badge from '../../components/common/Badge';
-import Avatar from '../../components/common/Avatar';
 import ContentImage from '../../components/content/ContentImage';
+import HomeMediaFallback from '../../components/content/HomeMediaFallback';
 import ArticleBody from '../../components/content/ArticleBody';
 import ReactionBar from '../../components/content/ReactionBar';
 import CommentsSection from '../../components/content/CommentsSection';
+import NewsContextRail from '../../components/content/NewsroomContextRail';
+import NewsroomStoryCard from '../../components/content/NewsroomStoryCard';
 import ErrorState from '../../components/common/ErrorState';
 import { PageLoading } from '../../components/common/Loading';
-
 import { articleApi } from '../../api/content.api';
+import { useAuth } from '../../context/AuthContext';
 import { trackXHubEvent } from '../../utils/xhubAnalytics.mjs';
-import { formatDateTime } from '../../utils/formatters';
 import { mediaUrl } from '../../utils/media';
 import { bodyContainsVisibleMediaId } from '../../utils/articleMedia';
 import { buildNewsArticleJsonLd } from '../../utils/structuredData';
+import { isArchivedInternalHref } from '../../utils/newsroomScope.mjs';
+import { newsroomPublishedTime, uniqueNewsroomStories, editorialSourceUrl, articleEditorialUpdatedAt } from '../../utils/newsroomEditorial.mjs';
+import { canonicalEditorialVideo } from '../../utils/newsroomPresentation.mjs';
+import './NewsroomArticle.css';
 
-import './ArticleDetailPage.css';
-import './ArticlePopularSidebar.css';
-
-function stripHtml(value) {
-  return String(value || '')
-    .replace(/<[^>]*>/g, ' ')
-    .replace(/&nbsp;/gi, ' ')
-    .replace(/&amp;/gi, '&')
-    .replace(/\s+/g, ' ')
-    .trim();
+function plain(value) { return String(value||'').replace(/<[^>]*>/g,' ').replace(/&nbsp;/gi,' ').replace(/\s+/g,' ').trim(); }
+function text(value) { return String(value||'').normalize('NFC').replace(/[\u200B-\u200D\u2060\uFEFF]/g,'').trim(); }
+function time(value) { return value?newsroomPublishedTime({publishedAt:value}):null; }
+function ArticleTime({value,label}) {
+  const date=time(value);
+  return date?<span>{label?<span>{label} </span>:null}<time dateTime={date.dateTime}>{date.label}</time></span>:null;
 }
-
-function normalizeDisplayText(value) {
-  return String(value ?? '')
-    .normalize('NFC')
-    .replace(/[\u200B-\u200D\u2060\uFEFF]/g, '')
-    .replace(/\u00A0/g, ' ')
-    .replace(/[ \t]+/g, ' ')
-    .trim();
+function ArticleSource({article}) {
+  const source=[article?.sourceCanonicalUrl,article?.sourceUrl].map(editorialSourceUrl).find(url=>url&&!isArchivedInternalHref(url))||'';
+  const original=article?.originalPublishedAt;
+  if(!source&&!article?.sourceNote&&!original)return null;
+  return <section className="nr-source" aria-label="Nguồn bài viết">
+    <h2><Link2 size={17} aria-hidden="true"/> Nguồn và ghi chú</h2>
+    {article?.sourceNote?<p>{article.sourceNote}</p>:null}
+    {source?<a href={source} target="_blank" rel="noopener noreferrer nofollow">Xem nguồn gốc bài viết ({new URL(source).hostname})</a>:null}
+    {original?<ArticleTime value={original} label="Ngày đăng tại nguồn:"/>:null}
+  </section>;
 }
-
-function mediaIdOf(value) {
-  return String(
-    value?._id ||
-      value?.id ||
-      value ||
-      '',
-  );
+function useRelatedNews(item, enabled) {
+  const [state,setState]=useState({items:[],loading:true,error:null});
+  const [revision,setRevision]=useState(0);
+  const slug=item?.slug;
+  const id=item?._id;
+  useEffect(()=>{
+    if(!enabled||!slug)return undefined;
+    const controller=new AbortController();let active=true;
+    setState({items:[],loading:true,error:null});
+    articleApi.related(slug,{signal:controller.signal}).then(items=>{
+      if(active)setState({items:uniqueNewsroomStories(items,{excludeIds:[id],excludeSlugs:[slug],limit:4}),loading:false,error:null});
+    },error=>{if(active)setState({items:[],loading:false,error});});
+    return()=>{active=false;controller.abort();};
+  },[id,slug,enabled,revision]);
+  return {...state,reload:()=>setRevision(value=>value+1)};
 }
-
-function getReadingMinutes(item, html) {
-  const serverReadingMinutes = Number(
-    item?.body?.readingTime ||
-      item?.article?.readingMinutes ||
-      item?.readingMinutes ||
-      0,
-  );
-
-  if (serverReadingMinutes > 0) {
-    return Math.ceil(serverReadingMinutes);
-  }
-
-  const wordCount = stripHtml(html)
-    .split(/\s+/)
-    .filter(Boolean).length;
-
-  return Math.max(
-    1,
-    Math.ceil(wordCount / 220),
-  );
+function RelatedNews({state}) {
+  return <section className="nr-related" aria-label="Bài viết liên quan">
+    <header><h2>Bài viết liên quan</h2><Link to="/tin-tuc">Xem tất cả</Link></header>
+    {state.loading?<p role="status">Đang tải bài liên quan…</p>:state.error?<ErrorState compact error={state.error} onRetry={state.reload}/>:state.items.length?<div>{state.items.map(article=><NewsroomStoryCard key={article._id||article.slug} item={article} summary={false}/>)}</div>:<p>Chưa có bài liên quan. <Link to="/tin-tuc">Xem tin mới</Link></p>}
+  </section>;
 }
-
-function getViewCount(item) {
-  return Number(
-    item?.stats?.viewCount ??
-      item?.viewCount ??
-      0,
-  );
+function ArticleReading({slug}) {
+  const [state,setState]=useState({item:null,error:null});
+  const [revision,setRevision]=useState(0);
+  useEffect(()=>{
+    let active=true;const controller=new AbortController();
+    setState({item:null,error:null});
+    window.scrollTo({top:0,left:0,behavior:'auto'});
+    articleApi.detail(encodeURIComponent(slug),{signal:controller.signal}).then(item=>{
+      if(active)setState({item,error:null});
+    },error=>{if(active)setState({item:null,error});});
+    return()=>{active=false;controller.abort();};
+  },[slug,revision]);
+  const item=state.item;
+  const preview=Boolean(item?.viewerAccess?.preview);
+  const publicArticle=Boolean(item?.contentType==='article'&&item.status==='published'&&item.visibility==='public'&&!preview);
+  const related=useRelatedNews(item,publicArticle);
+  useEffect(()=>{
+    if(publicArticle&&item?.slug)trackXHubEvent('content_view',{entityKey:item.slug});
+  },[publicArticle,item?.slug]);
+  const html=item?.body?.bodyHtml||item?.bodyHtml||'';
+  const title=text(item?.title);
+  const image=mediaUrl(item?.thumbnailMediaId);
+  const mediaId=String(item?.thumbnailMediaId?._id||item?.thumbnailMediaId?.id||item?.thumbnailMediaId||'');
+  const cover=Boolean(image)&&!bodyContainsVisibleMediaId(html,mediaId);
+  const summary=text(item?.summary);
+  const description=summary||plain(html).slice(0,180);
+  const category=item?.primaryCategoryId;
+  const categorySlug=category?.slug;
+  const author=text(item?.authorId?.displayName);
+  const updated=articleEditorialUpdatedAt(item);
+  const canonical='/tin-tuc/'+encodeURIComponent(item?.slug||slug);
+  const jsonLd=useMemo(()=>publicArticle?buildNewsArticleJsonLd({item,title,description,imageUrl:image,authorName:author,publishedAt:item.publishedAt,updatedAt:updated||item.publishedAt}):null,[publicArticle,item,title,description,image,author,updated]);
+  const reading=Number(item?.body?.readingTime)||Math.max(1,Math.ceil(plain(html).split(/\s+/).filter(Boolean).length/220));
+  const views=Number(item?.viewCount);
+  const presentation=item?.article?.presentation;
+  const format=['photo','longform','video'].includes(presentation?.format)?presentation.format:'standard';
+  const videoUrl=format==='video'?canonicalEditorialVideo(presentation?.videoUrl):'';
+  const credit=text(presentation?.credit);
+  if(state.error)return <section className="nr-article-page"><Seo title={state.error?.response?.status===404?'Không tìm thấy trang':'Không thể tải bài viết'} noindex/><div className="nr-article-container"><ErrorState error={state.error} onRetry={()=>setRevision(value=>value+1)}/><Link to="/tin-tuc">Quay lại tin tức</Link></div></section>;
+  if(!item)return <><Seo title="Đang tải bài viết" noindex/><PageLoading/></>;
+  return <section className={"nr-article-page nr-format-"+format}>
+    {publicArticle?<Seo title={title} description={description} canonical={canonical} image={image} type="article" jsonLd={jsonLd}/>:<Seo title="Bản xem trước bài viết" description="Nội dung chưa xuất bản." noindex/>}
+    <div className="nr-article-container">
+      <nav className="nr-breadcrumb" aria-label="Điều hướng bài viết"><Link to="/">Trang chủ</Link><span>/</span><Link to="/tin-tuc">Tin tức</Link>{categorySlug&&['all','article'].includes(category?.contentScope)?<><span>/</span><Link to={'/tin-tuc?category='+encodeURIComponent(categorySlug)}>{category.name}</Link></>:null}</nav>
+      <div className="nr-article-grid">
+        <article className="nr-article-main">
+          {preview?<div className="nr-preview"><ShieldCheck size={18} aria-hidden="true"/> Bản xem trước · Chưa công khai</div>:null}
+          <header className="nr-article-head">
+            <div className="nr-article-labels"><span>{category?.name||'Tin Hòa Lạc'}</span>{format!=='standard'?<span>{({photo:'Phóng sự ảnh',video:'Video',longform:'Longform'})[format]}</span>:null}{item.isSponsored?<span>Nội dung tài trợ</span>:null}</div>
+            <h1>{title}</h1>
+            {summary?<p className="nr-article-summary">{summary}</p>:null}
+            <div className="nr-article-byline">
+              <strong>{author||'Đô Thị Hòa Lạc'}</strong>
+              {item.publishedAt?<span><CalendarDays size={15} aria-hidden="true"/><ArticleTime value={item.publishedAt}/></span>:null}
+              <span><Clock3 size={15} aria-hidden="true"/>{Math.ceil(reading)} phút đọc (ước tính)</span>
+              {publicArticle&&Number.isFinite(views)&&views>0?<span>{views.toLocaleString('vi-VN')} lượt xem</span>:null}
+            </div>
+            {updated?<p className="nr-article-updated"><ArticleTime value={updated} label="Cập nhật nội dung:"/></p>:null}
+          </header>
+          {cover?<figure className="nr-article-cover"><ContentImage media={item.thumbnailMediaId} alt={item.thumbnailMediaId?.altText||title} ratio="hero" loading="eager" sizes="(max-width: 980px) 100vw, 850px" fallback={<HomeMediaFallback item={item}/>}/></figure>:null}
+          {videoUrl?<section className="nr-video-source"><strong>Video tại nguồn</strong><p>Video được mở tại nền tảng cung cấp; website không tự tải trình phát.</p><a href={videoUrl} target="_blank" rel="noopener noreferrer nofollow">Xem video trên {videoUrl.includes("youtube.com")?"YouTube":"Vimeo"}</a></section>:null}
+          <div className="nr-article-body"><ArticleBody html={html} withOutline={format==='longform'} readerMode/></div>
+          {credit?<p className="nr-media-credit">Nguồn ảnh / video: {credit}</p>:null}
+          <ArticleSource article={item.article}/>
+          {publicArticle&&item.editorialRecords?.length?<section className="nr-source nr-editorial-records" aria-label="Lịch sử kiểm chứng và đính chính"><h2>Kiểm chứng nguồn & đính chính</h2>{item.editorialRecords.map((row,index)=><article key={index}><strong>{row.kind==='correction'?'Đính chính':'Nguồn đã được biên tập viên xác nhận'}</strong><p>{row.text}</p><ArticleTime value={row.reviewedAt} label="Công khai:"/>{editorialSourceUrl(row.sourceUrl)&&!isArchivedInternalHref(row.sourceUrl)?<a href={editorialSourceUrl(row.sourceUrl)} target="_blank" rel="noopener noreferrer nofollow">Nguồn tham chiếu</a>:null}</article>)}</section>:null}
+          {Array.isArray(item.tagIds)&&item.tagIds.some(tag=>tag?.slug&&tag?.name)?<nav className="nr-tags" aria-label="Chủ đề bài viết">{item.tagIds.filter(tag=>tag?.slug&&tag?.name).map(tag=><Link key={tag.slug} to={'/tin-tuc?tag='+encodeURIComponent(tag.slug)}>{tag.name}</Link>)}</nav>:null}
+          <div className="nr-reactions"><ReactionBar key={item._id} content={item}/></div>
+          {publicArticle?<><RelatedNews state={related}/><section className="nr-comments"><CommentsSection contentId={item._id} allowComments={item.allowComments}/></section></>:null}
+        </article>
+        {publicArticle&&!related.loading?<NewsContextRail excludeIds={[item._id,...related.items.map(article=>article._id)]} excludeSlugs={[item.slug,...related.items.map(article=>article.slug)]}/>:null}
+      </div>
+    </div>
+  </section>;
 }
-
-function getTaxonomyValue(value) {
-  if (!value) return '';
-  if (typeof value === 'string') return value;
-
-  return value.slug || value._id || value.id || '';
-}
-
-function getTagItems(item) {
-  const source = item?.tagIds || item?.tags || [];
-
-  if (!Array.isArray(source)) return [];
-
-  return source
-    .map((tag) => {
-      if (!tag || typeof tag === 'string') return null;
-
-      const name = normalizeDisplayText(
-        tag.name || tag.title || tag.label,
-      );
-      if (!name) return null;
-
-      return {
-        id: tag._id || tag.id || tag.slug || name,
-        name,
-      };
-    })
-    .filter(Boolean);
-}
-
-function getArticleId(article) {
-  return String(article?._id || article?.id || '');
-}
-
-function getCategoryKey(article) {
-  const category = article?.primaryCategoryId;
-
-  if (!category) return '';
-  if (typeof category === 'string') return category;
-
-  return String(
-    category._id ||
-      category.id ||
-      category.slug ||
-      '',
-  );
-}
-
-function selectSidebarArticles(currentItem, articles = []) {
-  const currentId = getArticleId(currentItem);
-  const currentSlug = String(currentItem?.slug || '');
-  const seen = new Set();
-  const result = [];
-
-  for (const article of articles) {
-    const id = getArticleId(article);
-    const slug = String(article?.slug || '');
-
-    if (
-      !id ||
-      !slug ||
-      id === currentId ||
-      slug === currentSlug ||
-      seen.has(id)
-    ) {
-      continue;
-    }
-
-    seen.add(id);
-    result.push(article);
-  }
-
-  return result;
-}
-
-function selectRelatedArticles(currentItem, articles = [], limit = 4) {
-  const candidates = selectSidebarArticles(currentItem, articles);
-  const currentCategory = getCategoryKey(currentItem);
-
-  if (!currentCategory) {
-    return candidates.slice(0, limit);
-  }
-
-  const sameCategory = [];
-  const fallback = [];
-
-  for (const article of candidates) {
-    if (getCategoryKey(article) === currentCategory) {
-      sameCategory.push(article);
-    } else {
-      fallback.push(article);
-    }
-  }
-
-  return [...sameCategory, ...fallback].slice(0, limit);
-}
-
-function clampSidebarCount(value, max) {
-  if (!max) return 0;
-  return Math.min(max, Math.max(Math.min(4, max), value));
-}
-
 export default function ArticleDetailPage() {
-  const { slug } = useParams();
-  const storyRef = useRef(null);
-
-  const [item, setItem] = useState(null);
-  const [error, setError] = useState(null);
-  const [readingProgress, setReadingProgress] = useState(0);
-  const [sidebarArticles, setSidebarArticles] = useState([]);
-  const [recommendedArticles, setRecommendedArticles] = useState([]);
-  const [sidebarLoading, setSidebarLoading] = useState(true);
-  const [sidebarVisibleCount, setSidebarVisibleCount] = useState(4);
-
-  useEffect(() => {
-    let active = true;
-
-    setItem(null);
-    setError(null);
-    setReadingProgress(0);
-    setSidebarArticles([]);
-    setRecommendedArticles([]);
-    setSidebarLoading(true);
-    setSidebarVisibleCount(4);
-
-    window.scrollTo({
-      top: 0,
-      left: 0,
-      behavior: 'auto',
-    });
-
-    articleApi
-      .detail(slug)
-      .then((result) => {
-        if (active) setItem(result);
-      })
-      .catch((requestError) => {
-        if (active) setError(requestError);
-      });
-
-    return () => {
-      active = false;
-    };
-  }, [slug]);
-
-  useEffect(() => {
-    // Only track successfully loaded public articles, never draft previews.
-    if (item?.slug && item.slug === slug) {
-      trackXHubEvent('content_view', { entityKey: item.slug });
-    }
-  }, [item?.slug, slug]);
-
-  useEffect(() => {
-    if (!item?._id) return undefined;
-
-    let active = true;
-
-    const loadSidebarArticles = async () => {
-      setSidebarLoading(true);
-
-      try {
-        const result = await articleApi.list({
-          sort: 'popular',
-          limit: 30,
-        });
-
-        if (active) {
-          setSidebarArticles(
-            selectSidebarArticles(item, result?.items || []),
-          );
-        }
-      } catch {
-        if (active) setSidebarArticles([]);
-      } finally {
-        if (active) setSidebarLoading(false);
-      }
-    };
-
-    void loadSidebarArticles();
-
-    return () => {
-      active = false;
-    };
-  }, [item?._id]);
-
-  useEffect(() => {
-    if (!item?.slug) return undefined;
-    let active = true;
-    articleApi.related(item.slug).then((items) => {
-      if (active) setRecommendedArticles(Array.isArray(items) ? items : []);
-    }).catch(() => {
-      if (active) setRecommendedArticles([]);
-    });
-    return () => { active = false; };
-  }, [item?.slug]);
-
-  useEffect(() => {
-    const story = storyRef.current;
-    if (!story || !sidebarArticles.length) return undefined;
-
-    let frame = null;
-
-    const measure = () => {
-      if (frame) cancelAnimationFrame(frame);
-
-      frame = requestAnimationFrame(() => {
-        if (window.innerWidth <= 980) {
-          setSidebarVisibleCount(
-            clampSidebarCount(8, sidebarArticles.length),
-          );
-          return;
-        }
-
-        const storyHeight = story.getBoundingClientRect().height;
-        const railHeadingHeight = 72;
-        const railItemHeight = window.innerWidth <= 1280 ? 124 : 132;
-        const usableHeight = Math.max(storyHeight - railHeadingHeight, railItemHeight * 4);
-        const capacity = Math.floor(usableHeight / railItemHeight);
-
-        setSidebarVisibleCount(
-          clampSidebarCount(capacity, sidebarArticles.length),
-        );
-      });
-    };
-
-    measure();
-
-    let observer = null;
-    if (typeof ResizeObserver !== 'undefined') {
-      observer = new ResizeObserver(measure);
-      observer.observe(story);
-    }
-
-    window.addEventListener('resize', measure);
-
-    return () => {
-      if (frame) cancelAnimationFrame(frame);
-      observer?.disconnect();
-      window.removeEventListener('resize', measure);
-    };
-  }, [sidebarArticles.length, item?._id]);
-
-  const bodyHtml = useMemo(
-    () => item?.body?.bodyHtml || item?.bodyHtml || '',
-    [item],
-  );
-
-  const coverMediaId = useMemo(
-    () => mediaIdOf(item?.thumbnailMediaId),
-    [item?.thumbnailMediaId],
-  );
-
-  const coverUrl = useMemo(
-    () => mediaUrl(item?.thumbnailMediaId),
-    [item?.thumbnailMediaId],
-  );
-
-  const coverIsInline = useMemo(
-    () => bodyContainsVisibleMediaId(bodyHtml, coverMediaId),
-    [bodyHtml, coverMediaId],
-  );
-
-  const showStandaloneCover = Boolean(coverUrl) && !coverIsInline;
-
-  const displayTitle = useMemo(
-    () => normalizeDisplayText(item?.title),
-    [item?.title],
-  );
-
-  const seoDescription = useMemo(() => {
-    const explicit = String(item?.summary || '').trim();
-    if (explicit) return explicit;
-
-    return stripHtml(bodyHtml).slice(0, 180).trim();
-  }, [bodyHtml, item?.summary]);
-
-  const readingMinutes = useMemo(
-    () => getReadingMinutes(item, bodyHtml),
-    [item, bodyHtml],
-  );
-
-  const tagItems = useMemo(
-    () => getTagItems(item),
-    [item],
-  );
-
-  const categoryValue = getTaxonomyValue(item?.primaryCategoryId);
-  const categoryName = normalizeDisplayText(
-    item?.primaryCategoryId?.name || 'Tin tức',
-  );
-  const authorName = normalizeDisplayText(
-    item?.authorId?.displayName || 'Ban biên tập',
-  );
-  const authorUsername = item?.authorId?.username || '';
-  const authorAvatar =
-    item?.authorId?.profile?.avatarMediaId ||
-    item?.authorId?.avatarMediaId ||
-    null;
-  const viewCount = getViewCount(item);
-  const publishedAt = item?.publishedAt || item?.createdAt;
-  const updatedAt = item?.updatedAt;
-
-  const articleJsonLd = useMemo(
-    () =>
-      buildNewsArticleJsonLd({
-        item,
-        title: displayTitle,
-        description: seoDescription,
-        imageUrl: coverUrl,
-        authorName,
-        publishedAt,
-        updatedAt,
-      }),
-    [
-      item,
-      displayTitle,
-      seoDescription,
-      coverUrl,
-      authorName,
-      publishedAt,
-      updatedAt,
-    ],
-  );
-
-  const wasUpdated = useMemo(() => {
-    if (!updatedAt || !publishedAt) return false;
-
-    const publishedTime = new Date(publishedAt).getTime();
-    const updatedTime = new Date(updatedAt).getTime();
-
-    if (Number.isNaN(publishedTime) || Number.isNaN(updatedTime)) return false;
-
-    return updatedTime - publishedTime > 60 * 1000;
-  }, [publishedAt, updatedAt]);
-
-  useEffect(() => {
-    if (!item) return undefined;
-
-    let animationFrame = null;
-
-    const updateProgress = () => {
-      if (animationFrame) cancelAnimationFrame(animationFrame);
-
-      animationFrame = requestAnimationFrame(() => {
-        const article = storyRef.current;
-        if (!article) return;
-
-        const articleTop = article.getBoundingClientRect().top + window.scrollY;
-        const articleHeight = article.offsetHeight;
-        const start = articleTop - 120;
-        const end = articleTop + articleHeight - window.innerHeight * 0.72;
-        const distance = Math.max(end - start, 1);
-        const progress = (window.scrollY - start) / distance;
-
-        setReadingProgress(Math.min(Math.max(progress, 0), 1));
-      });
-    };
-
-    updateProgress();
-    window.addEventListener('scroll', updateProgress, { passive: true });
-    window.addEventListener('resize', updateProgress);
-
-    return () => {
-      if (animationFrame) cancelAnimationFrame(animationFrame);
-      window.removeEventListener('scroll', updateProgress);
-      window.removeEventListener('resize', updateProgress);
-    };
-  }, [item]);
-
-  if (!item && !error) return <PageLoading />;
-
-  if (error) {
-    return (
-      <section className="article-view-error">
-        <div className="article-view-container">
-          <ErrorState error={error} />
-        </div>
-      </section>
-    );
-  }
-
-  const visibleSidebarArticles = sidebarArticles.slice(0, sidebarVisibleCount);
-  const relatedArticles = recommendedArticles.length
-    ? selectSidebarArticles(item, recommendedArticles).slice(0, 4)
-    : selectRelatedArticles(item, sidebarArticles, 4);
-
-  return (
-    <section className="article-view-page">
-      <Seo
-        title={displayTitle}
-        description={seoDescription}
-        canonical={`/tin-tuc/${item.slug}`}
-        image={coverUrl}
-        type="article"
-        jsonLd={articleJsonLd}
-      />
-
-      <div className="article-reading-progress" aria-hidden="true">
-        <span style={{ transform: `scaleX(${readingProgress})` }} />
-      </div>
-
-      <div className="article-view-container">
-        <nav className="article-view-breadcrumb" aria-label="Điều hướng bài viết">
-          <Link to="/tin-tuc">
-            <ArrowLeft size={16} />
-            Tin tức
-          </Link>
-          <span>/</span>
-          {categoryValue ? (
-            <Link to={`/tin-tuc?category=${encodeURIComponent(categoryValue)}`}>
-              {categoryName}
-            </Link>
-          ) : (
-            <span>{categoryName}</span>
-          )}
-        </nav>
-
-        <div className="article-view-layout">
-          <article className="article-view-main">
-            <div ref={storyRef} className="article-view-story">
-              <header className="article-view-header">
-                <div className="article-view-labels">
-                  <Badge tone="primary">
-                    {categoryName}
-                  </Badge>
-                  {item.isSponsored ? (
-                    <Badge tone="warning">Nội dung tài trợ</Badge>
-                  ) : null}
-                </div>
-
-                <h1>{displayTitle}</h1>
-
-                {item.summary ? (
-                  <p className="article-view-lead">
-                    {normalizeDisplayText(item.summary)}
-                  </p>
-                ) : null}
-
-                <div className="article-view-author-row">
-                  <div className="article-view-author">
-                    <Avatar name={authorName} src={authorAvatar} size="sm" />
-                    <div>
-                      {authorUsername ? (
-                        <Link to={`/thanh-vien/${encodeURIComponent(authorUsername)}`}>
-                          {authorName}
-                        </Link>
-                      ) : (
-                        <strong>{authorName}</strong>
-                      )}
-                      <span>
-                        <UserRound size={14} />
-                        Ban biên tập
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="article-view-byline">
-                    <span>
-                      <CalendarDays size={16} />
-                      {formatDateTime(publishedAt)}
-                    </span>
-                    <span>
-                      <Clock3 size={16} />
-                      {readingMinutes} phút đọc
-                    </span>
-                    <span>
-                      <Eye size={16} />
-                      {viewCount.toLocaleString('vi-VN')} lượt xem
-                    </span>
-                  </div>
-                </div>
-
-                {wasUpdated ? (
-                  <p className="article-view-updated">
-                    Cập nhật lần cuối: <strong>{formatDateTime(updatedAt)}</strong>
-                  </p>
-                ) : null}
-              </header>
-
-              {item.isSponsored ? (
-                <div className="article-view-sponsored">
-                  <Newspaper size={19} />
-                  <div>
-                    <strong>Nội dung tài trợ</strong>
-                    <p>
-                      Bài viết có nội dung hợp tác hoặc tài trợ. Thông tin được trình bày
-                      theo tiêu chuẩn biên tập của Đô Thị Hòa Lạc.
-                    </p>
-                  </div>
-                </div>
-              ) : null}
-
-              {showStandaloneCover ? (
-                <div className="article-view-cover">
-                  <ContentImage
-                    media={item.thumbnailMediaId}
-                    alt={displayTitle}
-                    ratio="hero"
-                  />
-                </div>
-              ) : null}
-
-              <div className="article-view-content">
-                <div className="article-view-body">
-                  <ArticleBody html={bodyHtml} />
-                </div>
-
-                {item.article?.sourceNote ? (
-                  <div className="article-view-source-note">
-                    <Link2 size={18} />
-                    <div>
-                      <strong>Nguồn và ghi chú</strong>
-                      <p>{normalizeDisplayText(item.article.sourceNote)}</p>
-                    </div>
-                  </div>
-                ) : null}
-
-                {tagItems.length ? (
-                  <div className="article-view-tags">
-                    <span>
-                      <Tag size={16} />
-                      Từ khóa:
-                    </span>
-                    <div>
-                      {tagItems.map((tag) => (
-                        <span key={tag.id}>{tag.name}</span>
-                      ))}
-                    </div>
-                  </div>
-                ) : null}
-              </div>
-
-              <div className="article-view-reactions">
-                <ReactionBar content={item} />
-              </div>
-            </div>
-
-            <div className="article-view-comments">
-              <CommentsSection
-                contentId={item._id}
-                allowComments={item.allowComments}
-              />
-            </div>
-          </article>
-
-          <aside
-            className="article-view-sidebar article-popular-sidebar-shell"
-            aria-label="Bài viết xem nhiều"
-          >
-            <div className="article-view-sidebar__sticky">
-              <section className="article-popular-sidebar">
-                <header className="article-popular-sidebar__header">
-                  <div>
-                    <span>Tin đáng chú ý</span>
-                    <h2>Xem nhiều</h2>
-                  </div>
-                  <Link to="/tin-tuc">Xem tất cả</Link>
-                </header>
-
-                <div className="article-popular-sidebar__accent" />
-
-                <div className="article-popular-sidebar__list">
-                  {sidebarLoading
-                    ? Array.from({ length: 5 }).map((_, index) => (
-                        <div
-                          className="article-popular-sidebar__skeleton"
-                          key={`popular-loading-${index}`}
-                          aria-hidden="true"
-                        >
-                          <span />
-                          <div>
-                            <i />
-                            <i />
-                            <i />
-                          </div>
-                        </div>
-                      ))
-                    : visibleSidebarArticles.map((article) => {
-                        const sidebarCoverUrl = mediaUrl(article.thumbnailMediaId);
-                        const views = getViewCount(article);
-
-                        return (
-                          <Link
-                            className="article-popular-sidebar__item"
-                            to={`/tin-tuc/${article.slug}`}
-                            key={getArticleId(article)}
-                          >
-                            <div className="article-popular-sidebar__thumb">
-                              {sidebarCoverUrl ? (
-                                <img
-                                  src={sidebarCoverUrl}
-                                  alt=""
-                                  loading="lazy"
-                                />
-                              ) : (
-                                <span>
-                                  <Newspaper size={22} />
-                                </span>
-                              )}
-                            </div>
-
-                            <div className="article-popular-sidebar__copy">
-                              <span>
-                                {normalizeDisplayText(
-                                  article.primaryCategoryId?.name || 'Tin tức',
-                                )}
-                              </span>
-                              <h3>{normalizeDisplayText(article.title)}</h3>
-                              <small>
-                                <Eye size={13} />
-                                {views.toLocaleString('vi-VN')} lượt xem
-                              </small>
-                            </div>
-                          </Link>
-                        );
-                      })}
-
-                  {!sidebarLoading && !visibleSidebarArticles.length ? (
-                    <div className="article-popular-sidebar__empty">
-                      Chưa có đủ bài viết để hiển thị mục xem nhiều.
-                    </div>
-                  ) : null}
-                </div>
-              </section>
-            </div>
-          </aside>
-        </div>
-
-        {!sidebarLoading ? (
-          <section
-            className="article-view-more"
-            aria-labelledby="article-view-more-title"
-          >
-            <header className="article-view-more__header">
-              <div>
-                <span>Đọc tiếp</span>
-                <h2 id="article-view-more-title">Bài viết liên quan</h2>
-              </div>
-              <Link to="/tin-tuc">Xem tất cả tin tức</Link>
-            </header>
-
-            {relatedArticles.length ? (
-              <div className="article-view-more__grid">
-                {relatedArticles.map((article) => {
-                  const relatedCoverUrl = mediaUrl(article.thumbnailMediaId);
-                  const relatedViews = getViewCount(article);
-
-                  return (
-                    <Link
-                      className="article-view-more__card"
-                      to={`/tin-tuc/${article.slug}`}
-                      key={`related-${getArticleId(article)}`}
-                    >
-                      <div className="article-view-more__thumb">
-                        {relatedCoverUrl ? (
-                          <img
-                            src={relatedCoverUrl}
-                            alt=""
-                            loading="lazy"
-                          />
-                        ) : (
-                          <span>
-                            <Newspaper size={26} />
-                          </span>
-                        )}
-                      </div>
-
-                      <div className="article-view-more__copy">
-                        <span>
-                          {normalizeDisplayText(
-                            article.primaryCategoryId?.name || 'Tin tức',
-                          )}
-                        </span>
-                        <h3>{normalizeDisplayText(article.title)}</h3>
-                        <small>
-                          <Eye size={13} />
-                          {relatedViews.toLocaleString('vi-VN')} lượt xem
-                        </small>
-                      </div>
-                    </Link>
-                  );
-                })}
-              </div>
-            ) : (
-              <div className="article-view-more__fallback">
-                <p>
-                  Xem thêm các tin mới, quy hoạch, hạ tầng và đời sống tại Hòa Lạc.
-                </p>
-                <Link to="/tin-tuc">Khám phá tin mới</Link>
-              </div>
-            )}
-          </section>
-        ) : null}
-      </div>
-
-      {readingProgress > 0.35 ? (
-        <button
-          type="button"
-          className="article-scroll-top"
-          aria-label="Quay lên đầu bài viết"
-          onClick={() =>
-            window.scrollTo({
-              top: 0,
-              behavior: 'smooth',
-            })
-          }
-        >
-          <ChevronUp size={21} />
-        </button>
-      ) : null}
-    </section>
-  );
+  const {slug}=useParams();
+  const {user}=useAuth();
+  return <ArticleReading key={slug+':'+String(user?._id||user?.id||'guest')} slug={slug}/>;
 }

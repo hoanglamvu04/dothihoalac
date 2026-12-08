@@ -1,6 +1,163 @@
 # CHANGELOG — Nhật ký code, test và bàn giao
 
+## 2026-12-08 — NW13 integrated CI verified, Newsroom V1 code complete
+
+- Runtime candidate `2718654115ca1b542c8e6578de3cf808c2d3feee`: [Code Notes](https://github.com/hoanglamvu04/dothihoalac/actions/runs/47971106275), [frontend](https://github.com/hoanglamvu04/dothihoalac/actions/runs/47971106290), [application](https://github.com/hoanglamvu04/dothihoalac/actions/runs/47971106160) all PASS. Application jobs 4/4 PASS: frontend unit 70/70; backend 106 PASS, 1 SKIP; MongoDB E2E 31/31 and read-only audit/preflight PASS; VPS helper 7/7 and disposable Nginx archive PASS; [Chromium](https://github.com/hoanglamvu04/dothihoalac/actions/runs/47971106160/job/147157135650) all six widths PASS (7/7 Node test entries including parent); production build PASS. Largest JS chunk gzip 122707 bytes (not real CWV).
+- Docs-only handoff after verified runtime candidate. PR #93 remains draft; staging/origin/approval pending. No production deployment, DB mutation or feature enablement.
+
+
+## 2026-12-08 — NW13 mobile drawer regression
+
+- PR #93, baseline `a900e09`: Chromium 2/6 PASS, 4/6 FAIL do test click nút mở menu bị overlay che (run 47969502336, job 147151695949). Code Notes, frontend workflow, server/Mongo/Nginx và client lint/unit/build PASS.
+- Fix SiteHeader dialog semantics, focus trap/restore, Escape, desktop breakpoint cleanup; update browser acceptance to click actual close control and verify keyboard cycling/scroll unlock. Preserve all six viewports and existing assertions, no forced clicks or skips.
+- New candidate CI pending; no staging, merge or production deployment. No DB changes.
+
+
+## 2026-12-08 — NW13 archive-page accessibility assertions
+
+- Same-document skip link is not an archived navigation destination; explicitly assert archived canonical absent and preview dynamic schema absent. No skipped browser gate. CI pending.
+
+
+## 2026-12-08 — NW13 browser runner compatibility
+
+- Client CI pin Ubuntu 24.04 to resolve Playwright dependency failure on Ubuntu 26.04 (run 47969192448). Preserve six-width browser gate. CI pending.
+
+
+## 2026-12-08 — NW12 regression verified, NW13 fixture routing
+
+- NW12 regression SHA 563701a: all 3 workflow PASS, including Mongo API and live sitemap fixture. Fix browser fixture endpoint prefix and stale hook dependency; browser CI pending. No deploy.
+
+
+## 2026-12-08 — NW13 accessibility and browser acceptance
+
+- Keyboard skip link, modal focus trap/restore, reduced motion, taxonomy-aware 404. Production-build Chromium smoke with isolated mock API across six widths; no external requests; archive/noindex/image checks. CI pending, staging remains blocked.
+
+
+## 2026-12-08 — NW13 regression fixes
+
+- Update archived admin route contract/test; retain source and test Mongo authorization and transitions.
+- Fix live taxonomy slug validation; test real HTTP fixture source and fail closed on malformed taxonomy. Extend lint coverage. CI pending; no deploy.
+
+
 **Quy tắc:** nhật ký mới nhất trên cùng; không xóa lịch sử cũ; ghi link PR/commit/CI thật, không điền PASS khi chưa chạy. Mọi PR sửa code/config/workflow phải **cập nhật cùng PR file này + STATUS.md**.
+
+## 2026-12-08 — DTHL-NW12B — Newsroom-only UI
+
+- Remove legacy admin wiring, use article-only queue while preserving old source, verify footer navigation and scope ads to reading pages. CI pending; #93 draft.
+
+## 2026-12-08 — DTHL-NW12A — Dormant API and origin scope
+
+- Article-only moderation and protected historical reads; retire raw project API, legacy admin mutation endpoints and origin URLs; NW10/NW11 CI PASS, NW12 UI/CI pending, #93 draft.
+
+## 2026-12-08 — DTHL-NW11 — SEO discovery
+
+- Public sitemap projection and editorial timestamps; live taxonomy, strict split/combined count checks, optional Google News XML default OFF, preview noindex/schema, profile indexing guard, tests. PR #93 draft; no submission, deployment, or index guarantees.
+
+## 2026-12-08 — DTHL-NW10 — Editorial source and correction records
+
+- Add append-only editorial review records, permission-gated approval, public approved records only, CMS tab, regression tests. CI pending; branch on #92; no release.
+
+## 2026-12-08 — DTHL-NW07–09 — CI evidence
+
+- Full code SHA fa426c4 all CI PASS (47966515334/47966515318/47966515441), including MongoDB and Nginx. NW07 0c02797 and NW08 3e5e15f also PASS. Notes-only record; PR #92 draft, staging blocked; no merge/release. Limitations and next NW10–12 in STATUS.
+
+## 2026-12-08 — DTHL-NW09B — Newsroom desk UI
+
+- Actual status counters, schedule and pinned list, role-aware review and publication UI, fixed UTC+07 schedule, unsaved metadata guard, tests. NW08 CI PASS. PR #92 draft, no deployment.
+
+## 2026-12-08 — DTHL-NW09A — Editorial desk and workflow guard
+
+- DB-backed overview; role checks, future date validation, audit, atomic scheduler and tests. NW07 CI PASS, NW08 pending, NW09 UI pending. No role grants, migration or release.
+
+## 2026-12-08 — DTHL-NW08 — Editorial formats
+
+- Photo, video outbound links and longform presentation, verified-by-editor credit/rights attestation, real heading outline and fallback; no iframe or native video upload. Metadata validation and safe public projection, tests. CI pending, PR #92 draft.
+
+## 2026-12-08 — DTHL-NW07B — Project profiles and topic UI
+
+- Dedicated opt-in profiles and chronology; active topic links, Project Workspace controls, noindex pending NW11, no automatic project publication. Legacy project API excludes new editorial metadata. CI pending, PR #92 draft.
+
+## 2026-12-08 — DTHL-NW07A — Editorial project projection
+
+- NW06 exact 9cedc9d all CI PASS (47883346540/47883346543/47883346527). Opt-in project editorial tag + separate public summary, read-only projected endpoint, article timeline and validation, audit and Mongo tests. Old tracker API/records preserved. UI and CI pending; no release.
+
+## 2026-12-08 — DTHL-NW06B — Discovery UI and cache
+
+- Shared distinct latest/popular rails, home positive views only, article detail excludes related cards, bounded public cache/abort/refresh. Client tests; CI pending. PR #91 draft and staging blocked.
+
+## 2026-12-08 — DTHL-NW06A — Public discovery backend
+
+- Real positive-view popular lists, taxonomy-aware bounded related ranking, unknown tag fails closed, thumbnail visibility filter, new server/Mongo tests. NW04/NW05 CI PASS. NW06 UI/cache pending; PR #91 draft.
+
+## 2026-12-08 — DTHL-NW05 — Reader and attribution
+
+- New reading layout, source, Vietnam timestamps, tags, cover and comments/share preserved; preview private/noindex/no tracking, public detail excludes CMS connector fields and views do not modify updatedAt. Tests added, CI pending. PR #91 draft, no release.
+
+## 2026-12-08 — DTHL-NW04 — Editorial listing and area
+
+- Shared article-only listing with URL filters, real taxonomy, local date, canonical and pagination, consistent media fallback and flat responsive design. Tests added; dependent development branch from #90, CI pending. No staging or release.
+
+## 2026-12-08 — DTHL-NW02/NW03 — CI evidence
+
+- NW02 b8008f4 all CI PASS (47879417562/47879417613/47879417648). NW03 471a0a7 all CI PASS (47879750326/47879750250/47879750239), including MongoDB and Nginx. Notes-only evidence record; PR #90 draft, staging blocked; do not merge before NW01 gate.
+
+## 2026-12-08 — DTHL-NW03 — Static editorial homepage
+
+- PR #90 draft. Article-only bounded feed; recent CMS-featured lead, two supporting stories, distinct chronological list and topic blocks from real taxonomy. Global dedupe by ID/slug, labeled image fallback, responsive dedicated styles and no home ad slots. Tests added; CI pending; no production/staging acceptance.
+
+## 2026-12-08 — DTHL-NW02 — Editorial taxonomy and navigation
+
+- NW01 final 295294a PASS 47878252681/47878252863/47878252690; staging blocked. Dependent draft branch NW02/03, no release. Active real taxonomy order, shared desktop/mobile/drawer and listing links, no new DB slugs; preserve search/auth and old modules dormant. Tests added; CI pending.
+
+## 2026-12-08 — DTHL-NW01C.3 — Final sitemap and deployment guard
+
+- C.2 SHA d4e5ad0 all CI PASS (47877897413/47877897639/47877897442), including actual disposable Nginx. B.2d2 also PASS. Tighten live sitemap validation, align initial SEO/robots, require manual workflow origin gate before backend restart and full smoke after deployment. New CI pending; production not touched. Staging still blocked.
+
+## 2026-12-08 — DTHL-NW01C.2 — Real HTTP archive gate
+
+- Nginx include returns 410 for archive prefixes/static slugs; test disposable Nginx and read-only stage smoke; remove canonical/OG/schema on retired pages. B.2d1 CI PASS 47877255319/47877255327/47877255306. Final commit CI pending, actual staging blocked (no SSH/staging URL). No merge/deploy or DB changes.
+
+## 2026-12-08 — DTHL-NW01B.2d2 — Taxonomy and editorial contact
+
+- Article-only category scope and counts, editorial contact form/API, preserved CRM/data. Regression Mongo and unit tests. C.2 origin/staging still open; CI pending.
+
+## 2026-12-08 — DTHL-NW01B.2d1 — Public CMS links and banners
+
+- Scope banner public/metrics, strip legacy internal hrefs at public API/rendering, preserve original CMS data. Tests added; B.2c CI PASS, new CI pending.
+
+## 2026-12-08 — DTHL-NW01B.2c — Saved search / notification / account boundary
+
+- Article-only saved-search HTTP, notification scope theo target thật và ownership (list/count/mutations), my posts article-only, mixed report/activity lists dormant; legacy source và dữ liệu giữ nguyên. Regression Mongo fixtures bài viết + kiểm thử legacy denial/retention; CI mới chưa xác minh.
+- B.2b SHA 9d8325d PASS 47796446190/47796446185/47796446183. B.2a CI hoàn tất PASS. Còn contact/banner/taxonomy/HTML và staging/HTTP.
+
+## 2026-12-07 — DTHL-NW01B.2b — Scheduler and private list cache
+
+- Dừng expiration legacy, article-only publish/alert runtime, giữ job code và cờ env. Tách cache bookmark khỏi global list, no-store; unmount follows và marketplace listings account. Thêm regression tests worker. Không thay dữ liệu production.
+- CI B.2a frontend/notes và server/client/VPS helper PASS; Mongo đang chạy lúc ghi. Còn các endpoint dùng chung và staging/HTTP; PR #89 draft.
+
+## 2026-12-07 — DTHL-NW01B.2a — Article interaction boundary
+
+- Guard public interactions theo article + visibility/status, cả comment target và ID direct, giữ quyền hiện có. Khôi phục saved articles với query lọc trước pagination, không lộ bodyText; giữ bản ghi legacy. Thêm Mongo E2E negative/positive. CI mới chưa xác minh.
+- C.1 SHA 7ec8e3c CI 47788777701/47788777687/47788777869 PASS. Còn worker/account/notification/lead/banner/taxonomy và staging/HTTP; chưa release.
+
+## 2026-12-07 — DTHL-NW01C.1 — Sitemap news-only
+
+- Gỡ URL và API fetch legacy khỏi sitemap; giữ ba split XML rỗng để ghi đè file cũ, thêm validator kiểm tra từng file và test stale split. Static sitemap chỉ còn các trang tin/chính sách hợp lệ.
+- CI B.1 tại `9380861` PASS: frontend 47788362574, application 47788362559, notes 47788362671. Chưa xác minh commit sitemap mới. Shared APIs và staging/HTTP gate vẫn mở; PR #89 draft.
+
+## 2026-12-07 — DTHL-NW01B.1 — Direct API and discovery isolation
+
+- Unmount 4 legacy routers và public profile, server search/suggest/article home-feed/slug allowlist; giữ service/DB cũ. Bổ sung test public contract + giữ assertions nội bộ E2E legacy search/related; chưa có CI ở thời điểm ghi.
+- NW01 vẫn IN_PROGRESS. Còn shared API/cache/worker/contact/banner/taxonomy và SEO/HTTP. Không merge/deploy bán phần.
+
+## 2026-12-07 — DTHL-NW01A.2 — Account/link boundary
+
+- Giữ code cũ, bỏ route account hỗn hợp khỏi app cho tới khi có article-only policy; giữ tài khoản/bảo mật và thông báo, sửa liên kết tác giả/404/news tip/notification. Test newsroomScope chưa chạy. PR #89 draft, còn gate NW01B/C.
+
+## 2026-12-07 — DTHL-NW01A.1 — Gỡ public routes, home/area/rail news-only
+
+- Branch `feat/dthl-nw01-newsroom-isolation-20261207` từ `5c4b1b442d551574035c5768b43331c3362d578b`: gỡ wiring legacy public, thêm newsroomScope, news-only home/area/rail; chuyển search về article listing; bỏ composer/nav quảng bá module legacy. Giữ source/data cũ.
+- Chưa nghiệm thu CI. Đây là increment đầu, chưa merge/deploy; còn account/404/byline/notification/contact/static/banner, backend/API, sitemap/HTTP/staging. Không phát hành bán phần.
 
 ## 2026-12-07 — DTHL-NW00 — Chốt NEWSROOM V1 và kiểm kê legacy
 

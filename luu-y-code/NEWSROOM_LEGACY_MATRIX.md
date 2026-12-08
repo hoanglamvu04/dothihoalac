@@ -71,3 +71,15 @@ Không xóa file page. URL legacy không được match một route hiển thị
 | Release | Staging direct URL + HTTP + quyền + sitemap có bằng chứng; production chỉ sau duyệt, không đánh dấu PASS sớm |
 
 NW01 có thể chia các commit nhỏ nhưng không được phát hành từng phần gây dangling link hoặc public leak. Tài liệu audit này chưa phải bằng chứng đã ngừng công khai.
+
+## F. NW01A.1 — 07/12/2026
+
+Đã sửa App/public shell, nav/header/footer, news-only Home/Area/rail và search URL trên branch feat/dthl-nw01-newsroom-isolation-20261207. File legacy giữ nguyên. Chưa có CI hoặc nghiệm thu browser. Account/byline/404/notification/contact/CMS/banner, API, sitemap và HTTP vẫn cần hoàn thiện trước merge/release.
+
+## G. NW01 acceptance implementation — 08/12/2026
+
+PR #89: source/API/SEO isolation, shared interactions, article-only bookmarks/notification/saved-search/runtime jobs, taxonomy/contact/banner and render-only CMS link filtering đã có code. Nginx server-context include tại deploy/nginx/newsroom-archive.inc; test regex + disposable Nginx + origin smoke tại scripts/check-newsroom-origin.mjs. HTTP gate kiểm tra 404/410 thực sự, không chỉ React fallback. Không đổi production Nginx tự động. CI đúng SHA và staging còn phải xác minh; media gốc (Cloudinary) và private account own-media quyền hiện hành giữ nguyên, không tuyên bố URL asset đã bị khóa. Tài khoản mixed activity/report/listing UI/API dormant, report article creation và admin lịch sử vẫn giữ.
+
+## NW12 delta — 08/12/2026
+
+Legacy admin UI paths `/quan-tri/cong-dong`, `/quan-tri/nha-dat`, `/quan-tri/viec-lam` join origin 410 policy. UI removal in NW12B. Legacy admin content list/detail retained under pre-existing RBAC for historical access only; old mutations and generic nonarticle moderation closed. `/api/v1/projects` retired (raw tracker); `/api/v1/editorial-projects` is opt-in public allowlist, admin projects unchanged. CRM/leads, ads management, historical reports/comments remain protected. Test actual origin before release.

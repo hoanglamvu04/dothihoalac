@@ -47,20 +47,6 @@ router.get(
   requireManagedContentPermission,
   asyncHandler(controller.detail),
 );
-router.patch(
-  '/contents/:type/:id',
-  requireManagedContentPermission,
-  asyncHandler(controller.update),
-);
-router.patch(
-  '/contents/:type/:id/status',
-  requireManagedContentPermission,
-  asyncHandler(controller.setStatus),
-);
-router.delete(
-  '/contents/:type/:id',
-  requireManagedContentPermission,
-  asyncHandler(controller.remove),
-);
+// NW12: legacy records remain readable by existing authorized staff; no mutation routes are mounted.
 
 export default router;

@@ -3,8 +3,6 @@ Allow: /
 Disallow: /quan-tri
 Disallow: /admin
 Disallow: /tai-khoan
-Disallow: /studio
-Disallow: /dang-bai
 Disallow: /dang-nhap
 Disallow: /dang-ky
 Disallow: /quen-mat-khau
@@ -12,5 +10,6 @@ Disallow: /dat-lai-mat-khau
 Disallow: /xac-thuc-email
 Disallow: /xac-thuc-so-dien-thoai
 Disallow: /tim-kiem
+Disallow: /gui-tin
 
 Sitemap: https://dothihoalac.vn/sitemap.xml

@@ -6,6 +6,7 @@ import { normalizeSearchQuery } from '../../utils/vietnameseSearch.js';
 
 export const SAVED_SEARCH_TYPES = new Set(['all', 'article', 'community', 'property', 'job']);
 const MAX_SAVED_SEARCHES = 20;
+const newsScope = articleOnly => articleOnly ? { contentType: { $in: ['article', 'all'] } } : {};
 
 export function parseSavedSearchInput(input = {}) {
   if (!input || typeof input !== 'object' || Array.isArray(input)) {
@@ -40,16 +41,19 @@ async function resolveArea(input) {
   return area;
 }
 
-export async function listSavedSearches(userId) {
-  return SavedSearch.find({ userId })
+export async function listSavedSearches(userId, { articleOnly = false } = {}) {
+  return SavedSearch.find({ userId, ...newsScope(articleOnly) })
     .select('-lastScannedContentId')
     .sort({ createdAt: -1 })
     .limit(MAX_SAVED_SEARCHES)
     .lean();
 }
 
-export async function createSavedSearch(userId, input) {
+export async function createSavedSearch(userId, input, { articleOnly = false } = {}) {
   const parsed = parseSavedSearchInput(input);
+  if (articleOnly && !['article', 'all'].includes(parsed.contentType)) {
+    throw new ApiError(404, 'Loại nội dung không còn công khai.', 'NEWSROOM_ARCHIVED_TYPE');
+  }
   const area = await resolveArea(parsed.area);
   const key = {
     userId,
@@ -91,12 +95,12 @@ export async function createSavedSearch(userId, input) {
   }
 }
 
-export async function setSavedSearchActive(userId, id, active) {
+export async function setSavedSearchActive(userId, id, active, { articleOnly = false } = {}) {
   if (!mongoose.isValidObjectId(id) || typeof active !== 'boolean') {
     throw new ApiError(422, 'Yêu cầu không hợp lệ.', 'SAVED_SEARCH_INVALID');
   }
   const search = await SavedSearch.findOneAndUpdate(
-    { _id: id, userId },
+    { _id: id, userId, ...newsScope(articleOnly) },
     {
       $set: {
         isActive: active,
@@ -116,11 +120,11 @@ export async function setSavedSearchActive(userId, id, active) {
   return search;
 }
 
-export async function deleteSavedSearch(userId, id) {
+export async function deleteSavedSearch(userId, id, { articleOnly = false } = {}) {
   if (!mongoose.isValidObjectId(id)) {
     throw new ApiError(422, 'Mã tìm kiếm không hợp lệ.', 'SAVED_SEARCH_INVALID');
   }
-  const removed = await SavedSearch.findOneAndDelete({ _id: id, userId });
+  const removed = await SavedSearch.findOneAndDelete({ _id: id, userId, ...newsScope(articleOnly) });
   if (!removed) throw new ApiError(404, 'Không tìm thấy tìm kiếm đã lưu.', 'SAVED_SEARCH_NOT_FOUND');
   return { deleted: true, id };
 }

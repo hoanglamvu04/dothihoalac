@@ -3,6 +3,8 @@ import {
   useMemo,
 } from 'react';
 import DOMPurify from 'dompurify';
+import { isArchivedInternalHref } from '../../utils/newsroomScope.mjs';
+import { headingOutline } from '../../utils/newsroomPresentation.mjs';
 
 function removeLegacyAutoCaptions(html = '') {
   return String(html).replace(
@@ -49,8 +51,8 @@ function isManualCaptionParagraph(paragraph) {
   });
 }
 
-function normalizeArticleMarkup(html = '') {
-  if (typeof DOMParser === 'undefined') return html;
+function normalizeArticleMarkup(html = '', withOutline = false) {
+  if (typeof DOMParser === 'undefined') return {html,outline:[]};
 
   const document = new DOMParser().parseFromString(
     `<div data-article-root="true">${html}</div>`,
@@ -58,7 +60,16 @@ function normalizeArticleMarkup(html = '') {
   );
   const root = document.querySelector('[data-article-root="true"]');
 
-  if (!root) return html;
+  if (!root) return {html,outline:[]};
+
+  const base = typeof window === 'undefined' ? '/' : window.location.href;
+  root.querySelectorAll('a[href]').forEach(anchor => {
+    if (isArchivedInternalHref(anchor.getAttribute('href'), base)) {
+      anchor.removeAttribute('href');
+      anchor.removeAttribute('target');
+      anchor.removeAttribute('rel');
+    }
+  });
 
   /*
    * URL importer dùng marker figure không có <img> để ghi nhận rằng
@@ -95,10 +106,13 @@ function normalizeArticleMarkup(html = '') {
     }
   });
 
-  return root.innerHTML;
+  const headingNodes = withOutline ? Array.from(root.querySelectorAll('h2,h3')) : [];
+  const outline=headingOutline(headingNodes.map(node=>({label:node.textContent,level:node.tagName==='H3'?3:2})));
+  outline.forEach(entry=>headingNodes[entry.index].id=entry.id);
+  return {html:root.innerHTML,outline};
 }
 
-function ArticleBody({ html }) {
+function ArticleBody({ html, withOutline = false, readerMode = false }) {
   const sanitizedHtml = useMemo(() => {
     const normalizedHtml = removeLegacyAutoCaptions(
       String(html || '').normalize('NFC'),
@@ -116,16 +130,22 @@ function ArticleBody({ html }) {
       ],
     });
 
-    return normalizeArticleMarkup(sanitized);
-  }, [html]);
+    return normalizeArticleMarkup(sanitized,withOutline);
+  }, [html,withOutline]);
+  const showMissingImage=event=>{
+    const image=event.target;
+    if(!readerMode||image?.tagName!=='IMG'||image.dataset.nrFailed)return;
+    image.dataset.nrFailed='true';image.hidden=true;
+    const fallback=image.ownerDocument.createElement('span');
+    fallback.className='nr-inline-image-fallback';fallback.textContent='Ảnh hiện không tải được';
+    image.insertAdjacentElement('afterend',fallback);
+  };
 
   return (
-    <div
-      className="article-body article-body--editor-fidelity"
-      dangerouslySetInnerHTML={{
-        __html: sanitizedHtml,
-      }}
-    />
+    <>
+      {withOutline&&sanitizedHtml.outline.length>1?<nav className="nr-longform-outline" aria-label="Mục lục bài viết"><strong>Nội dung chính</strong><ol>{sanitizedHtml.outline.map(entry=><li key={entry.id} className={entry.level===3?'nr-outline-sub':''}><a href={'#'+entry.id}>{entry.label}</a></li>)}</ol></nav>:null}
+      <div className="article-body article-body--editor-fidelity" onErrorCapture={readerMode?showMissingImage:undefined} dangerouslySetInnerHTML={{__html:sanitizedHtml.html}}/>
+    </>
   );
 }
 

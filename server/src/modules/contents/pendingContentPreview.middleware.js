@@ -70,6 +70,8 @@ export function servePendingContentPreview(contentType) {
 
     if (!detail) return next();
 
+    res.set('Cache-Control', 'private, no-store');
+    res.set('X-Robots-Tag', 'noindex, nofollow');
     return sendSuccess(res, {
       data: {
         ...content,

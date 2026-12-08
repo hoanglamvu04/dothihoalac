@@ -26,14 +26,18 @@ import MediaUploader from '../../components/forms/MediaUploader';
 import ArticleBody from '../../components/content/ArticleBody';
 import ArticleQualityPanel from './ArticleQualityPanel';
 import ArticleRevisionPanel from './ArticleRevisionPanel';
+import EditorialRecordsPanel from './EditorialRecordsPanel';
 import ContentImage from '../../components/content/ContentImage';
 import { LoadingBlock } from '../../components/common/Loading';
 import { adminApi } from '../../api/admin.api';
 import { importArticleUrl } from '../../api/articleImport.api';
 import { apiErrorMessage } from '../../api/http';
 import { useToast } from '../../context/ToastContext';
+import { useAuth } from '../../context/AuthContext';
+import { editorialPermissions,editorialStatusAllowed,vietnamScheduleInput,vietnamScheduleIso } from '../../utils/newsroomWorkflow.mjs';
 import { CONTENT_STATUS } from '../../utils/constants';
 import { formatDateTime } from '../../utils/formatters';
+import { PRESENTATION_OPTIONS,canonicalEditorialVideo } from '../../utils/newsroomPresentation.mjs';
 
 import './ArticleWorkspacePage.css';
 import './ArticleEditorPanels.css';
@@ -50,6 +54,8 @@ const ARTICLE_TYPES = [
 const WORKFLOW_STATUSES = [
   ['draft', 'Bản nháp'],
   ['pending_review', 'Chờ duyệt'],
+  ['needs_revision', 'Yêu cầu sửa'],
+  ['rejected', 'Từ chối'],
   ['approved', 'Đã duyệt'],
   ['scheduled', 'Lên lịch'],
 ];
@@ -58,6 +64,7 @@ const TABS = [
   ['content', 'Nội dung', FileText],
   ['taxonomy', 'Phân loại & SEO', Settings2],
   ['publish', 'Xuất bản', ShieldCheck],
+  ['sources', 'Nguồn & đính chính', ShieldCheck],
   ['history', 'Phiên bản', History],
 ];
 
@@ -65,17 +72,10 @@ function idOf(value) {
   return value?._id || value?.id || value || null;
 }
 
-function localDateTime(value) {
-  if (!value) return '';
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return '';
-  const shifted = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
-  return shifted.toISOString().slice(0, 16);
-}
-
 function formFromItem(item) {
   return {
     articleType: item?.article?.articleType || 'news',
+    presentation: {format:item?.article?.presentation?.format||'standard',credit:item?.article?.presentation?.credit||'',rightsConfirmed:item?.article?.presentation?.rightsConfirmed===true,videoUrl:item?.article?.presentation?.videoUrl||''},
     primaryCategoryId: idOf(item?.primaryCategoryId),
     primaryAreaId: idOf(item?.primaryAreaId),
     tagIds: Array.isArray(item?.tagIds) ? item.tagIds.map(idOf).filter(Boolean) : [],
@@ -84,7 +84,7 @@ function formFromItem(item) {
     isFeatured: Boolean(item?.isFeatured),
     isSponsored: Boolean(item?.isSponsored),
     status: item?.status || 'draft',
-    scheduledAt: localDateTime(item?.scheduledAt),
+    scheduledAt: vietnamScheduleInput(item?.scheduledAt),
     sourceNote: item?.article?.sourceNote || '',
     coverMode: item?.article?.coverMode || 'first_doc_image',
     thumbnailMediaId: idOf(item?.thumbnailMediaId),
@@ -93,6 +93,8 @@ function formFromItem(item) {
 
 export default function ArticleWorkspacePage() {
   const { id } = useParams();
+  const {user}=useAuth();
+  const permission=editorialPermissions(user);
   const toast = useToast();
   const [item, setItem] = useState(null);
   const [form, setForm] = useState(null);
@@ -130,6 +132,11 @@ export default function ArticleWorkspacePage() {
   const importedSourceUrl = item?.article?.sourceCanonicalUrl || item?.article?.sourceUrl || '';
   const publicUrl = item?.slug ? `/tin-tuc/${encodeURIComponent(item.slug)}` : '';
   const published = item?.status === 'published';
+  const live=['scheduled','published'].includes(item?.status);
+  const dirty=Boolean(item&&form&&JSON.stringify(form)!==JSON.stringify(formFromItem(item)));
+  const mayPublish=permission.publish&&permission.sync;
+  const mayChangeLive=!live||permission.publish;
+  const statusAllowed=value=>editorialStatusAllowed(value,item?.status,permission);
   const customCoverId = form?.coverMode === 'custom' ? idOf(coverMedia) || form?.thumbnailMediaId : null;
 
   const restoreCustomCover = async (nextItem) => {
@@ -143,7 +150,7 @@ export default function ArticleWorkspacePage() {
   };
 
   const ensureDocs = async () => {
-    if (busy) return;
+    if (busy||!permission.sync) return;
     setBusy('ensure');
     try {
       const result = await adminApi.ensureGoogleDoc(id);
@@ -158,7 +165,8 @@ export default function ArticleWorkspacePage() {
   };
 
   const syncDocs = async () => {
-    if (busy) return;
+    if (busy||!permission.sync) return;
+    if(dirty){toast.error('Hãy lưu thiết lập đang sửa trước khi đồng bộ.');return;}
     setBusy('sync');
     try {
       const synced = await adminApi.syncGoogleDoc(id);
@@ -181,7 +189,7 @@ export default function ArticleWorkspacePage() {
   };
 
   const recreateCleanImport = async () => {
-    if (busy || !importedSourceUrl) return;
+    if (busy || !importedSourceUrl || !permission.create) return;
     const accepted = window.confirm(
       'Tạo một bản nháp mới từ URL nguồn và thử tải lại ảnh? Bài viết cùng Google Docs hiện tại sẽ được GIỮ NGUYÊN. Hãy soát nội dung, ảnh và quyền sử dụng trước khi xuất bản bản mới.',
     );
@@ -221,11 +229,13 @@ export default function ArticleWorkspacePage() {
 
   const saveMetadata = async (event) => {
     event?.preventDefault?.();
-    if (!form || busy) return;
-
-    if (form.status === 'scheduled' && !form.scheduledAt) {
-      toast.error('Hãy chọn thời gian xuất bản cho bài lên lịch.');
-      return;
+    if (!form || busy || !permission.metadata) return;
+    const changedStatus=form.status!==item.status;
+    const changedSchedule=form.status==='scheduled'&&form.scheduledAt!==vietnamScheduleInput(item.scheduledAt);
+    if(!statusAllowed(form.status)){toast.error('Bạn không có quyền đổi trạng thái này.');return;}
+    const schedule=vietnamScheduleIso(form.scheduledAt);
+    if ((changedStatus||changedSchedule)&&form.status==='scheduled'&&(!permission.publish||!schedule||Date.parse(schedule)<=Date.now())) {
+      toast.error('Hãy chọn thời gian đăng trong tương lai theo giờ Việt Nam bằng tài khoản có quyền xuất bản.');return;
     }
 
     if (form.coverMode === 'custom' && !customCoverId) {
@@ -233,10 +243,18 @@ export default function ArticleWorkspacePage() {
       return;
     }
 
+    const presentation=form.presentation;
+    if (['photo','video'].includes(presentation.format)&&(!presentation.credit.trim()||!presentation.rightsConfirmed)) {
+      toast.error('Hãy ghi nguồn và xác nhận quyền sử dụng ảnh/video.');return;
+    }
+    if (presentation.format==='video'&&!canonicalEditorialVideo(presentation.videoUrl)) {
+      toast.error('Hãy nhập liên kết video YouTube hoặc Vimeo hợp lệ.');return;
+    }
     setBusy('save');
     try {
       const updated = await adminApi.updateArticleMetadata(id, {
         articleType: form.articleType,
+        presentation:{...presentation,videoUrl:presentation.format==='video'?canonicalEditorialVideo(presentation.videoUrl):''},
         primaryCategoryId: idOf(form.primaryCategoryId),
         primaryAreaId: idOf(form.primaryAreaId),
         tagIds: form.tagIds.map(idOf).filter(Boolean),
@@ -244,8 +262,7 @@ export default function ArticleWorkspacePage() {
         allowComments: Boolean(form.allowComments),
         isFeatured: Boolean(form.isFeatured),
         isSponsored: Boolean(form.isSponsored),
-        status: published ? 'published' : form.status,
-        scheduledAt: form.status === 'scheduled' ? form.scheduledAt : null,
+        ...((changedStatus||changedSchedule)&&!published?{status:form.status,...(form.status==='scheduled'?{scheduledAt:schedule}:{})}:{}),
         sourceNote: form.sourceNote.trim(),
         coverMode: form.coverMode,
         ...(form.coverMode === 'custom' ? { thumbnailMediaId: customCoverId } : {}),
@@ -263,7 +280,8 @@ export default function ArticleWorkspacePage() {
   };
 
   const publish = async () => {
-    if (busy) return;
+    if (busy||!mayPublish) return;
+    if(dirty){toast.error('Hãy lưu thiết lập đang sửa trước khi xuất bản.');return;}
 
     const accepted = window.confirm(
       published
@@ -336,13 +354,14 @@ export default function ArticleWorkspacePage() {
               <ExternalLink size={15} /> Xem bài ↗
             </a>
           ) : null}
-          <button type="button" className="admin-primary" disabled={Boolean(busy)} onClick={publish}>
+          {mayPublish?<button type="button" className="admin-primary" disabled={Boolean(busy)||dirty} onClick={publish}>
             <Send size={15} />
             {busy === 'publish' ? 'Đang xử lý…' : published ? 'Đồng bộ & cập nhật' : 'Đồng bộ & xuất bản'}
-          </button>
+          </button>:null}
         </div>
       </header>
 
+      <div className="newsroom-editorial-notice" role="status">{dirty?"Có thiết lập chưa lưu. Lưu trước khi đồng bộ/xuất bản.":mayPublish?"Bạn có quyền xuất bản; kiểm tra chất lượng và nguồn trước khi đăng.":permission.approve?"Bạn có quyền duyệt và trả bài, không có quyền xuất bản.":permission.metadata?"Bạn có quyền biên tập và gửi bài chờ duyệt.":"Chế độ xem; không có quyền sửa metadata."}</div>
       <nav className="article-workspace-tabs" aria-label="Khu vực Article Workspace">
         {TABS.map(([value, label, Icon]) => (
           <button
@@ -454,7 +473,7 @@ export default function ArticleWorkspacePage() {
                 </select>
               </FormField>
               <FormField label="Quyền xem">
-                <select value={form.visibility} onChange={(event) => apply('visibility', event.target.value)}>
+                <select disabled={!mayChangeLive||!permission.metadata} value={form.visibility} onChange={(event) => apply('visibility', event.target.value)}>
                   <option value="public">Công khai</option>
                   <option value="members">Chỉ thành viên</option>
                   <option value="private">Riêng tư</option>
@@ -462,6 +481,13 @@ export default function ArticleWorkspacePage() {
               </FormField>
             </div>
 
+            <fieldset className="editorial-presentation-fields"><legend>Trình bày ảnh, video & longform</legend>
+              <FormField label="Định dạng trình bày"><select value={form.presentation.format} onChange={event=>apply('presentation',{...form.presentation,format:event.target.value})}>{PRESENTATION_OPTIONS.map(([value,label])=><option key={value} value={value}>{label}</option>)}</select></FormField>
+              {form.presentation.format==='video'?<FormField label="Liên kết video YouTube/Vimeo (công khai)"><input type="url" maxLength={2000} value={form.presentation.videoUrl} onChange={event=>apply('presentation',{...form.presentation,videoUrl:event.target.value})}/></FormField>:null}
+              <FormField label="Nguồn / credit ảnh, video"><textarea rows={2} maxLength={500} value={form.presentation.credit} onChange={event=>apply('presentation',{...form.presentation,credit:event.target.value})}/></FormField>
+              <label><input type="checkbox" checked={form.presentation.rightsConfirmed} onChange={event=>apply('presentation',{...form.presentation,rightsConfirmed:event.target.checked})}/> Tôi đã kiểm tra quyền sử dụng media và ghi nguồn chính xác.</label>
+              <p>Giữ ảnh và chú thích trong Google Docs; video là liên kết mở tại nguồn, không tự tải trình phát bên thứ ba. Longform tạo mục lục từ Heading 2–3 thực tế.</p>
+            </fieldset>
             <TaxonomyFields
               scope="article"
               categoryId={form.primaryCategoryId}
@@ -513,7 +539,7 @@ export default function ArticleWorkspacePage() {
           </aside>
 
           <footer className="article-workspace-savebar">
-            <button type="submit" className="admin-primary" disabled={Boolean(busy)}>
+            <button type="submit" className="admin-primary" disabled={Boolean(busy)||!permission.metadata}>
               <Save size={15} /> {busy === 'save' ? 'Đang lưu…' : 'Lưu phân loại & SEO'}
             </button>
           </footer>
@@ -537,21 +563,22 @@ export default function ArticleWorkspacePage() {
               {published ? (
                 <select disabled value="published"><option value="published">Đã xuất bản</option></select>
               ) : (
-                <select value={form.status} onChange={(event) => apply('status', event.target.value)}>
-                  {WORKFLOW_STATUSES.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+                <select disabled={!permission.metadata||!mayChangeLive} value={form.status} onChange={(event) => apply('status', event.target.value)}>
+                  {WORKFLOW_STATUSES.filter(([value])=>statusAllowed(value)).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+                  {!WORKFLOW_STATUSES.some(([value])=>value===form.status)?<option value={form.status}>{CONTENT_STATUS[form.status]||form.status}</option>:null}
                 </select>
               )}
             </FormField>
 
             {form.status === 'scheduled' ? (
-              <FormField label="Thời gian đăng" required>
-                <input type="datetime-local" value={form.scheduledAt} onChange={(event) => apply('scheduledAt', event.target.value)} />
+              <FormField label="Thời gian đăng (UTC+07, giờ Việt Nam)" required>
+                <input type="datetime-local" disabled={!permission.publish} value={form.scheduledAt} onChange={(event) => apply('scheduledAt', event.target.value)} />
               </FormField>
             ) : null}
 
             <div className="article-workspace-checks">
               <label><input type="checkbox" checked={form.allowComments} onChange={(event) => apply('allowComments', event.target.checked)} /> Cho phép bình luận</label>
-              <label><input type="checkbox" checked={form.isFeatured} onChange={(event) => apply('isFeatured', event.target.checked)} /> Bài nổi bật</label>
+              <label><input type="checkbox" disabled={!mayChangeLive||!permission.metadata} checked={form.isFeatured} onChange={(event) => apply('isFeatured', event.target.checked)} /> Bài nổi bật</label>
               <label><input type="checkbox" checked={form.isSponsored} onChange={(event) => apply('isSponsored', event.target.checked)} /> Nội dung tài trợ</label>
             </div>
           </section>
@@ -561,7 +588,7 @@ export default function ArticleWorkspacePage() {
               <CheckCircle2 size={19} />
               <div>
                 <h2>Nguồn & ghi chú</h2>
-                <p>Dành cho ban biên tập, không hiển thị trong thân bài.</p>
+                <p>Nguồn và ghi chú công khai ở cuối bài; không nhập thông tin nội bộ hoặc bí mật.</p>
               </div>
             </div>
             <FormField label="Nguồn / ghi chú biên tập">
@@ -570,17 +597,18 @@ export default function ArticleWorkspacePage() {
           </aside>
 
           <footer className="article-workspace-savebar">
-            <button type="submit" className="admin-secondary" disabled={Boolean(busy)}>
+            <button type="submit" className="admin-secondary" disabled={Boolean(busy)||!permission.metadata}>
               <Save size={15} /> {busy === 'save' ? 'Đang lưu…' : 'Lưu thiết lập'}
             </button>
-            <button type="button" className="admin-primary" disabled={Boolean(busy)} onClick={publish}>
+            {mayPublish?<button type="button" className="admin-primary" disabled={Boolean(busy)||dirty} onClick={publish}>
               <Send size={15} /> {published ? 'Đồng bộ & cập nhật' : 'Đồng bộ & xuất bản'}
-            </button>
+            </button>:null}
           </footer>
           </form>
         </>
       ) : null}
 
+      {tab === 'sources'?<EditorialRecordsPanel key={id} id={id} published={published&&item.visibility==='public'} permission={permission}/>:null}
       {tab === 'history' ? (
         <ArticleRevisionPanel
           articleId={id}

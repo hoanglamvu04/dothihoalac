@@ -7,19 +7,21 @@
 | ID | Đợt | Trạng thái | Điều kiện hoàn thành |
 | --- | --- | --- | --- |
 | DTHL-NW00 | Chốt định hướng, audit hiện trạng, lập tài liệu | CODE_DONE (docs only) | Tài liệu nguồn chuẩn, matrix route/API/SEO, roadmap, handoff; kiểm chứng commit merge |
-| DTHL-NW01 | Cô lập legacy và kiến trúc công khai news-only | TODO / P0 | Contract phạm vi, gỡ route/import/link, thu hẹp home/search/public API/cache/alert, sitemap/HTTP, bảo tồn code/DB; test ma trận; không phát hành bán phần |
-| DTHL-NW02 | Taxonomy và header/navigation | TODO | Mapping category thật, menu chuyên mục, mobile news nav, search, giữ auth |
-| DTHL-NW03 | Trang chủ newsroom | TODO | Lead story, dòng mới nhất, section tin, chống trùng, fallback, không quảng bá dịch vụ |
-| DTHL-NW04 | Trang danh sách/chuyên mục/khu vực tin | TODO | Article-only, lọc/pagination, canonical, mobile |
-| DTHL-NW05 | Chi tiết bài viết | TODO | Đọc tốt, sapo, tác giả/nguồn, timestamp, caption, related |
-| DTHL-NW06 | Mới nhất/đọc nhiều/liên quan | TODO | Dữ liệu thật, cache, relevance, không số liệu giả |
-| DTHL-NW07 | Hồ sơ chủ đề và dự án | TODO | Tập hợp bài, timeline, taxonomy, editorial links |
-| DTHL-NW08 | Ảnh/video/longform | TODO | Quyền sử dụng, caption, lazyload, layout |
-| DTHL-NW09 | Bàn biên tập/CMS | TODO | Review hiện có, editorial workflow, ghim, lịch xuất bản, RBAC, audit |
-| DTHL-NW10 | Nguồn tin và đính chính | TODO | Attribution, xác minh nguồn, lịch sử cập nhật, approval |
-| DTHL-NW11 | SEO & discovery tin | TODO | Sitemap/news structured data, canonical, indexability; điều kiện pháp lý/nguồn và Google News nếu phù hợp |
-| DTHL-NW12 | Tinh gọn tiện ích và module dormant | TODO | Review lần cuối external links, account/admin scope, archive không bị đưa lại public; không xóa dữ liệu |
-| DTHL-NW13 | Performance/mobile/accessibility/acceptance | TODO | Kiểm tra đầy đủ UI/API/SEO, regression, staging, release gates, rollback |
+| DTHL-NW01 | Cô lập legacy và kiến trúc công khai news-only | CODE_DONE / CI_PASS (295294a) / STAGING_BLOCKED (PR #89 draft) | Contract phạm vi, gỡ route/import/link, thu hẹp home/search/public API/cache/alert, sitemap/HTTP, bảo tồn code/DB; test ma trận; không phát hành bán phần |
+| DTHL-NW02 | Taxonomy và header/navigation | CODE_DONE / CI_PASS (471a0a7) / STAGING_BLOCKED (PR #90 draft) | Mapping category thật, menu chuyên mục, mobile news nav, search, giữ auth |
+| DTHL-NW03 | Trang chủ newsroom | CODE_DONE / CI_PASS (471a0a7) / STAGING_BLOCKED (PR #90 draft) | Lead story, dòng mới nhất, section tin, chống trùng, fallback, không quảng bá dịch vụ |
+| DTHL-NW04 | Trang danh sách/chuyên mục/khu vực tin | CODE_DONE / CI_PASS (32f7764) / STAGING_BLOCKED (PR #91 draft) | Article-only, lọc/pagination, canonical, mobile |
+| DTHL-NW05 | Chi tiết bài viết | CODE_DONE / CI_PASS (f234c4b) / STAGING_BLOCKED (PR #91 draft) | Đọc tốt, sapo, tác giả/nguồn, timestamp, caption, related |
+| DTHL-NW06 | Mới nhất/đọc nhiều/liên quan | CODE_DONE / CI_PASS (9cedc9d) / STAGING_BLOCKED (PR #91 draft) | Dữ liệu thật, cache, relevance, không số liệu giả |
+| DTHL-NW07 | Hồ sơ chủ đề và dự án | CODE_DONE / CI_PASS (0c02797) / STAGING_BLOCKED (PR #92 draft) | Tập hợp bài, timeline, taxonomy, editorial links |
+| DTHL-NW08 | Ảnh/video/longform | CODE_DONE (V1 outbound video) / CI_PASS (3e5e15f) / STAGING_BLOCKED (PR #92 draft) | Quyền sử dụng, caption, lazyload, layout |
+| DTHL-NW09 | Bàn biên tập/CMS | CODE_DONE / CI_PASS (fa426c4) / STAGING_BLOCKED (PR #92 draft) | Review hiện có, editorial workflow, ghim, lịch xuất bản, RBAC, audit |
+| DTHL-NW10 | Nguồn tin và đính chính | CODE_DONE / CI_PASS (ac5a4cd) / STAGING_BLOCKED | Attribution, xác minh nguồn, lịch sử cập nhật, approval |
+| DTHL-NW11 | SEO & discovery tin | CODE_DONE / CI_PASS (0a3f3df; Google News gated) / STAGING_BLOCKED | Sitemap/news structured data, canonical, indexability; điều kiện pháp lý/nguồn và Google News nếu phù hợp |
+| DTHL-NW12 | Tinh gọn tiện ích và module dormant | CODE_DONE / CI_PASS (563701a) / STAGING_BLOCKED (PR #93 draft) | Review lần cuối external links, account/admin scope, archive không bị đưa lại public; không xóa dữ liệu |
+| DTHL-NW13 | Performance/mobile/accessibility/acceptance | CODE_DONE / CI_PASS (2718654, Chromium 6/6) / STAGING_BLOCKED (PR #93 draft) | Kiểm tra đầy đủ UI/API/SEO, regression, staging, release gates, rollback |
+
+**Mốc 08/12/2026:** NW01–13 đã đạt CI tích hợp trên runtime SHA `2718654`; chuyển trọng tâm sang staging và release checklist, không mở thêm NW14. Chưa merge/deploy; xác minh CI trên HEAD mới nhất.
 
 **Thứ tự bắt buộc:** NW00 → NW01 → NW02/NW03 → NW04–NW08 → NW09–NW12 → NW13. Có thể gộp NW02–03 sau gate NW01; không xây lại module legacy. NW01–03 là ưu tiên gần nhất. Phạm vi admin/SEO được bảo vệ từ đầu, cải tiến sâu sau khi public surface ổn định.
 
@@ -113,3 +115,9 @@ Giữ task ID cũ nếu là tiếp tục cùng phạm vi. Nếu mới, tạo `DT
 | DTHL-UI13 | P1 | TODO | Nghiệm thu trực quan, CSS cleanup, performance, hồi quy |
 
 UI01–03 chỉ là đợt chuyển đổi ban đầu; các release gates R01–R05 vẫn độc lập, không bật flag khi chưa nghiệm thu.
+
+### NW01 — các increment trên cùng nhánh
+- NW01A.1: App/public shell/home/area/search/rail và navigation; code branch, CI chưa xác minh.
+- NW01A.2: account, profile links, notifications, 404, contact/CMS và kiểm thử UI boundary.
+- NW01B: server public API/shared contentType guard, discovery/cache/alerts.
+- NW01C: sitemap/refresh/HTTP, end-to-end regression, staging; không release bán phần.

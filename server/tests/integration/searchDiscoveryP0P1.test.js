@@ -8,7 +8,7 @@ import {
   tokenSimilarity,
   vietnameseSearchRegex,
 } from '../../src/utils/vietnameseSearch.js';
-import { articleRelevance } from '../../src/modules/articles/article.related.service.js';
+import { articleRelevance, rankRelatedArticles } from '../../src/modules/articles/article.related.service.js';
 import { search } from '../../src/modules/search/search.service.js';
 
 test('Vietnamese text is folded and abbreviations expanded deterministically', () => {
@@ -57,4 +57,14 @@ test('Real-estate synonyms match both original phrases and abbreviations', () =>
   assert.equal(expression.test('Mua bán bất động sản'), true);
   assert.equal(expression.test('Nhà đất Hòa Lạc'), true);
   assert.equal(expression.test('Tin BĐS mới'), true);
+});
+
+test('related selection uses secondary taxonomy and rejects unrelated, self and duplicate rows',()=>{
+  const source={_id:'1',slug:'source',title:'Quy hoạch Hòa Lạc',primaryCategoryId:'cat1',areaIds:['local'],tagIds:['tag1']};
+  const row=(id,extra)=>({_id:id,slug:'article-'+id,title:'Tin tức khác',contentType:'article',publishedAt:new Date('2026-12-01'),...extra});
+  const local=row('2',{areaIds:['local']});
+  const tagged=row('3',{tagIds:['tag1']});
+  const remote=row('4',{viewCount:99999});
+  const archived=row('5',{contentType:'property',areaIds:['local']});
+  assert.deepEqual(rankRelatedArticles(source,[local,local,tagged,remote,archived,row('1',{areaIds:['local']}),row('6',{slug:'source',areaIds:['local']})]).map(item=>item._id),['2','3']);
 });

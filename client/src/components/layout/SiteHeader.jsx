@@ -29,7 +29,6 @@ import {
   MousePointerClick,
   Newspaper,
   Pin,
-  Plus,
   RotateCcw,
   Search,
   Settings,
@@ -48,7 +47,8 @@ import Avatar from '../common/Avatar';
 import { ADMIN_ROLES } from '../../utils/constants';
 
 import PrimaryNavigation from './PrimaryNavigation';
-import { PORTAL_LINKS } from '../../utils/portalNavigation.mjs';
+import { newsroomNotificationDestination } from '../../utils/newsroomScope.mjs';
+
 import './SiteHeader.css';
 
 const HEADER_HIDE_START = 120;
@@ -185,13 +185,7 @@ function getNotificationMessage(notification) {
 }
 
 function getNotificationDestination(notification) {
-  return (
-    notification?.url ||
-    notification?.link ||
-    notification?.actionUrl ||
-    notification?.targetUrl ||
-    '/tai-khoan/thong-bao'
-  );
+  return newsroomNotificationDestination(notification?.url || notification?.link || notification?.actionUrl || notification?.targetUrl);
 }
 
 function formatRelativeTime(value) {
@@ -348,6 +342,8 @@ export default function SiteHeader() {
   const userMenuRef = useRef(null);
   const notificationRef = useRef(null);
   const preferencesRef = useRef(null);
+  const mobileMenuButtonRef = useRef(null);
+  const mobileDrawerRef = useRef(null);
 
   const headerHiddenRef = useRef(false);
   const overlayOpenRef = useRef(false);
@@ -761,15 +757,57 @@ export default function SiteHeader() {
       return undefined;
     }
 
-    const previousOverflow =
-      body.style.overflow;
+    const drawer = mobileDrawerRef.current;
+    if (!drawer) return undefined;
+
+    const trigger = mobileMenuButtonRef.current;
+    const previousOverflow = body.style.overflow;
+    const focusable = () => Array.from(drawer.querySelectorAll(
+      'a[href],button,input,select,textarea,[tabindex]',
+    )).filter(node => !node.matches(':disabled') && node.tabIndex >= 0 &&
+      node.getClientRects().length > 0 && !node.closest('[inert],[aria-hidden="true"]'));
+
+    const handleDrawerKeys = (event) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        setMobileOpen(false);
+        return;
+      }
+      if (event.key !== 'Tab') return;
+      const nodes = focusable();
+      const first = nodes[0];
+      const last = nodes.at(-1);
+      const active = document.activeElement;
+      if (!first) {
+        event.preventDefault();
+        drawer.focus();
+      } else if (event.shiftKey && (!drawer.contains(active) || active === first || active === drawer)) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && (!drawer.contains(active) || active === last)) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+    const desktop = window.matchMedia('(min-width: 1021px)');
+    const closeOnDesktop = (event) => {
+      if (event.matches) setMobileOpen(false);
+    };
 
     body.classList.add('dthl-mobile-drawer-open');
     body.style.overflow = 'hidden';
+    (focusable()[0] || drawer).focus({ preventScroll: true });
+    document.addEventListener('keydown', handleDrawerKeys);
+    desktop.addEventListener('change', closeOnDesktop);
 
     return () => {
+      document.removeEventListener('keydown', handleDrawerKeys);
+      desktop.removeEventListener('change', closeOnDesktop);
       body.classList.remove('dthl-mobile-drawer-open');
       body.style.overflow = previousOverflow;
+      if (trigger?.isConnected && trigger.getClientRects().length > 0) {
+        trigger.focus({ preventScroll: true });
+      }
     };
   }, [mobileOpen]);
 
@@ -785,7 +823,7 @@ export default function SiteHeader() {
     navigate(
       `/tim-kiem?q=${encodeURIComponent(
         cleanQuery,
-      )}&type=all`,
+      )}`,
     );
 
     setMobileOpen(false);
@@ -977,7 +1015,7 @@ export default function SiteHeader() {
       <div className="dthl-header-top">
         <div className="dthl-container dthl-header-top__inner">
           <span>
-            Trung Tâm Phát Triển Đô Thị Hòa Lạc
+            Thông tin địa phương · Hòa Lạc và vùng lân cận
           </span>
 
           <div className="dthl-header-top__links">
@@ -1013,7 +1051,7 @@ export default function SiteHeader() {
               </strong>
 
               <small>
-                Thông tin · Kết nối · Phát triển
+                Tin tức · Quy hoạch · Đời sống
               </small>
             </span>
           </Link>
@@ -1035,7 +1073,7 @@ export default function SiteHeader() {
               onChange={(event) =>
                 setQuery(event.target.value)
               }
-              placeholder="Tìm quy hoạch, nhà đất, việc làm..."
+              placeholder="Tìm tin tức, quy hoạch, hạ tầng..."
               aria-label="Từ khóa tìm kiếm"
             />
 
@@ -1062,14 +1100,6 @@ export default function SiteHeader() {
           </form>
 
           <div className="dthl-header-actions">
-            <Link
-              className="dthl-post-button"
-              to="/dang-bai"
-            >
-              <Plus size={18} />
-              <span>Đăng bài</span>
-            </Link>
-
             <div
               className="dthl-header-preferences"
               ref={preferencesRef}
@@ -1637,6 +1667,9 @@ export default function SiteHeader() {
             <button
               type="button"
               className="dthl-mobile-menu-button"
+              ref={mobileMenuButtonRef}
+              aria-haspopup="dialog"
+              aria-controls={mobileOpen ? 'dthl-mobile-drawer' : undefined}
               aria-label={
                 mobileOpen
                   ? 'Đóng menu'
@@ -1668,28 +1701,36 @@ export default function SiteHeader() {
           <PrimaryNavigation />
 
           <div className="dthl-header-nav__quick-links">
-            <a href={PORTAL_LINKS.maps} target="_blank" rel="noopener noreferrer">
-              HOLA Maps ↗
-            </a>
             <Link to="/gui-tin">Gửi thông tin</Link>
           </div>
         </div>
       </div>
+
+      <div className="newsroom-mobile-nav-wrap"><PrimaryNavigation compact /></div>
 
       {mobileOpen ? (
         <div className="dthl-mobile-nav">
           <button
             type="button"
             className="dthl-mobile-nav__backdrop"
-            aria-label="Đóng menu"
+            tabIndex={-1}
+            aria-hidden="true"
             onClick={() =>
               setMobileOpen(false)
             }
           />
 
-          <div className="dthl-mobile-nav__panel">
+          <div
+            className="dthl-mobile-nav__panel"
+            id="dthl-mobile-drawer"
+            ref={mobileDrawerRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="dthl-mobile-drawer-title"
+            tabIndex={-1}
+          >
             <div className="dthl-mobile-nav__header">
-              <strong>Danh mục</strong>
+              <strong id="dthl-mobile-drawer-title">Chuyên mục</strong>
 
               <button
                 type="button"
@@ -1808,16 +1849,7 @@ export default function SiteHeader() {
 
             <div className="dthl-mobile-nav__divider" />
 
-            <Link
-              className="dthl-mobile-post-button"
-              to="/dang-bai"
-              onClick={() =>
-                setMobileOpen(false)
-              }
-            >
-              <Plus size={19} />
-              Đăng nội dung mới
-            </Link>
+            <Link to="/gui-tin" onClick={() => setMobileOpen(false)}>Gửi thông tin</Link>
 
             {!isAuthenticated ? (
               <div className="dthl-mobile-auth">

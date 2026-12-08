@@ -54,6 +54,10 @@ jobs:
             rm -f server/deploy.sh client/deploy.sh
             git reset --hard origin/main
 
+            # NW01: operator must install and test the approved origin include first.
+            # Fail before restarting PM2 if the origin still returns soft-404 HTML 200.
+            node scripts/check-newsroom-origin.mjs https://dothihoalac.vn --origin-only
+
             # Backend first: keep API healthy before publishing the new frontend.
             export DTHL_PREVIOUS_COMMIT="$PREVIOUS_COMMIT"
             cd "$APP_DIR/server"
@@ -66,5 +70,6 @@ jobs:
             echo "Final checks"
             curl --fail --silent --show-error --max-time 8 http://127.0.0.1:5000/api/v1/health/ready >/dev/null
             curl --location --fail --silent --show-error --max-time 10 https://dothihoalac.vn/ >/dev/null
+            node "$APP_DIR/scripts/check-newsroom-origin.mjs" https://dothihoalac.vn
 
             echo "Do Thi Hoa Lac deploy completed successfully: $TARGET_COMMIT"

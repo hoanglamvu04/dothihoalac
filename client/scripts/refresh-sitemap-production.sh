@@ -29,7 +29,7 @@ cleanup() {
 trap cleanup EXIT
 
 cd "$CLIENT_DIR"
-echo '[DTHL sitemap] Fetching current published articles, feeds and taxonomy'
+echo '[DTHL sitemap] Fetching current published articles and taxonomy'
 SITEMAP_OUTPUT_DIR="$STAGE_DIR" \
   SITEMAP_SOURCE_API="$SOURCE_API" \
   SITEMAP_SKIP_DYNAMIC_FETCH=false \
@@ -54,8 +54,9 @@ SITEMAP_STATUS_FILE="$STAGE_DIR/sitemap-status.json" node --input-type=module -e
 
 # Replace the combined sitemap last. On failure, existing public sitemap.xml
 # remains intact; a new sitemap is never published from an incomplete fetch.
+# Empty legacy split urlsets intentionally overwrite old deployed sitemap files.
 for file in \
-  sitemap-pages.xml sitemap-areas.xml sitemap-news.xml \
+  sitemap-pages.xml sitemap-areas.xml sitemap-news.xml sitemap-google-news.xml \
   sitemap-community.xml sitemap-properties.xml sitemap-jobs.xml \
   sitemap-status.json sitemap.xml; do
   if [[ ! -s "$STAGE_DIR/$file" ]]; then
@@ -65,7 +66,7 @@ for file in \
 done
 
 for file in \
-  sitemap-pages.xml sitemap-areas.xml sitemap-news.xml \
+  sitemap-pages.xml sitemap-areas.xml sitemap-news.xml sitemap-google-news.xml \
   sitemap-community.xml sitemap-properties.xml sitemap-jobs.xml \
   sitemap-status.json sitemap.xml; do
   mv -f "$STAGE_DIR/$file" "$DIST_DIR/$file"

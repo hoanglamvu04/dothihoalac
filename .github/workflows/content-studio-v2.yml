@@ -21,10 +21,13 @@ jobs:
         with:
           node-version: 22
       - name: Shell validation, help and fail-closed commands
-        run: node --test scripts/vps-update.test.mjs
+        run: node --test scripts/vps-update.test.mjs scripts/newsroom-origin.test.mjs
+      - name: Verify actual Nginx archive responses in disposable container
+        run: bash scripts/test-newsroom-nginx.sh
 
   client:
-    runs-on: ubuntu-latest
+    # Pin the browser-compatible runner; ubuntu-latest moved to 26.04.
+    runs-on: ubuntu-24.04
     defaults:
       run:
         working-directory: client
@@ -59,6 +62,26 @@ jobs:
           src/components/content/ArticleCard.jsx
           src/components/content/ContentImage.jsx
           src/components/content/NewsContextRail.jsx
+          src/components/content/NewsroomContextRail.jsx
+          src/components/layout/NewsroomAccountLayout.jsx
+          src/components/layout/PrimaryNavigation.jsx
+          src/pages/account/NewsroomAccountOverview.jsx
+          src/pages/account/NewsroomBookmarksPage.jsx
+          src/pages/public/NewsroomHomePage.jsx
+          src/pages/public/NewsroomAreaPage.jsx
+          src/pages/public/EditorialProjectsPage.jsx
+          src/utils/newsroomScope.mjs
+          src/components/layout/SiteHeader.jsx
+          src/utils/newsroomEditorial.mjs
+          src/utils/newsroomListing.mjs
+          src/utils/newsroomWorkflow.mjs
+          src/utils/newsroomPresentation.mjs
+          src/hooks/useNewsroomFeed.js
+          src/components/content/NewsroomStoryCard.jsx
+          src/components/common/Seo.jsx
+          src/components/common/Modal.jsx
+          src/pages/public/NotFoundPage.jsx
+          src/hooks/useDocumentTitle.js
           src/components/content/ReactionBar.jsx
           src/components/layout/AccountLayout.jsx
           src/components/layout/AccountLayoutImpl.jsx
@@ -93,6 +116,8 @@ jobs:
           src/pages/admin/ArticleUrlImportButton.jsx
           src/pages/admin/GoogleDocsArticleLauncher.jsx
           src/pages/admin/ModerationQueuePage.jsx
+          src/pages/admin/NewsroomModerationQueuePage.jsx
+          src/pages/admin/EditorialRecordsPanel.jsx
           src/pages/admin/ProjectWorkspacePage.jsx
           src/pages/create/CommunityStudioPage.jsx
           src/pages/create/ContentStudioEntryPage.jsx
@@ -121,7 +146,7 @@ jobs:
           src/components/community/CommunitySocialEditor.jsx
           src/components/forms/PropertyGalleryUploader.jsx
       - name: Test article images and featured news
-        run: node --test tests/articleMedia.test.mjs tests/homeHero.test.mjs tests/propertyMap.test.mjs tests/sitemapOutputDir.test.mjs tests/savedSearchMatch.test.mjs tests/notificationNavigation.test.mjs tests/xhubWa002.test.mjs tests/searchQueryParams.test.mjs tests/searchActiveFilters.test.mjs tests/portalNavigation.test.mjs tests/homeMediaFallback.test.mjs
+        run: node --test tests/articleMedia.test.mjs tests/homeHero.test.mjs tests/propertyMap.test.mjs tests/sitemapOutputDir.test.mjs tests/savedSearchMatch.test.mjs tests/notificationNavigation.test.mjs tests/xhubWa002.test.mjs tests/searchQueryParams.test.mjs tests/searchActiveFilters.test.mjs tests/portalNavigation.test.mjs tests/homeMediaFallback.test.mjs tests/newsroomScope.test.mjs tests/newsroomEditorial.test.mjs tests/newsroomListing.test.mjs tests/newsroomWorkflow.test.mjs
 
       - name: Validate safe production sitemap refresh script
         run: bash -n scripts/refresh-sitemap-production.sh
@@ -129,7 +154,22 @@ jobs:
         env:
           SITEMAP_ALLOW_STATIC_ONLY: 'true'
           SITEMAP_SKIP_DYNAMIC_FETCH: 'true'
+          VITE_API_URL: http://127.0.0.1:4173/api/v1
+          VITE_SITE_URL: https://dothihoalac.vn
         run: npm run build
+      - name: Install browser smoke-test runtime
+        run: npm install --no-save --package-lock=false --no-audit --no-fund playwright@1.58.2
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Newsroom browser acceptance on six viewport widths
+        run: node --test tests/browser/newsroom.smoke.mjs
+      - name: Upload browser failure diagnostics
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: newsroom-browser-failures
+          path: client/test-results/newsroom/
+          if-no-files-found: ignore
 
   server:
     runs-on: ubuntu-latest
@@ -159,6 +199,18 @@ jobs:
           src/services/userActivity.service.js
           src/modules/auth/auth.controller.js
           src/modules/notifications/notification.service.js
+          src/modules/notifications/newsroomNotification.service.js
+          src/modules/notifications/notification.controller.js
+          src/middlewares/newsroomInteraction.middleware.js
+          src/utils/newsroomPublicPolicy.js
+          src/modules/articles/article.editorialRecord.model.js
+          src/modules/articles/article.editorialRecord.service.js
+          src/modules/articles/article.sitemap.service.js
+          src/modules/moderation/moderation.controller.js
+          src/modules/moderation/moderation.service.js
+          src/modules/moderation/adminContent.routes.js
+          src/modules/system/system.service.js
+          src/modules/leads/lead.routes.js
           src/modules/notifications/notification.model.js
           src/modules/savedSearches/savedSearch.model.js
           src/modules/savedSearches/savedSearch.service.js
@@ -220,6 +272,9 @@ jobs:
           src/modules/articles/article.routes.js
           src/modules/articles/article.validation.js
           src/modules/articles/article.metadata.service.js
+          src/modules/articles/article.presentation.js
+          src/modules/articles/article.workflow.js
+          src/modules/articles/article.newsroomOverview.service.js
           src/modules/moderation/adminContent.routes.js
           src/modules/moderation/moderation.controller.js
           src/modules/moderation/moderation.routes.js
@@ -233,6 +288,7 @@ jobs:
           src/modules/projects/project.service.js
           src/modules/projects/project.controller.js
           src/modules/projects/project.routes.js
+          src/modules/projects/project.editorial.routes.js
           src/modules/projects/project.admin.routes.js
           src/modules/system/homeFeed.service.js
           src/modules/system/system.controller.js

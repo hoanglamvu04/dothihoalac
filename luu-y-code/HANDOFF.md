@@ -4,7 +4,7 @@
 
 ## 0. Bắt buộc — định hướng mới từ 07/12/2026
 
-Đọc [NEWSROOM_V1.md](NEWSROOM_V1.md), [NEWSROOM_LEGACY_MATRIX.md](NEWSROOM_LEGACY_MATRIX.md) rồi ROADMAP phần Newsroom và STATUS. **DTHL-NW01 là nhiệm vụ tiếp theo**, không làm UI04 theo hướng portal cũ. Bảo tồn source/DB nhưng gỡ các module cũ khỏi route/import/prefetch/link công khai, public API, discovery, sitemap và HTTP. Không phát hành bán phần, không phá CMS/auth/RBAC, không xóa dữ liệu. Giữ định hướng tin tức là trung tâm; chỉ phục hồi module archive nếu được duyệt riêng. Cập nhật tiến độ đúng evidence sau mỗi PR.
+Đọc [NEWSROOM_V1.md](NEWSROOM_V1.md), [NEWSROOM_LEGACY_MATRIX.md](NEWSROOM_LEGACY_MATRIX.md) rồi ROADMAP phần Newsroom và STATUS. **Newsroom NW01–13 đã CODE_DONE/CI_PASS trên runtime SHA `2718654` (PR #93 draft), còn staging/origin và phê duyệt phát hành**, không làm UI04 theo hướng portal cũ. Bảo tồn source/DB nhưng gỡ các module cũ khỏi route/import/prefetch/link công khai, public API, discovery, sitemap và HTTP. Không phát hành bán phần, không phá CMS/auth/RBAC, không xóa dữ liệu. Giữ định hướng tin tức là trung tâm; chỉ phục hồi module archive nếu được duyệt riêng. Cập nhật tiến độ đúng evidence sau mỗi PR.
 
 ## 1. Ngữ cảnh dự án
 
@@ -115,3 +115,33 @@ Khi chỉnh trang `/tim-kiem`, dùng `client/src/utils/searchQueryParams.mjs` đ
 - PrimaryNavigation được render trực tiếp trong SiteHeader; config public route/alias ở utils/portalNavigation.mjs. Không khôi phục portal/idle delay hoặc menu mobile trùng.
 - HomeUrbanPortal.css chỉ dành cho trang chủ. Footer dùng SiteFooter.css mới và giữ XHubConsentControls/contact tracking; footer-mobile-final.css không còn global import.
 - CI test portalNavigation; trước phát hành kiểm tra desktop/mobile và accessibility với dữ liệu thật trên staging. Không tự bật X-HUB hoặc deploy.
+
+### Bàn giao NW01 08/12/2026
+
+Đọc STATUS mới nhất, xác minh CI đúng PR #89 HEAD. Khi CI PASS, chuẩn bị staging riêng, áp dụng Nginx include được mô tả tại VPS_COMMANDS mục 7 và chạy scripts/check-newsroom-origin.mjs. Nghiệm thu mobile/desktop, login, article, comments/bookmarks, CMS/RBAC, consent X-HUB; kiểm kê media asset URL và CDN. Không đánh dấu STAGING_PASS nếu chưa có kết quả; không tự deploy production. Sau gate mới merge NW01 và triển khai NW02/NW03.
+
+### NW02/NW03 — phát triển trên nhánh phụ thuộc (08/12/2026)
+
+NW01 CI PASS tại 295294a nhưng staging chưa có. Chủ dự án yêu cầu tiếp tục code; dùng `feat/dthl-nw02-03-editorial-home-20261208` dựa trên PR #89, draft target main để CI thực thi. Không merge nhánh sau trước NW01 staging và tích hợp; sau khi #89 merge, rebase/retarget và xác nhận diff chỉ NW02/NW03. Menu và section dùng taxonomy active thật, đối chiếu seed slug; không chạy normalizeCategories/seed hoặc đổi slug trên VPS. Kiểm tra header scroll/keyboard, drawer/auth, 320–1440px và data loading/error trên staging.
+
+**CI đã xác minh:** PR #90 code SHA `471a0a7` cả ba workflow PASS; chi tiết STATUS. Đợt tiếp theo NW04/NW05 sau khi đọc lại route/list/detail hiện hành. Chưa nghiệm thu browser/staging; không tuyên bố production PASS.
+
+NW04–06: phát triển branch phụ thuộc #90; giữ gate NW01–03. NW04 URL filters dùng newsroomListing.mjs, area dùng chung ArticlesPage. NW05 phải giữ pending-preview authorization, editor markup/cover detection, comment/reaction and canonical; NW06 chỉ dùng viewCount thực, bài public và không trùng. Không merge/release khi chưa staging.
+
+PR #91 target main for CI only, stacked on #90/#89. NW04–06 code: URL filters + reader + discovery. Verify exact head CI; ensure Nginx origin gate and previous PR staging/rebase before merging. View counts are cumulative request counts, not unique people or time-window trending. Related requires topic/title relevance; no unrelated fallback. Next NW07–09, no legacy restoration or destructive migration.
+
+NW07: project profiles use /editorial-projects read-only projection and existing /tin-tuc?tag= chronology; manage_system user must choose editorialTagId, write editorialSummary, and allow isPublic. No source migration/auto-publication. Profile routes noindex until NW11 review. Old /projects API preserved for compatibility; new profile UI never calls it. PR #92 depends #91/#90/#89; no merge before staging.
+
+NW08–09: optional article.presentation, photo/video need editor rights attestation and credit; video is canonical outbound link only (no native upload/iframe), legacy content not migrated. Newsroom overview is RBAC-protected; scheduler uses atomic bounded claims; existing scheduler flag remains unchanged. CMS uses UTC+07 and status-aware UI. Quality report remains advisory; audit added for metadata/content changes, not a complete audit of every Google Docs operation. PR #92 depends on #91/#90/#89, staging still blocked; next NW10–12. No production deploy.
+
+**CI verified:** PR #92 combined code SHA fa426c4 all workflows PASS (47966515334/47966515318/47966515441). NW07/08 also independently PASS. Next NW10–12, then NW13; retain staging/rebase gates and document limitations. Do not mark production PASS.
+
+
+## Newsroom NW13 release handoff (08/12/2026)
+
+Đọc [NEWSROOM_RELEASE_CHECKLIST.md](NEWSROOM_RELEASE_CHECKLIST.md) trước khi chọn PR #93 làm ứng viên release. Đây là candidate xếp chồng NW01–13, chưa merge/deploy; kiểm tra base/head mới, CI đúng SHA, staging và rollback trước khi xin duyệt. Không khôi phục public API legacy để giải quyết lỗi client. Không chạy test fixture với DB/VPS production.
+
+NW13 baseline a900e09: application run 47969502336 failed only Chromium (4 mobile/tablet widths; desktop 2 passed). Fix uses actual drawer close button and tests keyboard focus/Escape; validate new candidate CI. Do not mark release ready or bypass staging/origin gate.
+
+**Kết quả mới nhất 08/12/2026:** Runtime candidate `2718654115ca1b542c8e6578de3cf808c2d3feee`: [Code Notes](https://github.com/hoanglamvu04/dothihoalac/actions/runs/47971106275), [frontend](https://github.com/hoanglamvu04/dothihoalac/actions/runs/47971106290), [application](https://github.com/hoanglamvu04/dothihoalac/actions/runs/47971106160) all PASS. Application jobs 4/4 PASS: frontend unit 70/70; backend 106 PASS, 1 SKIP; MongoDB E2E 31/31 and read-only audit/preflight PASS; VPS helper 7/7 and disposable Nginx archive PASS; [Chromium](https://github.com/hoanglamvu04/dothihoalac/actions/runs/47971106160/job/147157135650) all six widths PASS (7/7 Node test entries including parent); production build PASS. Largest JS chunk gzip 122707 bytes (not real CWV).
+Không tiếp tục phát triển NW14. Nghiệm thu staging/origin trước merge; nếu thiếu môi trường, báo BLOCKED và chuyển runbook cho người vận hành. Kiểm tra HEAD mới nhất; docs-only follow-up không thay mã nguồn đã kiểm thử. Không tự deploy production.

@@ -10,7 +10,7 @@ export const userApi = {
   revokeSession: async (id) => api.delete(`/users/me/sessions/${id}`),
   myPosts: async (params = {}) => unwrapList(await api.get('/users/me/posts', { params })),
   myListings: async (params = {}) => unwrapList(await api.get('/users/me/listings', { params })),
-  myBookmarks: async (params = {}) => unwrapList(await api.get('/users/me/bookmarks', { params })),
+  myBookmarks: async (params = {}, config = {}) => unwrapList(await api.get('/users/me/bookmarks', { ...config, params })),
   myReports: async (params = {}) => unwrapList(await api.get('/users/me/reports', { params })),
   myActivity: async (params = {}) =>
     unwrapList(await api.get('/users/me/activity', { params })),

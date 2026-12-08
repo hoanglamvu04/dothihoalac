@@ -9,8 +9,6 @@ import {
 import {
   ArrowLeft,
   ArrowRight,
-  BriefcaseBusiness,
-  Building2,
   FileQuestion,
   Home,
   MapPin,
@@ -21,6 +19,8 @@ import {
 } from 'lucide-react';
 
 import Seo from '../../components/common/Seo';
+import {useTaxonomy} from '../../context/TaxonomyContext';
+import {newsroomCategories} from '../../utils/newsroomEditorial.mjs';
 
 import './NotFoundPage.css';
 
@@ -39,32 +39,15 @@ const QUICK_LINKS = [
     to: '/tin-tuc',
     icon: Newspaper,
   },
-  {
-    title: 'Cộng đồng',
-    description:
-      'Hỏi đáp và trao đổi thông tin địa phương.',
-    to: '/cong-dong',
-    icon: MessageCircle,
-  },
-  {
-    title: 'Nhà đất',
-    description:
-      'Tìm kiếm tin mua bán và cho thuê bất động sản.',
-    to: '/nha-dat',
-    icon: Building2,
-  },
-  {
-    title: 'Việc làm',
-    description:
-      'Khám phá các cơ hội tuyển dụng tại Hòa Lạc.',
-    to: '/viec-lam',
-    icon: BriefcaseBusiness,
-  },
+  { title: 'Quy hoạch', description: 'Theo dõi tin quy hoạch và phát triển đô thị.', to: '/tin-tuc?category=quy-hoach', icon: MapPin },
+  { title: 'Tìm kiếm', description: 'Tìm tin bài theo từ khóa.', to: '/tim-kiem', icon: Search },
 ];
 
 export default function NotFoundPage() {
   const navigate = useNavigate();
   const location = useLocation();
+  const taxonomy=useTaxonomy();
+  const planningExists=newsroomCategories(taxonomy.categories).some(item=>item.slug==='quy-hoach');
 
   const handleGoBack = useCallback(() => {
     /*
@@ -97,6 +80,7 @@ export default function NotFoundPage() {
     <section className="not-found-page">
       <Seo
         title="Không tìm thấy trang"
+        noindex
         description="Đường dẫn bạn đang truy cập không tồn tại, đã thay đổi hoặc nội dung đã được gỡ."
       />
 
@@ -207,7 +191,7 @@ export default function NotFoundPage() {
           </header>
 
           <div className="not-found-navigation__grid">
-            {QUICK_LINKS.map((item) => {
+            {QUICK_LINKS.filter(item=>item.title!=='Quy hoạch'||planningExists).map((item) => {
               const ItemIcon = item.icon;
 
               return (

@@ -13,6 +13,8 @@ const articleType = z.enum([
 const articleStatus = z.enum([
   'draft',
   'pending_review',
+  'needs_revision',
+  'rejected',
   'approved',
   'scheduled',
   'published',
@@ -28,7 +30,11 @@ export const listArticlesSchema = z.object({
       page: z.string().optional(),
       limit: z.string().optional(),
       category: z.string().optional(),
+      categories: z.string().max(2000).optional(),
       area: z.string().optional(),
+      areas: z.string().max(2000).optional(),
+      publishedFrom: z.string().max(100).optional(),
+      publishedTo: z.string().max(100).optional(),
       tag: z.string().optional(),
       sort: z.string().optional(),
       q: z.string().max(200).optional(),
@@ -113,6 +119,7 @@ export const articleUrlImportSchema = z.object({
 
 export const articleMetadataSchema = z.object({
   body: z.object({
+    presentation: z.object({format:z.enum(['standard','longform','photo','video']),credit:z.string().max(500).optional(),rightsConfirmed:z.boolean().optional(),videoUrl:z.string().max(2000).optional()}).optional(),
     articleType: articleType.optional(),
     primaryCategoryId: oid.nullable().optional(),
     primaryAreaId: oid.nullable().optional(),

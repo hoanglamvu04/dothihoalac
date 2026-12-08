@@ -63,12 +63,6 @@ function displayName(user) {
   );
 }
 
-function profilePath(user) {
-  return user?.username
-    ? `/thanh-vien/${encodeURIComponent(user.username)}`
-    : '';
-}
-
 function resizeComposer(element) {
   if (!element) return;
 
@@ -543,7 +537,6 @@ export default function CommentsSection({
     const commentId = idOf(comment);
     const author = comment.userId || {};
     const name = displayName(author);
-    const href = profilePath(author);
     const isOwn = idOf(user) === idOf(author);
     const isAccepted = String(acceptedCommentId || '') === commentId;
     const replies = Array.isArray(comment.replies) ? comment.replies : [];
@@ -575,11 +568,7 @@ export default function CommentsSection({
         <div className="thread-comment__content">
           <header className="thread-comment__header">
             <div className="thread-comment__identity">
-              {href ? (
-                <Link to={href}>{name}</Link>
-              ) : (
-                <strong>{name}</strong>
-              )}
+              <strong>{name}</strong>
 
               <span>{formatRelativeTime(comment.createdAt)}</span>
               {comment.editedAt ? <span>· Đã sửa</span> : null}

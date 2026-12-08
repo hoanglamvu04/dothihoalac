@@ -1,6 +1,9 @@
 import { Router } from 'express';
+import { z } from 'zod';
+import { listEditorialRecords,submitEditorialRecord,reviewEditorialRecord } from './article.editorialRecord.service.js';
 import * as c from './article.controller.js';
 import { articleSeoOverview } from './article.seo.service.js';
+import { newsroomOverview } from './article.newsroomOverview.service.js';
 import { requireAuth } from '../../middlewares/auth.middleware.js';
 import { requirePermission } from '../../middlewares/role.middleware.js';
 import { uploadSingleDocument } from '../../middlewares/upload.middleware.js';
@@ -40,6 +43,10 @@ const editorialReadPermissions = [
 r.use(requireAuth);
 
 r.get('/', requirePermission(...editorialReadPermissions), asyncHandler(c.adminList));
+r.get('/newsroom-overview',requirePermission(...editorialReadPermissions),asyncHandler(async(_req,res)=>{
+  res.set('Cache-Control','private, no-store');
+  return sendSuccess(res,{data:await newsroomOverview()});
+}));
 r.get(
   '/seo/overview',
   requirePermission(...editorialReadPermissions),
@@ -85,6 +92,15 @@ r.post(
   })),
 );
 
+const recordId=z.string().regex(/^[a-f0-9]{24}$/i);
+const recordParams=z.object({id:recordId});
+const recordQuery=z.object({}).passthrough();
+r.get('/:id/editorial-records',requirePermission(...editorialReadPermissions),asyncHandler(async(req,res)=>{
+  res.set('Cache-Control','private, no-store');
+  return sendSuccess(res,{data:await listEditorialRecords(req.params.id)});
+}));
+r.post('/:id/editorial-records',requirePermission(PERMISSIONS.EDIT_ARTICLE,PERMISSIONS.APPROVE_ARTICLE,PERMISSIONS.PUBLISH_ARTICLE,PERMISSIONS.MANAGE_SYSTEM),validate(z.object({params:recordParams,query:recordQuery,body:z.object({kind:z.enum(['source_review','correction']),text:z.string().trim().min(10).max(2000),sourceUrl:z.string().trim().max(2000).optional()})})),asyncHandler(async(req,res)=>sendCreated(res,await submitEditorialRecord(req.params.id,req.user._id,req.body))));
+r.patch('/:id/editorial-records/:recordId',requirePermission(PERMISSIONS.PUBLISH_ARTICLE,PERMISSIONS.MANAGE_SYSTEM),validate(z.object({params:recordParams.extend({recordId}),query:recordQuery,body:z.object({status:z.enum(['approved','rejected'])})})),asyncHandler(async(req,res)=>sendSuccess(res,{data:await reviewEditorialRecord(req.params.id,req.params.recordId,req.user._id,req.body.status)})));
 r.get('/:id', requirePermission(...editorialReadPermissions), asyncHandler(c.adminDetail));
 r.post(
   '/',

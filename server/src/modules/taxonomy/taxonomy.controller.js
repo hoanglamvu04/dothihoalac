@@ -2,99 +2,46 @@ import * as service from './taxonomy.service.js';
 import Content from '../contents/content.model.js';
 import { sendCreated, sendSuccess } from '../../utils/apiResponse.js';
 
-async function communityTaxonomyCounts() {
-  const [result] = await Content.aggregate([
-    {
-      $match: {
-        contentType: 'community',
-        status: 'published',
-        visibility: 'public',
-        deletedAt: null,
-      },
-    },
-    {
-      $facet: {
-        categories: [
-          { $match: { primaryCategoryId: { $ne: null } } },
-          {
-            $group: {
-              _id: '$primaryCategoryId',
-              count: { $sum: 1 },
-            },
-          },
-        ],
-        areas: [
-          { $match: { primaryAreaId: { $ne: null } } },
-          {
-            $group: {
-              _id: '$primaryAreaId',
-              count: { $sum: 1 },
-            },
-          },
-        ],
-      },
-    },
+async function publicCategories(query = {}) {
+  if (query.scope && !['article','all'].includes(query.scope)) return [];
+  const categories = await service.list('categories', { scope: 'article' });
+  return query.parentId ? categories.filter(item => String(item.parentId || '') === String(query.parentId)) : categories;
+}
+async function publicAreas(query = {}) {
+  const areas = await service.list('areas', {});
+  return query.parentId ? areas.filter(item => String(item.parentId || '') === String(query.parentId)) : areas;
+}
+async function publicArticleTags() {
+  const [tags, counts] = await Promise.all([
+    service.list('tags', {}),
+    Content.aggregate([
+      { $match: { contentType: 'article', status: 'published', visibility: 'public', deletedAt: null } },
+      { $unwind: '$tagIds' },
+      { $group: { _id: '$tagIds', count: { $sum: 1 } } },
+    ]).option({ maxTimeMS: 8000 }),
   ]);
-
-  return {
-    categories: new Map(
-      (result?.categories || []).map((item) => [
-        String(item._id),
-        Number(item.count || 0),
-      ]),
-    ),
-    areas: new Map(
-      (result?.areas || []).map((item) => [
-        String(item._id),
-        Number(item.count || 0),
-      ]),
-    ),
-  };
+  const map = new Map(counts.map(row => [String(row._id), row.count]));
+  // Preserve active shared tags as editorial choices; never expose counts from legacy content.
+  return tags.map(tag => ({ ...tag, usageCount: map.get(String(tag._id)) || 0 }))
+    .sort((a,b) => b.usageCount - a.usageCount || a.name.localeCompare(b.name, 'vi'));
 }
-
-function withCommunityCounts(items = [], counts = new Map()) {
-  return items.map((item) => ({
-    ...item,
-    communityCount: counts.get(String(item._id)) || 0,
-  }));
-}
-
 export const bootstrap = async (req, res) => {
-  const [categoriesData, areasData, tagsData, communityCounts] =
-    await Promise.all([
-      service.list('categories', {}),
-      service.list('areas', {}),
-      service.list('tags', {}),
-      communityTaxonomyCounts(),
-    ]);
-
-  // Taxonomy thay đổi từ admin phải phản ánh ngay ở public UI. Client đã có
-  // session cache riêng nên endpoint này chỉ cần revalidate thay vì giữ bản cũ 5-15 phút.
-  res.set('Cache-Control', 'private, max-age=0, must-revalidate');
-
-  return sendSuccess(res, {
-    data: {
-      categories: withCommunityCounts(
-        categoriesData,
-        communityCounts.categories,
-      ),
-      areas: withCommunityCounts(
-        areasData,
-        communityCounts.areas,
-      ),
-      tags: tagsData,
-    },
-  });
+  const [categories, areas, tags] = await Promise.all([publicCategories(), publicAreas(), publicArticleTags()]);
+  res.set('Cache-Control', 'no-store');
+  return sendSuccess(res, { data: { categories, areas, tags } });
 };
-
-export const categories = async (req, res) =>
-  sendSuccess(res, { data: await service.list('categories', req.query) });
-
-export const tags = async (req, res) =>
-  sendSuccess(res, { data: await service.list('tags', req.query) });
-
-export const areas = async (req, res) =>
-  sendSuccess(res, { data: await service.list('areas', req.query) });
+export const categories = async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  return sendSuccess(res, { data: await publicCategories(req.query) });
+};
+export const tags = async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  return sendSuccess(res, { data: await publicArticleTags() });
+};
+export const areas = async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  return sendSuccess(res, { data: await publicAreas(req.query) });
+};
 
 export function admin(type) {
   return {

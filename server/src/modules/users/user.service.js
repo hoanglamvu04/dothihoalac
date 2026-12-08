@@ -243,6 +243,7 @@ async function listContents(userId, query, contentType) {
 }
 
 export const listMyPosts = (userId, query) => listContents(userId, query);
+export const listMyNewsroomPosts = (userId, query) => listContents(userId, query, 'article');
 
 export async function listMyListings(userId, query) {
   const result = await listContents(userId, query, 'property');
@@ -508,4 +509,30 @@ export async function clearMySearchActivity(userId) {
   });
 
   return { deleted: result.deletedCount || 0 };
+}
+
+export async function listMyNewsroomBookmarks(userId, query) {
+  const { page, limit, skip } = parsePagination(query);
+  const [result] = await Bookmark.aggregate([
+    { $match: { userId } },
+    { $lookup: {
+      from: 'contents',
+      let: { target: '$contentId' },
+      pipeline: [
+        { $match: { $expr: { $eq: ['$_id', '$$target'] }, contentType: 'article', status: 'published', visibility: 'public', deletedAt: null } },
+        { $project: { title: 1, slug: 1, summary: 1, contentType: 1, publishedAt: 1 } },
+      ],
+      as: 'article',
+    } },
+    { $unwind: '$article' },
+    { $facet: {
+      items: [
+        { $sort: { createdAt: -1, _id: -1 } },
+        { $skip: skip }, { $limit: limit },
+        { $project: { _id: 1, createdAt: 1, contentId: '$article' } },
+      ],
+      count: [{ $count: 'total' }],
+    } },
+  ]).option({ maxTimeMS: 8000 });
+  return { items: result?.items || [], meta: buildPaginationMeta({ page, limit, total: result?.count?.[0]?.total || 0 }) };
 }

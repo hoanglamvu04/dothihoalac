@@ -1,6 +1,7 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { sitemapArticle,sitemapEditorialLastmod,renderGoogleNewsSitemap } from './newsroom-sitemap.mjs';
 
 const SITE_ORIGIN = String(process.env.VITE_SITE_URL || 'https://dothihoalac.vn')
   .trim()
@@ -16,15 +17,8 @@ const SKIP_DYNAMIC_FETCH =
 const STATIC_ROUTES = [
   { path: '/', priority: '1.0', changefreq: 'daily' },
   { path: '/tin-tuc', priority: '0.9', changefreq: 'hourly' },
-  { path: '/cong-dong', priority: '0.9', changefreq: 'hourly' },
-  { path: '/bat-dong-san', priority: '0.9', changefreq: 'hourly' },
-  { path: '/viec-lam', priority: '0.9', changefreq: 'hourly' },
   { path: '/gioi-thieu', priority: '0.7', changefreq: 'monthly' },
   { path: '/lien-he', priority: '0.6', changefreq: 'monthly' },
-  { path: '/tu-van-kien-truc', priority: '0.6', changefreq: 'monthly' },
-  { path: '/uoc-tinh-chi-phi-xay-dung', priority: '0.6', changefreq: 'monthly' },
-  { path: '/tim-homestay', priority: '0.5', changefreq: 'monthly' },
-  { path: '/dat-villa', priority: '0.5', changefreq: 'monthly' },
   { path: '/dieu-khoan-su-dung', priority: '0.2', changefreq: 'yearly' },
   { path: '/chinh-sach-quyen-rieng-tu', priority: '0.2', changefreq: 'yearly' },
   { path: '/quy-dinh-dang-bai', priority: '0.2', changefreq: 'yearly' },
@@ -85,7 +79,7 @@ function normalizeListPayload(payload) {
   if (Array.isArray(data?.items)) {
     return { items: data.items, meta: data.meta || payload?.meta || {} };
   }
-  return { items: [], meta: payload?.meta || data?.meta || {} };
+  throw new Error('Invalid sitemap API list payload');
 }
 
 async function fetchJson(url, attempts = 3) {
@@ -140,13 +134,10 @@ async function fetchPublicItems(apiBase, endpoint) {
       items.push(item);
     });
 
-    totalPages = Math.min(
-      100,
-      Math.max(
-        1,
-        Number(normalized.meta?.totalPages || normalized.meta?.pages || 1) || 1,
-      ),
-    );
+    const expected=Number(normalized.meta?.totalPages||normalized.meta?.pages||1);
+    if(!Number.isSafeInteger(expected)||expected<1||expected>100)throw new Error('Sitemap pagination exceeds supported limit or is invalid');
+    totalPages=expected;
+    if(page===totalPages&&Number.isFinite(Number(normalized.meta?.total))&&items.length!==Number(normalized.meta.total))throw new Error('Sitemap pagination incomplete; retry with stable data');
     page += 1;
   } while (page <= totalPages);
 
@@ -162,18 +153,23 @@ async function fetchAreas(apiBase) {
       ? payload.data.areas
       : Array.isArray(payload?.areas)
         ? payload.areas
-        : [];
+        : null;
+    if(!areas)throw new Error('Invalid taxonomy areas payload');
 
     const active = areas.filter(
       (item) => item?.isActive !== false && String(item?.slug || '').trim(),
     );
 
-    const map = new Map(CORE_AREAS.map((item) => [item.slug, item]));
-    active.forEach((item) => map.set(item.slug, item));
+    const map = new Map();
+    for (const item of active) {
+      if(!/^[\p{L}\p{N}_-]{1,300}$/u.test(item.slug))throw new Error('Invalid active area slug');
+      map.set(item.slug,item);
+    }
     return [...map.values()];
   } catch (error) {
-    console.warn(`[sitemap] Area fetch failed, using core areas: ${error.message}`);
-    return CORE_AREAS;
+    console.warn(`[sitemap] Area fetch failed: ${error.message}`);
+    unavailableCollections.push('areas');
+    return [];
   }
 }
 
@@ -182,7 +178,7 @@ function dynamicEntry(prefix, item, priority = '0.7') {
     path: `${prefix}/${encodeURIComponent(item.slug)}`,
     priority,
     changefreq: 'weekly',
-    lastmod: item.updatedAt || item.publishedAt || item.createdAt || '',
+    lastmod: sitemapEditorialLastmod(item),
   };
 }
 
@@ -229,14 +225,15 @@ const apiBase = normalizeApiBase();
 console.log(`[sitemap] Site: ${SITE_ORIGIN}`);
 console.log(`[sitemap] API: ${apiBase || 'disabled'}`);
 
-const [articles, community, properties, jobs, areas] = await Promise.all([
-  safeCollection(apiBase, '/articles', 'news'),
-  safeCollection(apiBase, '/community', 'community'),
-  safeCollection(apiBase, '/properties', 'properties'),
-  safeCollection(apiBase, '/jobs', 'jobs'),
+const [articles, areas] = await Promise.all([
+  safeCollection(apiBase, '/articles?sitemap=1', 'news'),
   fetchAreas(apiBase),
 ]);
 
+const articleRows=articles.filter(sitemapArticle);
+if(articleRows.length!==articles.length)unavailableCollections.push('invalid-news-rows');
+const googleNewsEnabled=String(process.env.SITEMAP_ENABLE_GOOGLE_NEWS||'').toLowerCase()==='true';
+const googleNews=renderGoogleNewsSitemap(articleRows,{origin:SITE_ORIGIN,enabled:googleNewsEnabled});
 const sitemapSets = {
   pages: STATIC_ROUTES,
   areas: areas.map((item) => ({
@@ -245,10 +242,12 @@ const sitemapSets = {
     changefreq: 'daily',
     lastmod: item.updatedAt || '',
   })),
-  news: articles.map((item) => dynamicEntry('/tin-tuc', item, '0.8')),
-  community: community.map((item) => dynamicEntry('/cong-dong', item, '0.7')),
-  properties: properties.map((item) => dynamicEntry('/bat-dong-san', item, '0.8')),
-  jobs: jobs.map((item) => dynamicEntry('/viec-lam', item, '0.8')),
+  news: articleRows.map((item) => dynamicEntry('/tin-tuc', item, '0.8')),
+  // Overwrite any previously deployed legacy split sitemap with an empty urlset.
+  // Compatibility files are not public content routes and contain no indexed URLs.
+  community: [],
+  properties: [],
+  jobs: [],
 };
 
 const allEntries = uniqueEntries(Object.values(sitemapSets).flat());
@@ -278,6 +277,7 @@ for (const [group, entries] of Object.entries(sitemapSets)) {
   );
 }
 
+await writeFile(path.join(publicDir,'sitemap-google-news.xml'),googleNews.xml,'utf8');
 const generatedAt = new Date().toISOString();
 const counts = Object.fromEntries(
   Object.entries(sitemapSets).map(([group, entries]) => [group, entries.length]),
@@ -286,7 +286,7 @@ counts.total = allEntries.length;
 
 await writeFile(
   path.join(publicDir, 'sitemap-status.json'),
-  `${JSON.stringify({ generatedAt, apiBase, counts, unavailableCollections, dynamicFetchSkipped: SKIP_DYNAMIC_FETCH }, null, 2)}\n`,
+  `${JSON.stringify({ generatedAt, apiBase, counts, unavailableCollections, dynamicFetchSkipped: SKIP_DYNAMIC_FETCH, googleNewsEnabled, googleNewsCount:googleNews.count }, null, 2)}\n`,
   'utf8',
 );
 

@@ -12,9 +12,16 @@ import {
 import Content from '../contents/content.model.js';
 import Category from '../taxonomy/category.model.js';
 import Area from '../taxonomy/area.model.js';
-import { PERMISSIONS } from '../../constants/permissions.js';
+import Tag from '../taxonomy/tag.model.js';
+import { writeAuditLog } from '../../services/audit.service.js';
+import { assertEditorialWorkflow,editorialAuditShape } from './article.workflow.js';
 import { sendCreated, sendSuccess } from '../../utils/apiResponse.js';
 import ApiError from '../../utils/ApiError.js';
+import { cleanHtml } from '../../utils/sanitizeHtml.js';
+import { isArchivedInternalHref } from '../../utils/newsroomPublicPolicy.js';
+import { publicPresentation } from './article.presentation.js';
+import { publicEditorialRecords } from './article.editorialRecord.service.js';
+import { articleSitemapPage } from './article.sitemap.service.js';
 
 const FACET_CACHE_TTL_MS = 60_000;
 let facetRowsCache = null;
@@ -28,41 +35,16 @@ function wantsFacets(value) {
   return ['1', 'true', 'yes'].includes(String(value || '').trim().toLowerCase());
 }
 
-function hasPermission(req, permission) {
-  return Boolean(req.auth?.permissions?.includes(permission));
+async function assertArticleStatusPermission(req) {
+  const current=req.params?.id ? await Content.findOne({_id:req.params.id,contentType:'article',deletedAt:null}).select('status visibility isFeatured scheduledAt').lean() : null;
+  assertEditorialWorkflow(req.auth?.permissions||[],current,req.body);
+  return current;
 }
-
-function assertArticleStatusPermission(req) {
-  const status = req.body?.status;
-  if (!status) return;
-
-  if (['scheduled', 'published'].includes(status)) {
-    if (
-      !hasPermission(req, PERMISSIONS.PUBLISH_ARTICLE) &&
-      !hasPermission(req, PERMISSIONS.MANAGE_SYSTEM)
-    ) {
-      throw new ApiError(
-        403,
-        'Chỉ Trưởng ban biên tập hoặc System Admin mới được lên lịch/xuất bản bài.',
-        'ARTICLE_PUBLISH_FORBIDDEN',
-      );
-    }
-    return;
-  }
-
-  if (status === 'approved') {
-    if (
-      !hasPermission(req, PERMISSIONS.APPROVE_ARTICLE) &&
-      !hasPermission(req, PERMISSIONS.PUBLISH_ARTICLE) &&
-      !hasPermission(req, PERMISSIONS.MANAGE_SYSTEM)
-    ) {
-      throw new ApiError(
-        403,
-        'Bạn không có quyền duyệt bài viết.',
-        'ARTICLE_APPROVE_FORBIDDEN',
-      );
-    }
-  }
+async function auditArticleWorkflow(req,before,after,action) {
+  if(!before||!after)return;
+  const previous=editorialAuditShape(before),next=editorialAuditShape(after);
+  // Log workflow metadata without body, credentials, tokens or source documents.
+  await writeAuditLog({adminId:req.user._id,action,targetType:'article',targetId:after._id,oldData:previous,newData:next,ipAddress:req.ip});
 }
 
 async function resolveFacetSelection(Model, value, extraFilter = {}) {
@@ -173,6 +155,11 @@ async function getPublishedArticleFacets(query = {}) {
 }
 
 export async function list(req, res) {
+  if(req.query.sitemap==='1') {
+    const page=await articleSitemapPage(req.query);
+    res.set('Cache-Control','no-store');
+    return sendSuccess(res,{data:page.items,meta:page.meta});
+  }
   // Facet trước đây quét toàn bộ bài đã xuất bản cho mọi request, kể cả
   // homepage và sidebar không sử dụng dữ liệu này. Chỉ tính khi client yêu cầu.
   const includeFacets = wantsFacets(req.query.includeFacets);
@@ -197,10 +184,28 @@ export async function list(req, res) {
 }
 
 export async function detail(req, res) {
-  return sendSuccess(res, { data: await s.detail(req.params.slug) });
+  const item = await s.detail(req.params.slug);
+  const basePath = '/tin-tuc/' + encodeURIComponent(item.slug || req.params.slug);
+  // Never include CMS connector IDs, draft tokens or internal document metadata in a public response.
+  const article = item.article ? Object.fromEntries(['articleType','sourceNote','sourceUrl','sourceCanonicalUrl','sourceDomain','originalPublishedAt','coverMode','updatedAt'].map(key => [key,item.article[key]])) : null;
+  if (article) {
+    article.presentation = publicPresentation(item.article?.presentation);
+    for (const key of ['sourceUrl', 'sourceCanonicalUrl']) {
+      if (isArchivedInternalHref(article[key], basePath)) article[key] = '';
+    }
+  }
+  const tagIds = (item.tagIds || []).filter(id => mongoose.isValidObjectId(String(id)));
+  const tags = tagIds.length ? await Tag.find({ _id: { $in: tagIds }, isActive: true }).select('name slug').lean() : [];
+  const editorialRecords=item.status==='published'&&item.visibility==='public'?await publicEditorialRecords(item._id):[];
+  res.set('Cache-Control', 'private, no-store');
+  return sendSuccess(res, { data: {
+    ...item, article, tagIds: tags, editorialRecords,
+    body: item.body ? { ...item.body, bodyHtml: cleanHtml(item.body.bodyHtml || '', { newsroomPublic: true, basePath }) } : item.body,
+  } });
 }
 
 export async function related(req, res) {
+  res.set('Cache-Control', 'no-store');
   return sendSuccess(res, { data: await relatedArticles(req.params.slug) });
 }
 
@@ -222,7 +227,7 @@ export async function adminDetail(req, res) {
 }
 
 export async function adminCreate(req, res) {
-  assertArticleStatusPermission(req);
+  await assertArticleStatusPermission(req);
   const created = await s.adminCreate(req.user._id, req.body);
   return sendCreated(
     res,
@@ -232,13 +237,14 @@ export async function adminCreate(req, res) {
 }
 
 export async function adminUpdateMetadata(req, res) {
-  assertArticleStatusPermission(req);
+  const before=await assertArticleStatusPermission(req);
   const updated = await updateMetadata(
     req.params.id,
     req.user._id,
     req.body,
   );
 
+  await auditArticleWorkflow(req,before,updated,'article.metadata.update');
   return sendSuccess(res, {
     data: updated,
     message: 'Đã lưu thuộc tính bài viết.',
@@ -264,10 +270,12 @@ export async function adminBulkDelete(req, res) {
 }
 
 export async function adminUpdate(req, res) {
-  assertArticleStatusPermission(req);
+  const before=await assertArticleStatusPermission(req);
   const updated = await s.adminUpdate(req.params.id, req.user._id, req.body);
+  const item=await adminArticleDetail(updated._id);
+  await auditArticleWorkflow(req,before,item,'article.content.update');
   return sendSuccess(res, {
-    data: await adminArticleDetail(updated._id),
+    data: item,
     message: 'Đã cập nhật bài viết.',
   });
 }

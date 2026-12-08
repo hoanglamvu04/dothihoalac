@@ -95,6 +95,8 @@ const EMPTY_FORM = {
   sourceUrls: [],
   isFeatured: false,
   isPublic: true,
+  editorialTagId: '',
+  editorialSummary: '',
   sortOrder: 0,
 };
 
@@ -197,6 +199,8 @@ function fromItem(item) {
       : [],
     isFeatured: Boolean(item.isFeatured),
     isPublic: item.isPublic !== false,
+    editorialTagId: idOf(item.editorialTagId),
+    editorialSummary: item.editorialSummary || '',
     sortOrder: Number(item.sortOrder || 0),
   };
 }
@@ -259,6 +263,8 @@ function payloadFromForm(form) {
       })),
     isFeatured: Boolean(form.isFeatured),
     isPublic: Boolean(form.isPublic),
+    editorialTagId: form.editorialTagId || null,
+    editorialSummary: form.editorialSummary.trim(),
     sortOrder: Number(form.sortOrder || 0),
   };
 }
@@ -326,7 +332,7 @@ export default function ProjectWorkspacePage() {
   const creating = !id || id === 'moi';
   const navigate = useNavigate();
   const toast = useToast();
-  const { areas = [] } = useTaxonomy();
+  const { areas = [], tags = [] } = useTaxonomy();
   const [item, setItem] = useState(null);
   const [form, setForm] = useState({ ...EMPTY_FORM });
   const [tab, setTab] = useState('overview');
@@ -937,6 +943,18 @@ export default function ProjectWorkspacePage() {
                 </label>
               </div>
 
+              <div className="project-source-head"><div><h3>Hồ sơ biên tập trên trang tin</h3><p>Chỉ xuất hiện khi bật công khai, gắn chủ đề và lưu mô tả riêng đã kiểm chứng. Nhật ký nội bộ không được đưa ra hồ sơ này.</p></div></div>
+              <FormField label="Chủ đề tin (bỏ chọn để ẩn hồ sơ)">
+                <select value={form.editorialTagId} onChange={event=>apply('editorialTagId',event.target.value)}>
+                  <option value="">Không mở hồ sơ biên tập</option>
+                  {form.editorialTagId&&!tags.some(tag=>idOf(tag)===form.editorialTagId)?<option value={form.editorialTagId}>Chủ đề không còn hoạt động</option>:null}
+                  {tags.filter(tag=>tag.isActive!==false).map(tag=><option key={idOf(tag)} value={idOf(tag)}>{tag.name}</option>)}
+                </select>
+              </FormField>
+              <FormField label="Mô tả công khai đã kiểm chứng">
+                <textarea rows={5} maxLength={2000} value={form.editorialSummary} onChange={event=>apply('editorialSummary',event.target.value)} />
+              </FormField>
+              {!creating&&item?.isPublic&&item?.editorialTagId&&item?.editorialSummary?<Link to={'/ho-so-du-an/'+encodeURIComponent(item.slug)} target="_blank" rel="noopener noreferrer">Xem hồ sơ đã lưu</Link>:null}
               <FormField label="Thứ tự ưu tiên hiển thị">
                 <input type="number" value={form.sortOrder} onChange={(event) => apply('sortOrder', event.target.value)} />
               </FormField>

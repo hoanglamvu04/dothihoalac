@@ -1,4 +1,5 @@
 import sanitizeHtmlLibrary from 'sanitize-html';
+import { isArchivedInternalHref } from './newsroomPublicPolicy.js';
 
 const allowedTags = [
   'p',
@@ -50,7 +51,7 @@ const layoutStyleTags = [
 const safeLength = /^(?:0|auto|\d+(?:\.\d+)?(?:px|pt|em|rem|%))$/i;
 const safeLineHeight = /^(?:normal|\d+(?:\.\d+)?|\d+(?:\.\d+)?(?:px|pt|em|rem|%))$/i;
 
-export function cleanHtml(html = '') {
+export function cleanHtml(html = '', { newsroomPublic = false, basePath = '/' } = {}) {
   const allowedAttributes = {
     a: ['href', 'target', 'rel', 'title'],
     figure: [
@@ -104,13 +105,16 @@ export function cleanHtml(html = '') {
     },
     allowProtocolRelative: false,
     transformTags: {
-      a: sanitizeHtmlLibrary.simpleTransform(
-        'a',
-        {
-          rel: 'nofollow noopener noreferrer',
-        },
-        true,
-      ),
+      a: (tagName, attributes) => {
+        if (newsroomPublic && isArchivedInternalHref(attributes.href, basePath)) {
+          const rest = { ...attributes };
+          delete rest.href;
+          delete rest.target;
+          delete rest.rel;
+          return { tagName: 'a', attribs: rest };
+        }
+        return { tagName, attribs: { ...attributes, rel: 'nofollow noopener noreferrer' } };
+      },
       img: sanitizeHtmlLibrary.simpleTransform(
         'img',
         {

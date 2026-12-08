@@ -4,12 +4,8 @@ import authRoutes from '../modules/auth/auth.routes.js';
 import userRoutes from '../modules/users/user.routes.js';
 import articleRoutes from '../modules/articles/article.routes.js';
 import articleAdminRoutes from '../modules/articles/article.admin.routes.js';
-import communityRoutes from '../modules/community/community.routes.js';
-import propertyRoutes from '../modules/properties/property.routes.js';
-import jobRoutes from '../modules/jobs/job.routes.js';
-import projectRoutes from '../modules/projects/project.routes.js';
+import editorialProjectRoutes from '../modules/projects/project.editorial.routes.js';
 import projectAdminRoutes from '../modules/projects/project.admin.routes.js';
-import contentDraftRoutes from '../modules/contents/contentDraft.routes.js';
 import taxonomyRoutes from '../modules/taxonomy/taxonomy.routes.js';
 import taxonomyAdminRoutes from '../modules/taxonomy/taxonomy.admin.routes.js';
 import mediaRoutes from '../modules/media/media.routes.js';
@@ -17,7 +13,6 @@ import mediaAdminRoutes from '../modules/media/media.admin.routes.js';
 import commentRoutes from '../modules/comments/comment.routes.js';
 import reactionRoutes from '../modules/reactions/reaction.routes.js';
 import bookmarkRoutes from '../modules/bookmarks/bookmark.routes.js';
-import followRoutes from '../modules/follows/follow.routes.js';
 import {
   notificationRoutes,
   preferenceRoutes,
@@ -38,22 +33,18 @@ import { requireAuth } from '../middlewares/auth.middleware.js';
 import { requirePermission } from '../middlewares/role.middleware.js';
 import { PERMISSIONS } from '../constants/permissions.js';
 
+// NW01: legacy routers remain in source but are intentionally not mounted.
 const router = Router();
 router.use('/health', healthRoutes);
 router.use('/auth', authRoutes);
 router.use('/users', userRoutes);
 router.use('/articles', articleRoutes);
-router.use('/community', communityRoutes);
-router.use('/properties', propertyRoutes);
-router.use('/jobs', jobRoutes);
-router.use('/projects', projectRoutes);
-router.use('/drafts', contentDraftRoutes);
+router.use('/editorial-projects', editorialProjectRoutes);
 router.use('/taxonomy', taxonomyRoutes);
 router.use('/media', mediaRoutes);
 router.use(commentRoutes);
 router.use('/reactions', reactionRoutes);
 router.use('/bookmarks', bookmarkRoutes);
-router.use('/follows', followRoutes);
 router.use('/notifications', notificationRoutes);
 router.use('/notification-preferences', preferenceRoutes);
 router.use('/reports', reportRoutes);

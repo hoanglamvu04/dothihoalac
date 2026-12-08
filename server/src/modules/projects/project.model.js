@@ -124,6 +124,9 @@ const schema = new mongoose.Schema(
     updates: { type: [updateSchema], default: () => [] },
     sourceUrls: { type: [sourceSchema], default: () => [] },
 
+    // Explicit editorial opt-in; existing tracker records are not automatically profiles.
+    editorialTagId: { type: mongoose.Schema.Types.ObjectId, ref: 'Tag', default: null },
+    editorialSummary: { type: String, trim: true, maxlength: 2000, default: '' },
     isFeatured: { type: Boolean, default: false, index: true },
     isPublic: { type: Boolean, default: true, index: true },
     sortOrder: { type: Number, default: 0, index: true },

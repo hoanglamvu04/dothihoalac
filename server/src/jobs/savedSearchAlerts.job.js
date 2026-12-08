@@ -19,7 +19,7 @@ const SEARCHES_PER_RUN = 80;
 const LEASE_MS = 120_000;
 let running = false;
 
-export function buildSavedSearchContentFilter(search, now = new Date()) {
+export function buildSavedSearchContentFilter(search, now = new Date(), { articleOnly = false } = {}) {
   const since = new Date(search.lastScannedAt || search.createdAt || now);
   const cursorId = search.lastScannedContentId || null;
   const timeCondition = cursorId ? {
@@ -37,7 +37,9 @@ export function buildSavedSearchContentFilter(search, now = new Date()) {
     status: 'published',
     visibility: 'public',
     deletedAt: null,
-    ...(search.contentType !== 'all' ? { contentType: search.contentType } : {}),
+    ...(articleOnly
+      ? { contentType: ['all', 'article'].includes(search.contentType) ? 'article' : { $in: [] } }
+      : search.contentType !== 'all' ? { contentType: search.contentType } : {}),
     ...(search.areaId ? { primaryAreaId: search.areaId } : {}),
     $and: and,
   };
@@ -46,12 +48,13 @@ export function buildSavedSearchContentFilter(search, now = new Date()) {
 // Atomic cross-worker claim. The scan-attempt clock is deliberately independent
 // of the published-content cursor: an oversized backlog must not monopolize the
 // first 80 subscriptions on every five-minute scheduler tick.
-export async function claimNextSavedSearch(runStartedAt = new Date()) {
+export async function claimNextSavedSearch(runStartedAt = new Date(), { articleOnly = false } = {}) {
   const now = new Date();
   const token = randomUUID();
   return SavedSearch.findOneAndUpdate(
     {
       isActive: true,
+      ...(articleOnly ? { contentType: { $in: ['all', 'article'] } } : {}),
       $and: [
         { $or: [{ scanLeaseUntil: null }, { scanLeaseUntil: { $lte: now } }] },
         // This comparison excludes documents already claimed in THIS run.
@@ -91,7 +94,7 @@ async function releaseLease(search) {
   );
 }
 
-export async function sendSavedSearchAlerts() {
+export async function sendSavedSearchAlerts({ articleOnly = false } = {}) {
   // In-process guard + DB lease: concurrent PM2 instances must not scan the
   // same subscription simultaneously. Unique notification index is a fallback.
   if (running) return 0;
@@ -121,11 +124,11 @@ export async function sendSavedSearchAlerts() {
       try {
         // Never select the same subscription twice in one run. Concurrent
         // PM2 workers atomically claim different unlocked subscriptions.
-        search = await claimNextSavedSearch(runStartedAt);
+        search = await claimNextSavedSearch(runStartedAt, { articleOnly });
         if (!search) break;
 
         const now = new Date();
-        const matches = await Content.find(buildSavedSearchContentFilter(search, now))
+        const matches = await Content.find(buildSavedSearchContentFilter(search, now, { articleOnly }))
           .select('_id title slug contentType publishedAt')
           .sort({ publishedAt: 1, _id: 1 })
           .limit(BATCH_SIZE)
@@ -149,7 +152,7 @@ export async function sendSavedSearchAlerts() {
             targetId: content._id,
             title: 'Có nội dung mới phù hợp với tìm kiếm đã lưu',
             message: String(content.title || '').slice(0, 250),
-            payload: { url: '/' + section + '/' + encodeURIComponent(content.slug) },
+            payload: { url: '/' + section + '/' + encodeURIComponent(content.slug), contentType: content.contentType },
             // Idempotent across overlapping filters and expired leases.
             dedupeKey: 'saved-search-match:' + content._id,
           });

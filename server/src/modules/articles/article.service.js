@@ -548,6 +548,7 @@ export async function detail(slug) {
         {
           new: true,
           runValidators: false,
+          timestamps: false, // Counting a read is not an editorial update.
         },
       ).lean();
 

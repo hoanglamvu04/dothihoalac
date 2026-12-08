@@ -1,8 +1,6 @@
 import { env } from '../config/env.js';
 import { logger } from '../config/logger.js';
 import { publishScheduledContent } from './publishScheduledContent.job.js';
-import { expirePropertyListings } from './expirePropertyListings.job.js';
-import { expireJobPosts } from './expireJobPosts.job.js';
 import { cleanupTokens } from './cleanupTokens.job.js';
 import { cleanupMedia } from './cleanupMedia.job.js';
 import { sendSavedSearchAlerts } from './savedSearchAlerts.job.js';
@@ -25,12 +23,11 @@ export function startJobs() {
 
   const run = async () => {
     try {
-      await publishScheduledContent();
-      await expirePropertyListings();
-      await expireJobPosts();
+      // Archived listing/job records remain unchanged; only scheduled articles are published.
+      await publishScheduledContent({ articleOnly: true });
       await cleanupTokens();
       await cleanupMedia();
-      if (env.SAVED_SEARCH_ALERTS_ENABLED) await sendSavedSearchAlerts();
+      if (env.SAVED_SEARCH_ALERTS_ENABLED) await sendSavedSearchAlerts({ articleOnly: true });
     } catch (error) {
       logger.error({ err: error }, 'Scheduled jobs failed');
     }

@@ -2,13 +2,7 @@ import * as s from './moderation.service.js';
 import { PERMISSIONS } from '../../constants/permissions.js';
 import { sendSuccess } from '../../utils/apiResponse.js';
 
-const CONTENT_QUEUE_PERMISSIONS = [
-  PERMISSIONS.APPROVE_ARTICLE,
-  PERMISSIONS.PUBLISH_ARTICLE,
-  PERMISSIONS.MODERATE_COMMUNITY,
-  PERMISSIONS.MODERATE_PROPERTY,
-  PERMISSIONS.MODERATE_JOB,
-];
+const CONTENT_QUEUE_PERMISSIONS = [PERMISSIONS.APPROVE_ARTICLE,PERMISSIONS.PUBLISH_ARTICLE,PERMISSIONS.MANAGE_SYSTEM];
 
 const REPORT_PERMISSIONS = [
   PERMISSIONS.MANAGE_USERS,
@@ -23,7 +17,7 @@ function hasAnyPermission(req, permissions) {
 }
 
 export async function dashboard(req, res) {
-  const raw = await s.dashboard();
+  const raw = await s.dashboard({articleOnly:true});
   const data = {
     userCount: hasAnyPermission(req, [PERMISSIONS.MANAGE_USERS]) ? raw.userCount : null,
     pendingContent: hasAnyPermission(req, CONTENT_QUEUE_PERMISSIONS) ? raw.pendingContent : null,
@@ -35,7 +29,7 @@ export async function dashboard(req, res) {
 }
 
 export async function queue(req, res) {
-  const r = await s.queue(req.query, req.auth);
+  const r = await s.queue(req.query, req.auth,{articleOnly:true});
   return sendSuccess(res, { data: r.items, meta: r.meta });
 }
 
@@ -49,6 +43,7 @@ function act(type) {
         type,
         req.body,
         req.ip,
+        {articleOnly:true},
       ),
       message: 'Đã xử lý nội dung.',
     });

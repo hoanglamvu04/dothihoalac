@@ -3,6 +3,7 @@ import { ArrowUpRight } from 'lucide-react';
 
 import { systemApi } from '../../api/system.api';
 import { mediaUrl } from '../../utils/media';
+import { isArchivedInternalHref } from '../../utils/newsroomScope.mjs';
 
 import './AdSlot.css';
 
@@ -74,7 +75,7 @@ export default function AdSlot({
         .banners(slotKey, device, 1)
         .then((items) => {
           if (!active) return;
-          setAd(Array.isArray(items) && items.length ? items[0] : null);
+          setAd(Array.isArray(items) ? items.find(item => !isArchivedInternalHref(item.targetUrl, window.location.href)) || null : null);
         })
         .catch(() => {
           if (active) setAd(null);

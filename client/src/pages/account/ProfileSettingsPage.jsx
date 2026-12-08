@@ -5,7 +5,6 @@ import {
   useState,
 } from 'react';
 import {
-  Link,
   useBlocker,
   useOutletContext,
 } from 'react-router-dom';
@@ -189,9 +188,6 @@ export default function ProfileSettingsPage() {
   const navigationBlocker = useBlocker(shouldBlockNavigation);
   const bioLength = form.bio.length;
   const publicProfile = accountProfile?.publicProfile !== false;
-  const publicProfilePath = `/thanh-vien/${encodeURIComponent(
-    form.username || user?.username || '',
-  )}`;
 
   useEffect(() => {
     if (changed) return;
@@ -429,18 +425,13 @@ export default function ProfileSettingsPage() {
 
             <div>
               <strong>
-                {publicProfile ? 'Hồ sơ công khai' : 'Hồ sơ riêng tư'}
+                {publicProfile ? 'Tùy chọn hồ sơ đã lưu' : 'Hồ sơ riêng tư'}
               </strong>
               <p>
-                Thay đổi chế độ hiển thị từ nút ba chấm bên phải thanh điều hướng tài khoản.
+                Trang hồ sơ thành viên công khai tạm ngừng trong Newsroom.
               </p>
             </div>
 
-            {publicProfile && form.username ? (
-              <Link to={publicProfilePath} target="_blank" rel="noopener noreferrer">
-                Xem hồ sơ công khai
-              </Link>
-            ) : null}
           </section>
         </aside>
 

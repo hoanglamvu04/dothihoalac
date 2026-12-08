@@ -88,12 +88,12 @@ test('MongoDB E2E: saved searches, index constraints, tenant isolation, alerts',
 
   let savedA;
   await t.test('account A creates a followed filter and synonyms resolve to the same filter', async () => {
-    const body = { query: 'BĐS', contentType: 'property', area: area.slug };
+    const body = { query: 'BĐS', contentType: 'article', area: area.slug };
     const first = await request(app).post(endpoint).set(a).send(body).expect(201);
     assert.equal(first.body.data.queryNormalized, 'bat dong san');
     assert.equal(String(first.body.data.areaId), String(area._id));
     const second = await request(app).post(endpoint).set(a).send({
-      query: 'Nhà đất', contentType: 'property', area: String(area._id),
+      query: 'Nhà đất', contentType: 'article', area: String(area._id),
     }).expect(201);
     assert.equal(second.body.data._id, first.body.data._id);
     assert.equal(await SavedSearch.countDocuments({ userId: userA._id }), 1);
@@ -102,7 +102,7 @@ test('MongoDB E2E: saved searches, index constraints, tenant isolation, alerts',
   let savedB;
   await t.test('account B owns an independent copy of that search', async () => {
     const created = await request(app).post(endpoint).set(b).send({
-      query: 'BĐS', contentType: 'property', area: area.slug,
+      query: 'BĐS', contentType: 'article', area: area.slug,
     }).expect(201);
     assert.notEqual(created.body.data._id, savedA._id);
     const listA = await request(app).get(endpoint).set(a).expect(200);
@@ -139,7 +139,7 @@ test('MongoDB E2E: saved searches, index constraints, tenant isolation, alerts',
     lastScannedAt: new Date(now - 60000), lastScannedContentId: null,
   } });
   const match = await Content.create({
-    authorId: userA._id, contentType: 'property', title: 'Bất động sản Hòa Lạc đang bán',
+    authorId: userA._id, contentType: 'article', title: 'Bất động sản Hòa Lạc đang bán',
     slug: 'e2e-bat-dong-san-hoa-lac', summary: 'Chính chủ đăng bán nhà đất Hòa Lạc',
     primaryAreaId: area._id, status: 'published', visibility: 'public',
     publishedAt: new Date(now - 10000),
@@ -147,45 +147,45 @@ test('MongoDB E2E: saved searches, index constraints, tenant isolation, alerts',
 
   await Promise.all([
     Content.create({
-      authorId: userA._id, contentType: 'property', title: 'Bất động sản chưa duyệt',
+      authorId: userA._id, contentType: 'article', title: 'Bất động sản chưa duyệt',
       slug: 'e2e-unapproved-property', primaryAreaId: area._id,
       status: 'pending_review', visibility: 'public', publishedAt: new Date(now - 10000),
     }),
     Content.create({
-      authorId: userA._id, contentType: 'property', title: 'Bất động sản không công khai',
+      authorId: userA._id, contentType: 'article', title: 'Bất động sản không công khai',
       slug: 'e2e-private-property', primaryAreaId: area._id,
       status: 'published', visibility: 'private', publishedAt: new Date(now - 10000),
     }),
     Content.create({
-      authorId: userA._id, contentType: 'property', title: 'Bất động sản ở Quốc Oai',
+      authorId: userA._id, contentType: 'article', title: 'Bất động sản ở Quốc Oai',
       slug: 'e2e-other-location', primaryAreaId: otherArea._id,
       status: 'published', visibility: 'public', publishedAt: new Date(now - 10000),
     }),
     Content.create({
-      authorId: userA._id, contentType: 'property', title: 'Bất động sản quá cũ',
+      authorId: userA._id, contentType: 'article', title: 'Bất động sản quá cũ',
       slug: 'e2e-old-property', primaryAreaId: area._id,
       status: 'published', visibility: 'public', publishedAt: new Date(now - 120000),
     }),
   ]);
 
   await t.test('scanner notifies both accounts, never private/unapproved, and dedupes overlapping filters', async () => {
-    await sendSavedSearchAlerts();
+    await sendSavedSearchAlerts({ articleOnly: true });
     const notificationsA = await Notification.find({ recipientId: userA._id });
     const notificationsB = await Notification.find({ recipientId: userB._id });
     assert.equal(notificationsA.length, 1);
     assert.equal(notificationsB.length, 1);
     assert.equal(String(notificationsA[0].targetId), String(match._id));
     assert.equal(String(notificationsB[0].targetId), String(match._id));
-    assert.equal(notificationsA[0].payload.url, '/bat-dong-san/e2e-bat-dong-san-hoa-lac');
+    assert.equal(notificationsA[0].payload.url, '/tin-tuc/e2e-bat-dong-san-hoa-lac');
 
-    await sendSavedSearchAlerts();
+    await sendSavedSearchAlerts({ articleOnly: true });
     assert.equal(await Notification.countDocuments({ recipientId: userA._id }), 1);
     assert.equal(await Notification.countDocuments({ recipientId: userB._id }), 1);
     // Reset cursor as would happen on a retry after a worker crash.
     await SavedSearch.updateMany({}, { $set: {
       lastScannedAt: new Date(now - 60000), lastScannedContentId: null,
     } });
-    await sendSavedSearchAlerts();
+    await sendSavedSearchAlerts({ articleOnly: true });
     assert.equal(await Notification.countDocuments({ recipientId: userA._id }), 1);
     assert.equal(await Notification.countDocuments({ recipientId: userB._id }), 1);
   });
@@ -197,7 +197,7 @@ test('MongoDB E2E: saved searches, index constraints, tenant isolation, alerts',
     const unreadB = await request(app).get('/api/v1/notifications?unread=true').set(b).expect(200);
     assert.equal(unreadA.body.meta.total, 1);
     assert.equal(unreadB.body.meta.total, 1);
-    assert.equal(unreadA.body.data[0].url, '/bat-dong-san/e2e-bat-dong-san-hoa-lac');
+    assert.equal(unreadA.body.data[0].url, '/tin-tuc/e2e-bat-dong-san-hoa-lac');
     await request(app).patch('/api/v1/notifications/' + id + '/read').set(b).expect(404);
     await request(app).delete('/api/v1/notifications/' + id).set(b).expect(404);
     const read = await request(app).patch('/api/v1/notifications/' + id + '/read').set(a).expect(200);
@@ -211,14 +211,14 @@ test('MongoDB E2E: saved searches, index constraints, tenant isolation, alerts',
       userId: userA._id, notificationType: 'saved_search_match', inAppEnabled: false,
     });
     const next = await Content.create({
-      authorId: userA._id, contentType: 'property', title: 'Bất động sản Hòa Lạc tin thứ hai',
+      authorId: userA._id, contentType: 'article', title: 'Bất động sản Hòa Lạc tin thứ hai',
       slug: 'e2e-next-property', primaryAreaId: area._id,
       status: 'published', visibility: 'public', publishedAt: new Date(Date.now() - 1000),
     });
     await SavedSearch.updateMany({}, { $set: {
       lastScannedAt: new Date(now - 60000), lastScannedContentId: null,
     } });
-    await sendSavedSearchAlerts();
+    await sendSavedSearchAlerts({ articleOnly: true });
     assert.equal(await Notification.countDocuments({ recipientId: userA._id }), 1);
     assert.equal(await Notification.countDocuments({ recipientId: userB._id }), 2);
     assert.equal(await Notification.countDocuments({ recipientId: userB._id, targetId: next._id }), 1);
@@ -227,7 +227,7 @@ test('MongoDB E2E: saved searches, index constraints, tenant isolation, alerts',
   await t.test('leased search is skipped across workers, expired lease recovers and pause clears lease', async () => {
     const initialCount = await Notification.countDocuments({ recipientId: userB._id });
     const pending = await Content.create({
-      authorId: userA._id, contentType: 'property', title: 'Bất động sản Hòa Lạc tin mới có khóa quét',
+      authorId: userA._id, contentType: 'article', title: 'Bất động sản Hòa Lạc tin mới có khóa quét',
       slug: 'e2e-leased-property', primaryAreaId: area._id,
       status: 'published', visibility: 'public', publishedAt: new Date(Date.now() - 1500),
     });
@@ -239,7 +239,7 @@ test('MongoDB E2E: saved searches, index constraints, tenant isolation, alerts',
         scanLeaseUntil: new Date(Date.now() + 60000),
       },
     });
-    await sendSavedSearchAlerts();
+    await sendSavedSearchAlerts({ articleOnly: true });
     assert.equal(await Notification.countDocuments({ recipientId: userB._id }), initialCount);
     assert.equal((await SavedSearch.findById(savedB._id).select('+scanLeaseToken')).scanLeaseToken, 'another-pm2-process');
 
@@ -247,7 +247,7 @@ test('MongoDB E2E: saved searches, index constraints, tenant isolation, alerts',
     await SavedSearch.updateOne({ _id: savedB._id }, {
       $set: { scanLeaseUntil: new Date(Date.now() - 1000) },
     });
-    await sendSavedSearchAlerts();
+    await sendSavedSearchAlerts({ articleOnly: true });
     assert.equal(await Notification.countDocuments({
       recipientId: userB._id, targetId: pending._id,
     }), 1);
@@ -267,15 +267,15 @@ test('MongoDB E2E: saved searches, index constraints, tenant isolation, alerts',
     assert.equal(paused.scanLeaseUntil, null);
     const before = await Notification.countDocuments({ recipientId: userB._id });
     await Content.create({
-      authorId: userA._id, contentType: 'property', title: 'Bất động sản Hòa Lạc khi tạm dừng',
+      authorId: userA._id, contentType: 'article', title: 'Bất động sản Hòa Lạc khi tạm dừng',
       slug: 'e2e-paused-property', primaryAreaId: area._id,
       status: 'published', visibility: 'public', publishedAt: new Date(Date.now() - 100),
     });
-    await sendSavedSearchAlerts();
+    await sendSavedSearchAlerts({ articleOnly: true });
     assert.equal(await Notification.countDocuments({ recipientId: userB._id }), before);
 
     await request(app).patch(endpoint + '/' + savedB._id).set(b).send({ isActive: true }).expect(200);
-    await sendSavedSearchAlerts();
+    await sendSavedSearchAlerts({ articleOnly: true });
     // Resume starts at "now", it must not backfill paused content.
     assert.equal(await Notification.countDocuments({ recipientId: userB._id }), before);
   });
@@ -283,7 +283,7 @@ test('MongoDB E2E: saved searches, index constraints, tenant isolation, alerts',
   await t.test('backlog of 20 items with identical publishedAt is fully paged without losing the cursor', async () => {
     const timestamp = new Date(Date.now() - 500);
     const batch = await Content.insertMany(Array.from({ length: 20 }, (_, i) => ({
-      authorId: userA._id, contentType: 'property',
+      authorId: userA._id, contentType: 'article',
       title: 'Bất động sản Hòa Lạc lô test ' + i,
       slug: 'e2e-backlog-property-' + i, primaryAreaId: area._id,
       status: 'published', visibility: 'public', publishedAt: timestamp,
@@ -292,7 +292,7 @@ test('MongoDB E2E: saved searches, index constraints, tenant isolation, alerts',
       lastScannedAt: new Date(timestamp.getTime() - 1000),
       lastScannedContentId: null,
     } });
-    for (let i = 0; i < 3; i += 1) await sendSavedSearchAlerts();
+    for (let i = 0; i < 3; i += 1) await sendSavedSearchAlerts({ articleOnly: true });
     const matching = await Notification.find({
       recipientId: userB._id,
       targetId: { $in: batch.map((item) => item._id) },
@@ -309,7 +309,7 @@ test('MongoDB E2E: saved searches, index constraints, tenant isolation, alerts',
   await t.test('read-only preflight finds duplicate keys and worker pauses until both MongoDB unique indexes are present', async () => {
     const publishedAt = new Date(Date.now() - 1000);
     const content = await Content.create({
-      authorId: userA._id, contentType: 'property',
+      authorId: userA._id, contentType: 'article',
       title: 'Bất động sản Hòa Lạc tin cần khóa unique index',
       slug: 'e2e-index-gated-property',
       primaryAreaId: area._id, status: 'published', visibility: 'public',
@@ -324,7 +324,7 @@ test('MongoDB E2E: saved searches, index constraints, tenant isolation, alerts',
 
     // This CI database is disposable and contains only test fixtures.
     await Notification.collection.dropIndex('unique_notification_dedupe');
-    await sendSavedSearchAlerts();
+    await sendSavedSearchAlerts({ articleOnly: true });
     assert.equal(await Notification.countDocuments({ recipientId: userB._id }), before);
     assert.equal((await SavedSearch.findById(savedB._id).lean()).lastScannedAt.getTime(), cursorBefore.getTime());
     let report = await readDiscoveryPreflight(mongoose.connection.db);
@@ -357,9 +357,9 @@ test('MongoDB E2E: saved searches, index constraints, tenant isolation, alerts',
     );
     report = await readDiscoveryPreflight(mongoose.connection.db);
     assert.equal(report.status, 'PASS');
-    await sendSavedSearchAlerts();
+    await sendSavedSearchAlerts({ articleOnly: true });
     assert.equal(await Notification.countDocuments({ recipientId: userB._id, targetId: content._id }), 1);
-    await sendSavedSearchAlerts();
+    await sendSavedSearchAlerts({ articleOnly: true });
     assert.equal(await Notification.countDocuments({ recipientId: userB._id, targetId: content._id }), 1);
   });
 
@@ -386,7 +386,7 @@ test('MongoDB E2E: saved searches, index constraints, tenant isolation, alerts',
     assert.equal(report.status, 'PASS');
   });
 
-  await t.test('public autocomplete cannot leak private titles and property filters return exact pages', async () => {
+  await t.test('newsroom public discovery excludes archived listings; internal legacy search retains correct filters', async () => {
     const publishedAt = new Date(Date.now() - 2000);
     const fixtures = await Content.insertMany([
       {
@@ -422,7 +422,11 @@ test('MongoDB E2E: saved searches, index constraints, tenant isolation, alerts',
     ]);
     const fromPublic = await request(app).get('/api/v1/search/suggest')
       .query({ q: 'Đất nền Thạch Thất' }).expect(200);
-    assert.ok(fromPublic.body.data.items.some((entry) => entry.label.includes('hai tỷ')));
+    assert.ok(fromPublic.body.data.items.every((entry) => !entry.label.includes('hai tỷ') && entry.type !== 'property'));
+    const { suggestSearch } = await import('../../src/modules/search/search.suggestions.js');
+    const legacySuggestions = await suggestSearch('Đất nền Thạch Thất');
+    assert.ok(legacySuggestions.items.some((entry) => entry.label.includes('hai tỷ')));
+    assert.ok(legacySuggestions.items.every((entry) => !entry.label.includes('Mật danh riêng')));
     assert.ok(fromPublic.body.data.items.every((entry) =>
       entry.href.startsWith('/') && !entry.label.includes('Mật danh riêng')));
 
@@ -435,25 +439,27 @@ test('MongoDB E2E: saved searches, index constraints, tenant isolation, alerts',
 
     // No keyword/area: filter-only searches must work and exclude private and
     // out-of-range listings without loading a capped subset into memory.
-    const filtered = await request(app).get('/api/v1/search').query({
-      type: 'property', minPrice: '1000000000', maxPrice: '3000000000',
-      minArea: '100', maxArea: '200', propertyType: 'land',
-      sort: 'price_asc', limit: 10,
-    }).expect(200);
-    assert.equal(filtered.body.data.contents.length, 1);
-    assert.equal(filtered.body.data.contents[0].slug, 'v2-search-sale-two-billion');
-    assert.equal(filtered.body.meta.total, 1);
-    assert.equal(filtered.body.data.contents[0].bodyText, undefined);
-    assert.equal(filtered.body.data.contents[0].listing, undefined);
-    assert.equal(filtered.body.data.contents[0].contactPhone, undefined);
-
-    const invalid = await request(app).get('/api/v1/search')
-      .query({ type: 'property', minPrice: 400, maxPrice: 200 }).expect(422);
-    assert.equal(invalid.body.code, 'SEARCH_FILTER_RANGE');
-
-    const byTime = await request(app).get('/api/v1/search')
-      .query({ q: 'Đất nền Thạch Thất', type: 'property', days: 7 }).expect(200);
-    assert.ok(byTime.body.data.contents.some((item) => item.slug === 'v2-search-sale-two-billion'));
+    const { search } = await import('../../src/modules/search/search.service.js');
+    const filters = { type: 'property', minPrice: '1000000000', maxPrice: '3000000000', minArea: '100', maxArea: '200', propertyType: 'land', sort: 'price_asc', limit: 10 };
+    await request(app).get('/api/v1/search').query(filters).expect(404);
+    await request(app).get('/api/v1/search').set(a).query(filters).expect(404);
+    const filtered = await search(filters);
+    assert.equal(filtered.items.length, 1);
+    assert.equal(filtered.items[0].slug, 'v2-search-sale-two-billion');
+    assert.equal(filtered.meta.total, 1);
+    assert.equal(filtered.items[0].bodyText, undefined);
+    assert.equal(filtered.items[0].listing, undefined);
+    assert.equal(filtered.items[0].contactPhone, undefined);
+    await assert.rejects(() => search({type:'property',minPrice:400,maxPrice:200}), error => error.code === 'SEARCH_FILTER_RANGE');
+    const byTime = await search({q:'Đất nền Thạch Thất',type:'property',days:7});
+    assert.ok(byTime.items.some(item=>item.slug==='v2-search-sale-two-billion'));
+    const publicNews = await request(app).get('/api/v1/search').query({q:'Đất nền Thạch Thất',type:'all'}).expect(200);
+    assert.ok(publicNews.body.data.contents.every(item=>item.contentType==='article'));
+    assert.equal(publicNews.body.data.facets.property,0);
+    assert.equal(publicNews.body.data.facets.community,0);
+    assert.equal(publicNews.body.data.facets.job,0);
+    assert.equal(publicNews.body.data.facets.user,0);
+    assert.deepEqual(publicNews.body.data.users,[]);
   });
 
   await t.test('on-demand saved-search preview does not create implicit search-history events', async () => {
@@ -461,7 +467,7 @@ test('MongoDB E2E: saved searches, index constraints, tenant isolation, alerts',
       userId: userB._id, activityType: 'search',
     });
     await request(app).get('/api/v1/search').set(b).query({
-      q: 'Đất nền Thạch Thất', type: 'property',
+      q: 'Đất nền Thạch Thất', type: 'article',
       preview: 'saved-search', sort: 'newest',
     }).expect(200);
     const after = await UserActivity.countDocuments({
@@ -471,9 +477,10 @@ test('MongoDB E2E: saved searches, index constraints, tenant isolation, alerts',
   });
 
   await t.test('related properties only return active published public cards without contact PII', async () => {
-    const response = await request(app)
-      .get('/api/v1/properties/v2-search-sale-two-billion/related').expect(200);
-    const cards = response.body.data || [];
+    await request(app).get('/api/v1/properties/v2-search-sale-two-billion/related').expect(404);
+    await request(app).get('/api/v1/properties/v2-search-sale-two-billion/related').set(a).expect(404);
+    const { relatedProperties } = await import('../../src/modules/properties/property.related.service.js');
+    const cards = await relatedProperties('v2-search-sale-two-billion');
     assert.ok(cards.some((entry) => entry.slug === 'v2-search-sale-four-billion'));
     assert.ok(cards.every((entry) =>
       entry.slug !== 'v2-search-private-secret' &&
@@ -626,4 +633,298 @@ test('MongoDB E2E: saved searches, index constraints, tenant isolation, alerts',
       (err) => err.code === 11000,
     );
   });
+
+  await t.test('newsroom shared interactions reject archived/private targets and paginate only saved public articles', async () => {
+    const { default: Comment } = await import('../../src/modules/comments/comment.model.js');
+    const { default: Bookmark } = await import('../../src/modules/bookmarks/bookmark.model.js');
+    await Promise.all([Comment.init(), Bookmark.init()]);
+    const [article, legacy, hidden] = await Content.insertMany([
+      { authorId: userA._id, contentType: 'article', title: 'Newsroom article test', slug: 'nw01-article-test', status: 'published', visibility: 'public', publishedAt: new Date() },
+      { authorId: userA._id, contentType: 'community', title: 'Newsroom archive test', slug: 'nw01-legacy-test', status: 'published', visibility: 'public', publishedAt: new Date() },
+      { authorId: userA._id, contentType: 'article', title: 'Newsroom private test', slug: 'nw01-private-test', status: 'published', visibility: 'private', publishedAt: new Date() },
+    ]);
+    const [validComment, oldComment] = await Comment.create([
+      { contentId: article._id, userId: userA._id, body: 'Public article comment' },
+      { contentId: legacy._id, userId: userA._id, body: 'Archived comment' },
+    ]);
+    await request(app).get('/api/v1/contents/' + article._id + '/comments').expect(200);
+    for (const target of [legacy, hidden]) {
+      const id = String(target._id);
+      await request(app).get('/api/v1/contents/' + id + '/comments').expect(404);
+      await request(app).post('/api/v1/contents/' + id + '/comments').set(b).send({ body: 'Must not be created' }).expect(404);
+      await request(app).put('/api/v1/reactions/content/' + id).set(b).send({ reactionType: 'like' }).expect(404);
+      await request(app).delete('/api/v1/reactions/content/' + id).set(b).expect(404);
+      await request(app).put('/api/v1/bookmarks/' + id).set(b).expect(404);
+      await request(app).delete('/api/v1/bookmarks/' + id).set(b).expect(404);
+      await request(app).post('/api/v1/reports').set(b).send({ targetType: 'content', targetId: id, reason: 'spam' }).expect(404);
+    }
+    await request(app).patch('/api/v1/comments/' + oldComment._id).set(a).send({ body: 'Blocked legacy edit' }).expect(404);
+    await request(app).delete('/api/v1/comments/' + oldComment._id).set(a).expect(404);
+    await request(app).put('/api/v1/reactions/comment/' + oldComment._id).set(b).send({ reactionType: 'like' }).expect(404);
+    await request(app).post('/api/v1/reports').set(b).send({ targetType: 'comment', targetId: String(oldComment._id), reason: 'spam' }).expect(404);
+    await request(app).patch('/api/v1/comments/' + validComment._id).set(b).send({ body: 'Not owner' }).expect(403);
+    await request(app).patch('/api/v1/comments/' + validComment._id).set(a).send({ body: 'Owner can edit' }).expect(200);
+    await request(app).put('/api/v1/bookmarks/' + article._id).set(b).expect(200);
+    await Bookmark.create([{ userId: userB._id, contentId: legacy._id }, { userId: userB._id, contentId: hidden._id }, { userId: userA._id, contentId: article._id }]);
+    const saved = await request(app).get('/api/v1/users/me/bookmarks?limit=1').set(b).expect(200);
+    assert.equal(saved.body.meta.total, 1);
+    assert.equal(saved.body.data[0].contentId.slug, article.slug);
+    assert.equal(saved.body.data[0].contentId.bodyText, undefined);
+    await request(app).delete('/api/v1/bookmarks/' + article._id).set(b).expect(200);
+    assert.equal((await request(app).get('/api/v1/users/me/bookmarks').set(b).expect(200)).body.meta.total, 0);
+    assert.equal(await Bookmark.countDocuments({ userId: userB._id }), 2, 'archived rows remain untouched');
+    assert.equal(await Bookmark.countDocuments({ userId: userA._id, contentId: article._id }), 1);
+  });
+
+  await t.test('newsroom scheduler leaves archived records and subscriptions unchanged', async () => {
+    const { publishScheduledContent } = await import('../../src/jobs/publishScheduledContent.job.js');
+    const scheduledAt = new Date(Date.now() - 1000);
+    const [news, legacy] = await Content.create([
+      { authorId: userA._id, title: 'Newsroom scheduled article', slug: 'nw01-schedule-article', contentType: 'article', status: 'scheduled', scheduledAt },
+      { authorId: userA._id, title: 'Newsroom scheduled archive', slug: 'nw01-schedule-legacy', contentType: 'community', status: 'scheduled', scheduledAt },
+    ]);
+    await publishScheduledContent({ articleOnly: true });
+    assert.equal((await Content.findById(news._id)).status, 'published');
+    assert.equal((await Content.findById(legacy._id)).status, 'scheduled');
+    // Isolate the scheduler claim test from the pre-existing fairness fixtures.
+    const activeIds = (await SavedSearch.find({ isActive: true }).select('_id').lean()).map(item => item._id);
+    await SavedSearch.updateMany({ _id: { $in: activeIds } }, { $set: { isActive: false } });
+    const rows = await SavedSearch.create([
+      { userId: userA._id, query: 'NW01 worker only', queryNormalized: 'nw01 worker only', contentType: 'property', lastScannedAt: scheduledAt },
+      { userId: userA._id, query: 'NW01 worker only', queryNormalized: 'nw01 worker only', contentType: 'all', lastScannedAt: scheduledAt },
+    ]);
+    try {
+      const claim = await claimNextSavedSearch(new Date(), { articleOnly: true });
+      assert.equal(String(claim._id), String(rows[1]._id));
+      assert.equal(await claimNextSavedSearch(new Date(), { articleOnly: true }), null);
+      assert.equal((await SavedSearch.findById(rows[0]._id).select('+lastScanAttemptAt')).lastScanAttemptAt, null);
+    } finally {
+      await SavedSearch.deleteMany({ _id: { $in: rows.map(row => row._id) } });
+      await SavedSearch.updateMany({ _id: { $in: activeIds } }, { $set: { isActive: true } });
+    }
+  });
+
+  await t.test('newsroom notification and saved-search scope preserve hidden historical data', async () => {
+    const legacy = await Content.create({ authorId: userA._id, title: 'Archived notification target', slug: 'nw01-notify-legacy', contentType: 'property', status: 'published', visibility: 'public' });
+    const news = await Content.create({ authorId: userA._id, title: 'Public notification target', slug: 'nw01-notify-news', contentType: 'article', status: 'published', visibility: 'public' });
+    const hidden = await SavedSearch.create({ userId: userB._id, query: 'Archived subscription', queryNormalized: 'archived subscription', contentType: 'property' });
+    await request(app).post(endpoint).set(b).send({ query: 'Archived subscription', contentType: 'property' }).expect(404);
+    await request(app).patch(endpoint + '/' + hidden._id).set(b).send({ isActive: false }).expect(404);
+    await request(app).delete(endpoint + '/' + hidden._id).set(b).expect(404);
+    assert.ok((await request(app).get(endpoint).set(b).expect(200)).body.data.every(item => ['article','all'].includes(item.contentType)));
+    assert.equal((await SavedSearch.findById(hidden._id)).isActive, true);
+    const before = (await request(app).get('/api/v1/notifications/unread-count').set(b).expect(200)).body.data.count;
+    const [oldNote, goodNote] = await Notification.create([
+      { recipientId: userB._id, notificationType: 'saved_search_match', targetType: 'content', targetId: legacy._id, title: 'Archived notification title', payload: { url: '/bat-dong-san/old' } },
+      { recipientId: userB._id, notificationType: 'saved_search_match', targetType: 'content', targetId: news._id, title: 'Newsroom notification title', payload: { url: '/bat-dong-san/spoof' } },
+    ]);
+    const notes = await request(app).get('/api/v1/notifications?limit=100').set(b).expect(200);
+    assert.ok(!JSON.stringify(notes.body).includes('Archived notification title'));
+    const visible = notes.body.data.find(item => String(item._id) === String(goodNote._id));
+    assert.equal(visible.url, '/tin-tuc/nw01-notify-news');
+    assert.equal(visible.payload, undefined);
+    assert.equal((await request(app).get('/api/v1/notifications/unread-count').set(b).expect(200)).body.data.count, before + 1);
+    await request(app).patch('/api/v1/notifications/' + oldNote._id + '/read').set(b).expect(404);
+    await request(app).delete('/api/v1/notifications/' + oldNote._id).set(b).expect(404);
+    await request(app).patch('/api/v1/notifications/read-all').set(b).expect(200);
+    assert.equal((await Notification.findById(oldNote._id)).readAt, null);
+    assert.equal((await Notification.findById(oldNote._id)).deletedAt, null);
+    assert.ok((await Notification.findById(goodNote._id)).readAt);
+    const posts = await request(app).get('/api/v1/users/me/posts?type=property&limit=100').set(a).expect(200);
+    assert.ok(posts.body.data.every(item => item.contentType === 'article'));
+    for (const path of ['/me/activity', '/me/reports', '/me/listings']) await request(app).get('/api/v1/users'+path).set(a).expect(404);
+  });
+
+  await t.test('newsroom taxonomy, banners, CMS links and contact scope do not expose legacy modules', async () => {
+    const Category = (await import('../../src/modules/taxonomy/category.model.js')).default;
+    const Tag = (await import('../../src/modules/taxonomy/tag.model.js')).default;
+    const Banner = (await import('../../src/modules/system/banner.model.js')).default;
+    const StaticPage = (await import('../../src/modules/system/staticPage.model.js')).default;
+    const [articleCategory, archivedCategory] = await Category.create([
+      { name: 'NW01 editorial category', slug: 'nw01-article-category', contentScope: 'article' },
+      { name: 'NW01 archived category', slug: 'nw01-legacy-category', contentScope: 'property' },
+    ]);
+    const tag = await Tag.create({ name: 'NW01 shared tag', slug: 'nw01-shared-tag', usageCount: 99 });
+    await Content.create({ authorId:userA._id,title:'Archived taxonomy row',slug:'nw01-taxonomy-archive',contentType:'community',status:'published',visibility:'public',primaryCategoryId:archivedCategory._id,tagIds:[tag._id] });
+    const taxonomy = await request(app).get('/api/v1/taxonomy/bootstrap').expect(200);
+    assert.ok(taxonomy.body.data.categories.some(item=>String(item._id)===String(articleCategory._id)));
+    assert.ok(taxonomy.body.data.categories.every(item=>['all','article'].includes(item.contentScope)&&item.communityCount===undefined));
+    assert.equal(taxonomy.body.data.tags.find(item=>String(item._id)===String(tag._id)).usageCount,0);
+    assert.deepEqual((await request(app).get('/api/v1/taxonomy/categories?scope=property').expect(200)).body.data,[]);
+    const [bad, good] = await Banner.create([
+      { title:'Archived banner',slotKey:'news_top',targetUrl:'/nha-dat/old',creativeType:'text',headline:'Old' },
+      { title:'News banner',slotKey:'news_top',targetUrl:'/tin-tuc',creativeType:'text',headline:'News' },
+    ]);
+    const banners = await request(app).get('/api/v1/system/banners?slotKey=news_top').expect(200);
+    assert.ok(banners.body.data.some(item=>String(item._id)===String(good._id)));
+    assert.ok(!banners.body.data.some(item=>String(item._id)===String(bad._id)));
+    await request(app).post('/api/v1/system/banners/'+bad._id+'/click').expect(404);
+    await request(app).post('/api/v1/system/banners/'+good._id+'/impression').expect(200);
+    assert.equal((await Banner.findById(bad._id)).clickCount,0);
+    await StaticPage.findOneAndUpdate({slug:'gioi-thieu'},{$set:{title:'Newsroom',body:'<p><a href="/nha-dat/old">Archived link</a> <a href="/tin-tuc">News</a></p>',updatedBy:userA._id,status:'published'}},{upsert:true,new:true});
+    const page = await request(app).get('/api/v1/system/pages/gioi-thieu').expect(200);
+    assert.doesNotMatch(page.body.data.body,/href="\/nha-dat/);
+    assert.match((await StaticPage.findOne({slug:'gioi-thieu'})).body,/href="\/nha-dat/);
+    await request(app).post('/api/v1/leads').send({leadType:'construction',assignedBrand:'kientruchoalac',fullName:'CI contact',phone:'0900000000',consent:true,sourcePage:'/tu-van'}).expect(404);
+    await request(app).post('/api/v1/leads/referrals').send({}).expect(404);
+  });
+
+  await t.test('public article reading excludes editorial connector secrets and does not modify edit timestamps',async()=>{
+    const Article=(await import('../../src/modules/articles/article.model.js')).default;
+    const article=await Content.create({authorId:userA._id,title:'NW05 article reader test',slug:'nw05-reader-test',contentType:'article',status:'published',visibility:'public',publishedAt:new Date('2026-12-01T00:00:00Z')});
+    await Article.create({contentId:article._id,sourceUrl:'https://example.org/source',googleDraftToken:'fixture-private-draft-token',googleDocId:'fixture-private-document-id',sourceNote:'Nguồn kiểm thử'});
+    const original=await Content.findById(article._id);
+    const response=await request(app).get('/api/v1/articles/nw05-reader-test').expect(200);
+    assert.equal(response.body.data.article.sourceUrl,'https://example.org/source');
+    assert.equal(response.body.data.article.googleDraftToken,undefined);
+    assert.equal(response.body.data.article.googleDocId,undefined);
+    assert.equal(response.body.data.viewCount,original.viewCount+1);
+    assert.match(response.headers['cache-control'],/no-store/);
+    const after=await Content.findById(article._id);
+    assert.equal(after.updatedAt.toISOString(),original.updatedAt.toISOString());
+  });
+
+  await t.test('NW06: latest, popular and related use actual public articles and fail closed on unknown topic',async()=>{
+    const Category=(await import('../../src/modules/taxonomy/category.model.js')).default;
+    const category=await Category.create({name:'NW06 chuyên mục',slug:'nw06-test-category',contentScope:'article'});
+    const base={authorId:userA._id,contentType:'article',status:'published',visibility:'public',primaryCategoryId:category._id,publishedAt:new Date('2026-11-01')};
+    const [source,older,recent,hidden,archived,zero]=await Content.create([
+      {...base,title:'NW06 source article',slug:'nw06-source',viewCount:0},
+      {...base,title:'NW06 related older article',slug:'nw06-older',viewCount:9,publishedAt:new Date('2026-10-01')},
+      {...base,title:'NW06 related recent article',slug:'nw06-recent',viewCount:3,publishedAt:new Date('2026-12-01')},
+      {...base,title:'NW06 private article',slug:'nw06-private',viewCount:900,visibility:'private'},
+      {...base,title:'NW06 archived content',slug:'nw06-archived',viewCount:1000,contentType:'community'},
+      {...base,title:'NW06 zero views article',slug:'nw06-zero',viewCount:0,publishedAt:new Date('2026-12-02')},
+    ]);
+    const latest=await request(app).get('/api/v1/articles').query({category:category.slug,limit:10}).expect(200);
+    assert.equal(latest.body.data[0].slug,zero.slug);
+    const popular=await request(app).get('/api/v1/articles').query({category:category.slug,sort:'popular',limit:10}).expect(200);
+    assert.deepEqual(popular.body.data.map(item=>item.slug),[older.slug,recent.slug]);
+    assert.equal(popular.body.meta.total,2);
+    const recommendations=await request(app).get('/api/v1/articles/'+source.slug+'/related').expect(200);
+    const slugs=recommendations.body.data.map(item=>item.slug);
+    assert.ok(slugs.includes(older.slug)&&slugs.includes(recent.slug));
+    assert.ok(!slugs.includes(source.slug)&&!slugs.includes(hidden.slug)&&!slugs.includes(archived.slug));
+    assert.ok(recommendations.body.data.every(item=>item.contentType==='article'));
+    assert.equal(new Set(slugs).size,slugs.length);
+    assert.deepEqual((await request(app).get('/api/v1/articles?tag=nw06-tag-not-found').expect(200)).body.data,[]);
+  });
+
+  await t.test('NW07 editorial profiles are opt-in, public, article-only and projected',async()=>{
+    const Project=(await import('../../src/modules/projects/project.model.js')).default;
+    const Tag=(await import('../../src/modules/taxonomy/tag.model.js')).default;
+    const tag=await Tag.create({name:'NW07 dự án',slug:'nw07-project-topic'});
+    const [active,hidden,legacy]=await Project.create([
+      {name:'NW07 hồ sơ công khai',slug:'nw07-profile',isPublic:true,editorialTagId:tag._id,editorialSummary:'Mô tả đã biên tập',risks:'private risk'},
+      {name:'NW07 nội bộ',slug:'nw07-hidden',isPublic:false,editorialTagId:tag._id,editorialSummary:'Nội bộ'},
+      {name:'NW07 tracker cũ',slug:'nw07-legacy',isPublic:true},
+    ]);
+    await Content.create([
+      {authorId:userA._id,title:'NW07 public timeline story',slug:'nw07-public-story',contentType:'article',status:'published',visibility:'public',tagIds:[tag._id],publishedAt:new Date()},
+      {authorId:userA._id,title:'NW07 private timeline story',slug:'nw07-private-story',contentType:'article',status:'published',visibility:'private',tagIds:[tag._id]},
+      {authorId:userA._id,title:'NW07 archived story',slug:'nw07-community-story',contentType:'community',status:'published',visibility:'public',tagIds:[tag._id]},
+    ]);
+    const listing=await request(app).get('/api/v1/editorial-projects').expect(200);
+    assert.ok(listing.body.data.some(item=>item.slug===active.slug));
+    assert.ok(!listing.body.data.some(item=>[hidden.slug,legacy.slug].includes(item.slug)));
+    const result=await request(app).get('/api/v1/editorial-projects/'+active.slug).expect(200);
+    assert.equal(result.body.data.profile.summary,'Mô tả đã biên tập');
+    assert.equal(result.body.data.profile.risks,undefined);
+    assert.deepEqual(result.body.data.items.map(item=>item.slug),['nw07-public-story']);
+    await request(app).get('/api/v1/editorial-projects/'+hidden.slug).expect(404);
+    await request(app).get('/api/v1/editorial-projects/'+legacy.slug).expect(404);
+    await Tag.updateOne({_id:tag._id},{$set:{isActive:false}});
+    await request(app).get('/api/v1/editorial-projects/'+active.slug).expect(404);
+  });
+
+  await t.test('NW09 editorial desk scope and real permission guards',async()=>{
+    const Role=(await import('../../src/modules/roles/role.model.js')).default;
+    const Permission=(await import('../../src/modules/roles/permission.model.js')).default;
+    const RolePermission=(await import('../../src/modules/roles/rolePermission.model.js')).default;
+    const UserRole=(await import('../../src/modules/roles/userRole.model.js')).default;
+    const role=await Role.create({name:'NW09 test editor',slug:'nw09-test-editor'});
+    const permission=await Permission.findOneAndUpdate({slug:'edit_article'},{$setOnInsert:{name:'Edit article',slug:'edit_article'}},{upsert:true,new:true});
+    await RolePermission.create({roleId:role._id,permissionId:permission._id});
+    await UserRole.create({userId:userA._id,roleId:role._id});
+    const item=await Content.create({authorId:userA._id,title:'NW09 draft article test',slug:'nw09-draft',contentType:'article',status:'draft',visibility:'public'});
+    const live=await Content.create({authorId:userA._id,title:'NW09 published article test',slug:'nw09-live',contentType:'article',status:'published',visibility:'public',publishedAt:new Date()});
+    try {
+      await request(app).get('/api/v1/admin/articles/newsroom-overview').expect(401);
+      await request(app).get('/api/v1/admin/articles/newsroom-overview').set(b).expect(403);
+      const overview=await request(app).get('/api/v1/admin/articles/newsroom-overview').set(a).expect(200);
+      assert.ok(overview.body.data.counts.draft>=1);
+      await request(app).patch('/api/v1/admin/articles/'+item._id+'/metadata').set(a).send({status:'pending_review'}).expect(200);
+      await request(app).patch('/api/v1/admin/articles/'+item._id+'/metadata').set(a).send({status:'approved'}).expect(403);
+      await request(app).patch('/api/v1/admin/articles/'+item._id+'/metadata').set(a).send({status:'scheduled',scheduledAt:new Date(Date.now()+3600000)}).expect(403);
+      await request(app).patch('/api/v1/admin/articles/'+live._id+'/metadata').set(a).send({status:'draft'}).expect(403);
+      await request(app).patch('/api/v1/admin/articles/'+live._id+'/metadata').set(a).send({visibility:'private'}).expect(403);
+      await request(app).patch('/api/v1/admin/articles/'+live._id+'/metadata').set(a).send({sourceNote:'Updated source note'}).expect(200);
+      assert.equal((await Content.findById(live._id)).status,'published');
+      const Log=(await import('../../src/modules/system/adminActivityLog.model.js')).default;
+      assert.ok(await Log.exists({targetId:item._id,action:'article.metadata.update','newData.status':'pending_review'}));
+    } finally {await UserRole.deleteMany({roleId:role._id});await RolePermission.deleteMany({roleId:role._id});await Role.deleteOne({_id:role._id});}
+  });
+  await t.test('NW09 scheduled publish is atomic, does not publish future posts or archived module',async()=>{
+    const {publishScheduledContent}=await import('../../src/jobs/publishScheduledContent.job.js');
+    const base={authorId:userA._id,status:'scheduled'};
+    const [due,future,legacy]=await Content.create([
+      {...base,title:'NW09 due article',slug:'nw09-due',contentType:'article',scheduledAt:new Date(Date.now()-1000)},
+      {...base,title:'NW09 future article',slug:'nw09-future',contentType:'article',scheduledAt:new Date(Date.now()+3600000)},
+      {...base,title:'NW09 archived due',slug:'nw09-legacy',contentType:'community',scheduledAt:new Date(Date.now()-1000)},
+    ]);
+    await Promise.all([publishScheduledContent({articleOnly:true}),publishScheduledContent({articleOnly:true})]);
+    const result=await Content.findById(due._id);
+    assert.equal(result.status,'published');assert.equal(result.scheduledAt,null);
+    assert.equal((await Content.findById(future._id)).status,'scheduled');
+    assert.equal((await Content.findById(legacy._id)).status,'scheduled');
+    assert.equal(await Notification.countDocuments({targetId:due._id}),1);
+  });
+
+  await t.test('NW10 approved editorial records only; history retained and article binding enforced',async()=>{
+    const {submitEditorialRecord,reviewEditorialRecord,publicEditorialRecords}=await import('../../src/modules/articles/article.editorialRecord.service.js');
+    const Record=(await import('../../src/modules/articles/article.editorialRecord.model.js')).default;
+    const item=await Content.create({authorId:userA._id,title:'NW10 editorial correction test',slug:'nw10-correction',contentType:'article',status:'published',visibility:'public',publishedAt:new Date()});
+    const row=await submitEditorialRecord(item._id,userA._id,{kind:'correction',text:'Đính chính thông tin đã đăng.'});
+    await request(app).post('/api/v1/admin/articles/'+item._id+'/editorial-records').set(b).send({kind:'correction',text:'Unauthorized correction'}).expect(403);
+    assert.deepEqual(await publicEditorialRecords(item._id),[]);
+    await reviewEditorialRecord(item._id,row._id,userA._id,'approved');
+    const result=await publicEditorialRecords(item._id);
+    assert.equal(result.length,1);assert.equal(result[0].text,'Đính chính thông tin đã đăng.');
+    assert.equal(result[0].submittedBy,undefined);assert.equal(result[0].reviewedBy,undefined);
+    await assert.rejects(()=>reviewEditorialRecord(item._id,row._id,userA._id,'rejected'),e=>e.code==='EDITORIAL_RECORD_CONFLICT');
+    assert.equal((await Record.findById(row._id)).status,'approved');
+    const pub=await request(app).get('/api/v1/articles/'+item.slug).expect(200);
+    assert.equal(pub.body.data.editorialRecords.length,1);
+  });
+  await t.test('NW12 and NW13 actual Mongo API prevents archived moderation mutations',async()=>{
+    const Role=(await import('../../src/modules/roles/role.model.js')).default;
+    const Permission=(await import('../../src/modules/roles/permission.model.js')).default;
+    const RolePermission=(await import('../../src/modules/roles/rolePermission.model.js')).default;
+    const UserRole=(await import('../../src/modules/roles/userRole.model.js')).default;
+    const role=await Role.create({name:'NW13 reviewer',slug:'nw13-reviewer'});
+    for(const slug of ['approve_article','publish_article','moderate_property']){
+      const permission=await Permission.findOneAndUpdate({slug},{$setOnInsert:{name:slug,slug}},{upsert:true,new:true});
+      await RolePermission.create({roleId:role._id,permissionId:permission._id});
+    }
+    await UserRole.create({userId:userA._id,roleId:role._id});
+    const [article,legacy]=await Content.create([
+      {authorId:userA._id,title:'NW13 article review',slug:'nw13-review',contentType:'article',status:'pending_review',visibility:'public'},
+      {authorId:userA._id,title:'NW13 old listing',slug:'nw13-old',contentType:'property',status:'pending_review',visibility:'public'},
+    ]);
+    try{
+      const queue=await request(app).get('/api/v1/admin/moderation/queue').set(a).query({limit:100}).expect(200);
+      assert.ok(queue.body.data.every(item=>item.contentType==='article'));
+      assert.ok(queue.body.data.some(item=>String(item._id)===String(article._id)));
+      const filtered=await request(app).get('/api/v1/admin/moderation/queue').set(a).query({type:'property'}).expect(200);
+      assert.deepEqual(filtered.body.data,[]);
+      await request(app).post('/api/v1/admin/contents/'+legacy._id+'/approve').set(a).send({publishNow:true}).expect(404);
+      await request(app).patch('/api/v1/admin/contents/property/'+legacy._id+'/status').set(a).send({status:'published'}).expect(404);
+      await request(app).get('/api/v1/admin/contents/property/'+legacy._id).set(a).expect(200);
+      await request(app).post('/api/v1/admin/contents/'+article._id+'/approve').set(a).send({publishNow:false}).expect(200);
+      await request(app).post('/api/v1/admin/contents/'+article._id+'/approve').set(a).send({publishNow:true}).expect(409);
+      assert.equal((await Content.findById(legacy._id)).status,'pending_review');
+      assert.equal((await Content.findById(article._id)).status,'approved');
+    }finally{await UserRole.deleteMany({roleId:role._id});await RolePermission.deleteMany({roleId:role._id});await Role.deleteOne({_id:role._id});}
+  });
+
 });

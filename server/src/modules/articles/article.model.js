@@ -23,6 +23,15 @@ const schema = new mongoose.Schema(
       default: 'news',
       index: true,
     },
+    presentation: {
+      type: new mongoose.Schema({
+        format: { type: String, enum: ['standard','longform','photo','video'], default:'standard' },
+        credit: { type: String, trim: true, maxlength: 500, default: '' },
+        rightsConfirmed: { type: Boolean, default: false },
+        videoUrl: { type: String, trim: true, maxlength: 2000, default: '' },
+      }, { _id: false }),
+      default: undefined,
+    },
     editorId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'User',

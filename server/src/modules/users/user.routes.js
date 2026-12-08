@@ -4,7 +4,6 @@ import { requireAuth } from '../../middlewares/auth.middleware.js';
 import { validate } from '../../middlewares/validate.middleware.js';
 import asyncHandler from '../../utils/asyncHandler.js';
 import {
-  usernameParamSchema,
   updateProfileSchema,
   changeUsernameSchema,
   sessionParamSchema,
@@ -28,15 +27,15 @@ r.delete(
   asyncHandler(c.revokeSession),
 );
 r.get('/me/posts', requireAuth, asyncHandler(c.myPosts));
-r.get('/me/listings', requireAuth, asyncHandler(c.myListings));
+// Legacy marketplace account view is unmounted; historical data stays in storage.
 r.get('/me/bookmarks', requireAuth, asyncHandler(c.myBookmarks));
-r.get('/me/reports', requireAuth, asyncHandler(c.myReports));
-r.get('/me/activity', requireAuth, asyncHandler(c.myActivity));
+// Mixed report/activity listing routes are dormant; reports may still be submitted for articles.
+// Keep the explicit search-history erasure endpoint for account privacy.
 r.delete(
   '/me/activity/searches',
   requireAuth,
   asyncHandler(c.clearMySearchActivity),
 );
-r.get('/:username', validate(usernameParamSchema), asyncHandler(c.publicProfile));
+// Public member profiles are archived; authenticated profile/security routes remain.
 
 export default r;

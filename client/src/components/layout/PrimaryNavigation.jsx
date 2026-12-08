@@ -1,49 +1,46 @@
-import { BriefcaseBusiness, Building2, House, Map, MapPinned, Newspaper, UserRound, UsersRound, ExternalLink } from 'lucide-react';
+import { useMemo, useEffect, useRef } from 'react';
+import { House, Newspaper, Search, UserRound } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
-import { isPortalNavActive, PORTAL_LINKS, PORTAL_NAV_ITEMS } from '../../utils/portalNavigation.mjs';
+import { useTaxonomy } from '../../context/TaxonomyContext';
+import { newsroomNavigation, newsroomNavActive } from '../../utils/newsroomEditorial.mjs';
 import './PrimaryNavigation.css';
 
-const ICONS = {
-  home: House, news: Newspaper, planning: MapPinned, property: Building2,
-  jobs: BriefcaseBusiness, community: UsersRound, account: UserRound,
-};
+const ICONS = {home:House,news:Newspaper,search:Search,account:UserRound};
 const PREFETCH = {
-  home: () => import('../../pages/public/HomePage'),
-  news: () => import('../../pages/public/ArticlesPage'),
-  planning: () => import('../../pages/public/ArticlesPage'),
-  property: () => import('../../pages/public/PropertiesPage'),
-  jobs: () => import('../../pages/public/JobsPage'),
-  community: () => import('../../pages/public/CommunityPage'),
-  account: () => import('../../pages/account/AccountOverviewPage'),
+  home:()=>import('../../pages/public/NewsroomHomePage'),
+  news:()=>import('../../pages/public/ArticlesPage'),
+  account:()=>import('../../pages/account/NewsroomAccountOverview'),
 };
 function warm(key) {
-  void PREFETCH[key]?.().catch(() => {});
+  const load = PREFETCH[key] || (key.startsWith('category:') || key==='search' ? PREFETCH.news : null);
+  void load?.().catch(()=>{});
 }
-
-export default function PrimaryNavigation({ mobile = false, onNavigate }) {
+export default function PrimaryNavigation({ mobile = false, compact = false, onNavigate }) {
   const { pathname, search } = useLocation();
+  const { categories, loading } = useTaxonomy();
+  const items = useMemo(()=>newsroomNavigation(categories,{compact:!mobile}),[categories,mobile]);
+  const navRef=useRef(null);
+  useEffect(()=>{
+    if (mobile) return;
+    const nav=navRef.current;
+    const active=nav?.querySelector('[aria-current="page"]');
+    if (!active) return;
+    // Scroll only this navigation rail; never jump the document on navigation.
+    const rail=nav.getBoundingClientRect(), link=active.getBoundingClientRect();
+    if (link.left<rail.left || link.right>rail.right) nav.scrollLeft += link.left-rail.left-12;
+  },[pathname,search,items,mobile]);
   return (
-    <nav className={mobile ? 'dthl-primary-mobile' : 'dthl-primary-nav'} aria-label={mobile ? 'Danh mục trên điện thoại' : 'Điều hướng nội dung chính'}>
-      {PORTAL_NAV_ITEMS.map(({ key, to, label }) => {
-        const Icon = ICONS[key];
-        const active = isPortalNavActive(key, pathname, search);
-        const className = mobile ? 'dthl-primary-mobile__item' : 'dthl-primary-nav__link';
-        return (
-          <Link key={key} to={to} className={className + (active ? ' is-active' : '')}
-            aria-current={active ? 'page' : undefined}
-            onPointerEnter={() => warm(key)} onFocus={() => warm(key)} onTouchStart={() => warm(key)}
-            onClick={onNavigate}>
-            <span className={mobile ? 'dthl-primary-mobile__icon' : 'dthl-primary-nav__icon'} aria-hidden="true"><Icon size={mobile ? 21 : 17} /></span>
-            <span>{label}</span>
-          </Link>
-        );
+    <nav ref={navRef} className={mobile?'dthl-primary-mobile newsroom-drawer-nav':compact?'newsroom-mobile-rail':'dthl-primary-nav newsroom-desktop-rail'} aria-label={mobile?'Danh mục tin tức và tài khoản':'Chuyên mục tin tức'}>
+      {items.map(item=>{
+        const Icon=ICONS[item.key];
+        const active=newsroomNavActive(item,pathname,search);
+        const cls=mobile?'dthl-primary-mobile__item':'dthl-primary-nav__link';
+        return <Link key={item.key} to={item.to} className={cls+(active?' is-active':'')} aria-current={active?'page':undefined} onPointerEnter={()=>warm(item.key)} onFocus={()=>warm(item.key)} onClick={onNavigate}>
+          {Icon && (mobile || item.key==='home') ? <Icon aria-hidden="true" size={mobile?18:17}/> : null}<span>{item.label}</span>
+        </Link>;
       })}
-      {mobile ? (
-        <a className="dthl-primary-mobile__item" href={PORTAL_LINKS.maps} target="_blank" rel="noopener noreferrer" onClick={onNavigate}>
-          <span className="dthl-primary-mobile__icon"><Map size={21} aria-hidden="true" /></span>
-          <span>HOLA Maps <ExternalLink size={12} aria-hidden="true" /></span>
-        </a>
-      ) : null}
+      {loading && items.length<3 ? <span className="newsroom-nav-loading" role="status">Đang tải chuyên mục…</span>:null}
+      {mobile?<Link to="/gui-tin" className="dthl-primary-mobile__item" onClick={onNavigate}>Gửi thông tin</Link>:null}
     </nav>
   );
 }

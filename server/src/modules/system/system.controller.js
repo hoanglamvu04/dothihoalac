@@ -1,34 +1,39 @@
 import * as s from './system.service.js';
-import { homeFeed as loadHomeFeed } from './homeFeed.service.js';
+import { list as listArticles } from '../articles/article.service.js';
+import { assertPublicStaticSlug } from '../../utils/newsroomPublicPolicy.js';
+import { cleanHtml } from '../../utils/sanitizeHtml.js';
 import { sendCreated, sendSuccess } from '../../utils/apiResponse.js';
 import * as observability from './observability.service.js';
 import { discoveryOverview } from './discoveryOverview.service.js';
 
 export async function homeFeed(req, res) {
-  res.set(
-    'Cache-Control',
-    'public, max-age=30, stale-while-revalidate=300, stale-if-error=600',
-  );
-  return sendSuccess(res, { data: await loadHomeFeed() });
+  res.set('Cache-Control', 'no-store');
+  const [latest, planning] = await Promise.all([listArticles({ limit: 8 }), listArticles({ category: 'quy-hoach', limit: 4 })]);
+  // Preserve the response envelope for old clients without querying or returning archived cards.
+  return sendSuccess(res, { data: { articles: [...latest.items, ...planning.items], community: [], properties: [], jobs: [] } });
 }
 
 export async function page(req, res) {
-  return sendSuccess(res, { data: await s.page(req.params.slug) });
+  assertPublicStaticSlug(req.params.slug);
+  const page = await s.page(req.params.slug);
+  res.set('Cache-Control', 'no-store');
+  return sendSuccess(res, { data: { ...page, body: cleanHtml(page.body, { newsroomPublic: true, basePath: '/trang/' + req.params.slug }) } });
 }
 
 export async function banners(req, res) {
-  return sendSuccess(res, { data: await s.banners(req.query) });
+  res.set('Cache-Control', 'no-store');
+  return sendSuccess(res, { data: await s.banners(req.query, { newsroomPublic: true }) });
 }
 
 export async function bannerImpression(req, res) {
   return sendSuccess(res, {
-    data: await s.trackBannerMetric(req.params.id, 'impression'),
+    data: await s.trackBannerMetric(req.params.id, 'impression', { newsroomPublic: true }),
   });
 }
 
 export async function bannerClick(req, res) {
   return sendSuccess(res, {
-    data: await s.trackBannerMetric(req.params.id, 'click'),
+    data: await s.trackBannerMetric(req.params.id, 'click', { newsroomPublic: true }),
   });
 }
 
