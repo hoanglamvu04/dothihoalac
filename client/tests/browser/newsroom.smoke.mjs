@@ -13,6 +13,7 @@ const dist=fileURLToPath(new URL('../../dist/',import.meta.url));
 const out=fileURLToPath(new URL('../../test-results/newsroom/',import.meta.url));
 const types={'.html':'text/html; charset=utf-8','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.ico':'image/x-icon','.woff2':'font/woff2','.json':'application/json'};
 const category={_id:'650000000000000000000001',slug:'quy-hoach',name:'Quy hoạch',contentScope:'article',isActive:true};
+const emptyCategory={...category,_id:'650000000000000000000005',slug:'du-an-dtxd',name:'Dự án ĐTXD'};
 const area={_id:'650000000000000000000002',slug:'hoa-lac',name:'Hòa Lạc',isActive:true};
 const tag={_id:'650000000000000000000003',slug:'ho-so-thu-nghiem',name:'Chủ đề thử nghiệm',isActive:true};
 const rows=Array.from({length:14},(_,i)=>({
@@ -32,13 +33,14 @@ async function mock(context,archivedCalls,hasMedia=false){
     if(!p.startsWith('/api/v1/'))return route.continue();
     const endpoint=p.slice('/api/v1'.length);
     if(/^\/(?:community|properties|jobs|projects|drafts)(?:\/|$)/.test(endpoint)){archivedCalls.push(p);return json(route,null,undefined,404);}
-    if(endpoint==='/taxonomy/bootstrap')return json(route,{categories:[category,{...category,slug:'old-property',name:'Legacy',contentScope:'property'},...(hasMedia?[{...category,_id:'650000000000000000000004',slug:'anh-video',name:'Ảnh & Video'}]:[])],areas:[area],tags:[tag]});
+    if(endpoint==='/taxonomy/bootstrap')return json(route,{categories:[category,emptyCategory,{...category,slug:'old-property',name:'Legacy',contentScope:'property'},...(hasMedia?[{...category,_id:'650000000000000000000004',slug:'anh-video',name:'Ảnh & Video'}]:[])],areas:[area],tags:[tag]});
     if(endpoint==='/auth/me'||endpoint==='/auth/refresh')return json(route,null,undefined,401);
     if(endpoint==='/system/branding')return json(route,{});
     if(endpoint==='/articles'){
       const limit=Number(url.searchParams.get('limit')||12),page=Number(url.searchParams.get('page')||1);
       const q=url.searchParams.get('q');
-      const matches=q?rows.filter(row=>row.title.toLowerCase().includes(q.toLowerCase())):rows;
+      const categorySlug=url.searchParams.get('category');
+      const matches=rows.filter(row=>(!categorySlug||row.primaryCategoryId.slug===categorySlug)&&(!q||row.title.toLowerCase().includes(q.toLowerCase())));
       return json(route,matches.slice((page-1)*limit,page*limit),meta(matches.length,limit,page));
     }
     if(endpoint==='/articles/nw13-preview')return json(route,{...detail,slug:'nw13-preview',title:'Bản nháp thử nghiệm',status:'draft',visibility:'private',viewerAccess:{preview:true}});
@@ -162,6 +164,20 @@ test('NW13 production-build Chromium smoke, isolated fixture API, 6 viewport wid
         await page.goto(origin+'/tin-tuc?category=quy-hoach',{waitUntil:'domcontentloaded'});
         await visible(page,'.nr-results .nr-story-row');
         await page.waitForFunction(()=>document.querySelector('.nr-list-header h1')?.textContent==='Quy hoạch');
+        if(width<=760){
+          assert.equal(await page.locator('.nr-category-rail').isVisible(),false,'no duplicate mobile category rail');
+          assert.equal(await page.locator('.newsroom-mobile-rail').isVisible(),true);
+          assert.equal(await page.locator('.nr-search-row--desktop').isVisible(),false);
+          assert.equal(await page.locator('.nr-search-row--mobile').isVisible(),false,'search collapsed initially');
+          assert.equal(await page.locator('.nr-filter-chips').isVisible(),false,'current category is navigation, not extra filter');
+          assert.equal(await page.locator('.nr-filter-details summary').innerText(),'Tìm & lọc');
+          const listingTop=await page.locator('.nr-list-header').boundingBox();
+          const resultsTop=await page.locator('.nr-results-head').boundingBox();
+          assert.ok(resultsTop.y-listingTop.y<160,'compact mobile listing controls');
+        }else{
+          assert.equal(await page.locator('.nr-category-rail').isVisible(),true,'desktop category rail retained');
+          assert.equal(await page.locator('.nr-search-row--desktop').isVisible(),true);
+        }
         await page.locator('.nr-filter-details summary').click();
         assert.equal(await page.locator('.nr-filter-details').getAttribute('open'),'');
         await checkPage(page,'listing '+width);
@@ -172,6 +188,28 @@ test('NW13 production-build Chromium smoke, isolated fixture API, 6 viewport wid
           });
           assert.ok(geometry.width>=width-32 && Math.abs(geometry.width/geometry.height-1.5)<0.03);
           assert.equal(geometry.radius,'0px');
+          await page.locator('.nr-search-row--mobile input').fill('Hòa Lạc');
+          await page.locator('.nr-search-row--mobile button').click();
+          await page.waitForURL(url=>url.searchParams.get('category')==='quy-hoach'&&url.searchParams.get('q')==='Hòa Lạc');
+          await visible(page,'.nr-results .nr-story-row');
+          assert.equal(await page.locator('.nr-filter-details').getAttribute('open'),null);
+          await page.locator('.nr-filter-clear--mobile').click();
+          await page.waitForURL(url=>url.searchParams.get('category')==='quy-hoach'&&!url.searchParams.has('q'));
+          await visible(page,'.nr-results .nr-story-row');
+          await page.goto(origin+'/tin-tuc?category=du-an-dtxd',{waitUntil:'domcontentloaded'});
+          await visible(page,'.nr-list-empty');
+          assert.equal(await page.locator('.nr-list-empty img').isVisible(),false);
+          assert.equal(await page.locator('.nr-list-empty a').getAttribute('href'),'/tin-tuc');
+          await checkPage(page,'empty mobile category '+width);
+          await page.locator('.newsroom-mobile-search-link').click();
+          await page.waitForURL(origin+'/tin-tuc');
+          await visible(page,'.nr-search-row--mobile input');
+          assert.equal(await page.locator('.nr-filter-details').getAttribute('open'),'');
+          await page.locator('.nr-search-row--mobile input').fill('Hòa Lạc');
+          await page.locator('.nr-search-row--mobile button').click();
+          await page.waitForURL(url=>url.searchParams.get('q')==='Hòa Lạc');
+          await visible(page,'.nr-results .nr-story-row');
+          await checkPage(page,'mobile search '+width);
         }
         await page.goto(origin+'/tin-tuc/nw13-fixture-0',{waitUntil:'domcontentloaded'});
         await visible(page,'.nr-article-head h1');await visible(page,'.nr-longform-outline');

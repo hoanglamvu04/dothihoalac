@@ -120,3 +120,38 @@
   .app-shell .editorial-more a { border-radius:0; padding:0 12px; }
   .app-shell .urban-footer { margin-bottom:0; }
 }
+
+/* M01.1: mobile listing has one category rail (the shared header), not two.
+   Search and advanced filters expand on demand; desktop controls remain intact. */
+.nr-search-row--mobile,.nr-filter-label--mobile,.nr-filter-clear--mobile { display:none; }
+@media(max-width:760px) {
+  .app-shell .nr-listing .nr-breadcrumb,.app-shell .nr-listing .nr-category-rail,
+  .app-shell .nr-listing .nr-search-row--desktop,.app-shell .nr-listing .nr-filter-label--desktop,
+  .app-shell .nr-listing .nr-filter-chips--context-only,.app-shell .nr-listing .nr-filter-chip--context,
+  .app-shell .nr-listing .nr-filter-clear--desktop { display:none !important; }
+  .app-shell .nr-listing .nr-filter-label--mobile { display:inline; }
+  .app-shell .nr-listing .nr-filter-details[open] .nr-search-row--mobile { display:flex; margin:10px 0; }
+  .app-shell .nr-listing .nr-filter-clear--mobile { display:inline-flex; }
+  .app-shell .nr-listing { padding-top:12px; }
+  .app-shell .nr-listing .nr-list-header { gap:0 8px; align-items:center; border-bottom:1px solid var(--brand-border); padding:0; }
+  .app-shell .nr-listing .nr-list-header h1 { font-size:21px; font-weight:750; min-width:0; padding:6px 0; }
+  .app-shell .nr-listing .nr-list-sort { gap:4px; }
+  .app-shell .nr-listing .nr-list-sort a { font-size:13px; min-height:44px; padding:0 7px; align-items:center; }
+  .app-shell .nr-listing .nr-filter-details { margin:0; border-bottom:1px solid var(--brand-border); }
+  .app-shell .nr-listing .nr-filter-details summary { min-height:44px; font-size:14px; padding:0; }
+  .app-shell .nr-listing .nr-filter-fields { gap:10px 8px; min-width:0; }
+  .app-shell .nr-listing .nr-filter-fields label { min-width:0; }
+  .app-shell .nr-listing .nr-filter-fields :is(input,select) { max-width:100%; min-width:0; }
+  .app-shell .nr-listing .nr-search-field,.app-shell .nr-listing .nr-submit,.app-shell .nr-listing .nr-filter-chips button { border-radius:0; }
+  .app-shell .nr-listing .nr-list-layout { padding-top:12px; }
+  .app-shell .nr-listing .nr-results-head { padding-bottom:8px; }
+  .app-shell .nr-listing .nr-results-head h2 { font-size:15px; }
+  .app-shell .nr-listing .nr-list-empty .empty-state {
+    min-height:0 !important; padding:22px 12px !important; margin:0 !important;
+    border:0 !important; border-radius:0 !important; background:transparent !important; box-shadow:none !important;
+  }
+  .app-shell .nr-listing .nr-list-empty .empty-state img { display:none !important; }
+  .app-shell .nr-listing .nr-list-empty .empty-state h3 { font-size:17px !important; line-height:1.4; margin:0 0 6px; }
+  .app-shell .nr-listing .nr-list-empty .empty-state p { font-size:14px; line-height:1.5; }
+  .app-shell .nr-listing .nr-list-empty .empty-state a { min-height:44px; border-radius:0; }
+}

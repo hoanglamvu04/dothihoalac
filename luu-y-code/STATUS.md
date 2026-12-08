@@ -6,6 +6,12 @@
 **Mốc CI PR gần nhất đã xác minh:** F01 [45535284175](https://github.com/hoanglamvu04/dothihoalac/actions/runs/45535284175) PASS; F07 [45535697220](https://github.com/hoanglamvu04/dothihoalac/actions/runs/45535697220) PASS. CI push `main` commit merge #82 **PASS toàn bộ**: [ứng dụng run 45535845423](https://github.com/hoanglamvu04/dothihoalac/actions/runs/45535845423) (server/client/MongoDB), [frontend 45535845436](https://github.com/hoanglamvu04/dothihoalac/actions/runs/45535845436), [Code Notes Gate 45535845546](https://github.com/hoanglamvu04/dothihoalac/actions/runs/45535845546).
 **Trạng thái tổng thể:** F01/F07/F08 `CODE_MERGED` + `CI_PASS`; OPS01 `CODE_MERGED` + `CI_PASS` trên GitHub, **VPS_NOT_RUN**; **STAGING_CHƯA_NGHIỆM_THU**; **PRODUCTION_CHƯA_TRIỂN_KHAI_BẢN_MỚI**.
 
+## DTHL-NW-M01.1 — Compact mobile category listing (08/12/2026)
+
+- User phone screenshot after M01 merge shows the global taxonomy rail plus a second category rail, search field, filter disclosure and category chip consuming the screen. Main `8215db2` (#94) CI push 3/3 PASS (47988343587/47988343626/47988343599); screenshot confirms rendering, not full production acceptance.
+- Remove redundant local rail/breadcrumb/category-only chips on phones <=760px; retain title, sort and one compact "Tìm & lọc" disclosure. Search and advanced filters available inside it, header magnifier opens actual search form. URL/category/area/tag/date/sort semantics and SEO unchanged. Clear mobile extra filters preserves current category/sort. Empty category uses compact text/action instead of large illustration.
+- Retain desktop controls, card styling, backend, CMS, DB and archive scope. Browser tests cover duplicated rails, collapsed controls, category filter/search/clear, empty category, header search, all previous viewports. CODE_DONE / CI_PENDING; not deployed.
+
 ## DTHL-NW-M01 — Newsroom mobile V2 (08/12/2026)
 
 - Base main `75b7bfc812d4c87338ce5b29496ab7771abc35e6`: PR #93 đã merge theo yêu cầu chủ dự án; CI push main 3/3 PASS (47974920231/47974920714/47974920273). Chủ dự án đã gửi ảnh giao diện Newsroom trên điện thoại; đây là bằng chứng frontend đã hiển thị, không thay thế full origin/API/SEO acceptance.
