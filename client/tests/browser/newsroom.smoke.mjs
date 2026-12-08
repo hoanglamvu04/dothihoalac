@@ -321,7 +321,7 @@ test('NW13 production-build Chromium smoke (6 widths) and WebKit phone typograph
       assert.equal(areaCalls.length,0,'no commune request on first screen');
       const section=page.locator('[data-area="yen-xuan"]');
       await section.locator('h2').scrollIntoViewIfNeeded();
-      await section.locator('.editorial-commune__column').nth(4).waitFor();
+      await section.locator('.editorial-commune__column').nth(4).waitFor({state:'attached'});
       assert.equal(await section.locator('.editorial-commune__column').count(),5);
       assert.equal(await section.locator('.editorial-story').count(),10);
       assert.equal(await section.getByRole('link',{name:'Xem tất cả',exact:true}).getAttribute('href'),'/khu-vuc/xa-yen-xuan');

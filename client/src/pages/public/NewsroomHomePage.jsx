@@ -157,7 +157,7 @@ export default function NewsroomHomePage() {
           </div>}
         </section>;
       }):null}
-      {initialized&&!taxonomyLoading?<div className="editorial-commune-feeds" aria-label="Tin theo xã">
+      {initialized&&!taxonomyLoading&&!latest.loading&&!topicLoading?<div className="editorial-commune-feeds" aria-label="Tin theo xã">
         {communes.map(area=><NewsroomAreaCarousel key={area.key+':'+(area.slug||'missing')} area={area}
           renderStory={item=><StoryCard item={item} summary/>}/>)}
       </div>:null}
