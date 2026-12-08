@@ -1,5 +1,10 @@
 # CHANGELOG — Nhật ký code, test và bàn giao
 
+## 2026-12-08 — NW13 browser runner compatibility
+
+- Client CI pin Ubuntu 24.04 to resolve Playwright dependency failure on Ubuntu 26.04 (run 47969192448). Preserve six-width browser gate. CI pending.
+
+
 ## 2026-12-08 — NW12 regression verified, NW13 fixture routing
 
 - NW12 regression SHA 563701a: all 3 workflow PASS, including Mongo API and live sitemap fixture. Fix browser fixture endpoint prefix and stale hook dependency; browser CI pending. No deploy.
