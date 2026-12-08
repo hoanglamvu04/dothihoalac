@@ -85,7 +85,8 @@
   .app-shell .newsroom-mobile-dock :is(a,button):focus-visible,.app-shell .newsroom-mobile-search-link:focus-visible {
     outline:2px solid var(--ui-focus); outline-offset:-3px;
   }
-  .app-shell .newsroom-home { padding:12px 0 24px; --editorial-title:18px; --editorial-section:18px; }
+  .app-shell { --newsroom-mobile-card-title:18px; --newsroom-mobile-card-leading:1.38; }
+  .app-shell .newsroom-home { padding:12px 0 24px; --editorial-title:var(--newsroom-mobile-card-title); --editorial-section:18px; }
   .app-shell .newsroom-home .editorial-container,.app-shell .nr-reading-container { width:calc(100% - 28px); }
   .app-shell .newsroom-home .editorial-dateline,.app-shell .newsroom-home .editorial-main-section>.editorial-section-heading { display:none; }
   .app-shell .newsroom-home .editorial-top-grid { grid-template-columns:minmax(0,1fr); gap:0; }
@@ -100,10 +101,17 @@
   .app-shell .newsroom-home .editorial-image :is(img,.home-media-fallback),
   .app-shell .nr-results .nr-story-media :is(img,.home-media-fallback) { border-radius:0 !important; }
   .app-shell .newsroom-home .editorial-story__body,.app-shell .nr-results .nr-story-copy { gap:8px; }
-  .app-shell .newsroom-home .editorial-story :is(h1,h3),.app-shell .nr-results .nr-story-copy h2 {
-    font-size:18px; line-height:1.38; font-weight:700; letter-spacing:-.012em;
+  /* M01.2: feature priority is position and image, not oversized mobile text.
+     Match the heading and its clickable text across lead, secondary and listing cards. */
+  .app-shell .newsroom-home .editorial-story .editorial-story__body > :is(h1,h3),
+  .app-shell .nr-results .nr-story-copy > h2 {
+    font-size:var(--newsroom-mobile-card-title); line-height:var(--newsroom-mobile-card-leading);
+    font-weight:700; letter-spacing:-.012em; overflow-wrap:anywhere;
   }
-  .app-shell .newsroom-home .editorial-story--lead h1 { font-size:20px; line-height:1.35; }
+  .app-shell .newsroom-home .editorial-story .editorial-story__body > :is(h1,h3) > a,
+  .app-shell .nr-results .nr-story-copy > h2 > a {
+    font-size:inherit; line-height:inherit; font-weight:inherit; letter-spacing:inherit;
+  }
   .app-shell .newsroom-home .editorial-story p,.app-shell .nr-results .nr-story-copy p {
     font-size:15px; line-height:1.5; color:var(--brand-text);
     display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden;

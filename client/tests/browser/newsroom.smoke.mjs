@@ -105,6 +105,19 @@ test('NW13 production-build Chromium smoke, isolated fixture API, 6 viewport wid
             return {width:box.width,height:box.height,radius:getComputedStyle(image).borderRadius,cardWidth:node.getBoundingClientRect().width,headingFirst:body.firstElementChild.matches('h1,h3')};
           }));
           assert.ok(geometry.length>=2);
+          const headlines=await page.locator('.editorial-top-grid .editorial-story__body > :is(h1,h3)').evaluateAll(nodes=>nodes.map(node=>{
+            const style=getComputedStyle(node),linkStyle=getComputedStyle(node.querySelector('a'));
+            return {size:style.fontSize,weight:style.fontWeight,leading:style.lineHeight,linkSize:linkStyle.fontSize,linkWeight:linkStyle.fontWeight,linkLeading:linkStyle.lineHeight};
+          }));
+          assert.ok(headlines.length>=2,'lead and secondary headings exist');
+          for(const title of headlines){
+            assert.equal(title.size,'18px','mobile lead and secondary share the same headline size');
+            assert.equal(title.weight,'700');
+            assert.ok(Math.abs(parseFloat(title.leading)-18*1.38)<0.1);
+            assert.equal(title.linkSize,title.size,'clickable headline inherits font size');
+            assert.equal(title.linkWeight,title.weight);
+            assert.equal(title.linkLeading,title.leading);
+          }
           await page.locator('.editorial-secondary img.content-image').first().waitFor({state:'visible'});
           await page.waitForFunction(()=>document.querySelector('.editorial-secondary img.content-image')?.naturalWidth>0);
           for(const item of geometry){
@@ -118,6 +131,8 @@ test('NW13 production-build Chromium smoke, isolated fixture API, 6 viewport wid
           assert.ok(bottomBox.y+bottomBox.height<=901 && bottomBox.y>=825,'bottom dock visible within viewport');
         }else{
           assert.equal(await dock.isVisible(),false,'desktop/tablet preserves existing shell');
+          const desktopLead=await page.locator('.editorial-story--lead h1').evaluate(node=>getComputedStyle(node).fontSize);
+          assert.equal(desktopLead,'26px','desktop/tablet lead hierarchy is unchanged');
         }
         await page.locator('.newsroom-skip-link').focus();
         assert.equal(await page.locator('.newsroom-skip-link').evaluate(node=>node===document.activeElement),true);
@@ -189,6 +204,8 @@ test('NW13 production-build Chromium smoke, isolated fixture API, 6 viewport wid
           });
           assert.ok(geometry.width>=width-32 && Math.abs(geometry.width/geometry.height-1.5)<0.03);
           assert.equal(geometry.radius,'0px');
+          const listingTitle=await page.locator('.nr-results .nr-story-copy > h2').first().evaluate(node=>({size:getComputedStyle(node).fontSize,weight:getComputedStyle(node).fontWeight,linkSize:getComputedStyle(node.querySelector('a')).fontSize}));
+          assert.deepEqual(listingTitle,{size:'18px',weight:'700',linkSize:'18px'},'listing and home full-width card headlines share the same scale');
           await page.locator('.nr-search-row--mobile input').fill('Hòa Lạc');
           await page.locator('.nr-search-row--mobile button').click();
           await page.waitForURL(url=>url.searchParams.get('category')==='quy-hoach'&&url.searchParams.get('q')==='Hòa Lạc');

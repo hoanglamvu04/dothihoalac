@@ -6,6 +6,12 @@
 **Mốc CI PR gần nhất đã xác minh:** F01 [45535284175](https://github.com/hoanglamvu04/dothihoalac/actions/runs/45535284175) PASS; F07 [45535697220](https://github.com/hoanglamvu04/dothihoalac/actions/runs/45535697220) PASS. CI push `main` commit merge #82 **PASS toàn bộ**: [ứng dụng run 45535845423](https://github.com/hoanglamvu04/dothihoalac/actions/runs/45535845423) (server/client/MongoDB), [frontend 45535845436](https://github.com/hoanglamvu04/dothihoalac/actions/runs/45535845436), [Code Notes Gate 45535845546](https://github.com/hoanglamvu04/dothihoalac/actions/runs/45535845546).
 **Trạng thái tổng thể:** F01/F07/F08 `CODE_MERGED` + `CI_PASS`; OPS01 `CODE_MERGED` + `CI_PASS` trên GitHub, **VPS_NOT_RUN**; **STAGING_CHƯA_NGHIỆM_THU**; **PRODUCTION_CHƯA_TRIỂN_KHAI_BẢN_MỚI**.
 
+## DTHL-NW-M01.2 — Đồng nhất tiêu đề thẻ tin mobile (08/12/2026)
+
+- Main `cc46a7d` (PR #95) verified push CI 3/3 PASS: [Code Notes](https://github.com/hoanglamvu04/dothihoalac/actions/runs/47990513740), [Frontend](https://github.com/hoanglamvu04/dothihoalac/actions/runs/47990513817), [Application](https://github.com/hoanglamvu04/dothihoalac/actions/runs/47990513845).
+- Owner phone screenshot: lead title is visibly larger than the following full-width card. Source M01 had an explicit 20px lead override versus 18px cards. Fix <=760px using one shared 18px/700/1.38 title scale for lead, secondary, topic and listing cards; links inherit the same scale. Preserve source title including casing, complete headline (no clipping), sapo 15px/3 lines, metadata 12px, square 3:2 images, navigation and desktop 26px lead. No data or API changes.
+- Browser smoke now checks actual computed heading/link sizes and weight on 320/360/390px and retains desktop hierarchy and all six viewport checks. CODE_DONE / CI_PENDING; no VPS deployment or final iOS acceptance.
+
 ## DTHL-NW-M01.1 — Compact mobile category listing (08/12/2026)
 
 - User phone screenshot after M01 merge shows the global taxonomy rail plus a second category rail, search field, filter disclosure and category chip consuming the screen. Main `8215db2` (#94) CI push 3/3 PASS (47988343587/47988343626/47988343599); screenshot confirms rendering, not full production acceptance.

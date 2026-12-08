@@ -26,7 +26,8 @@
 | ID | Đợt | Trạng thái | Điều kiện nghiệm thu |
 | --- | --- | --- | --- |
 | DTHL-NW-M01 | Mobile-first: thẻ tin + header/menu/dock | CODE_MERGED / CI_PASS (8215db2; mobile review in progress) | 320/360/390px: ảnh 3:2 góc vuông full width, tiêu đề/sapo, taxonomy thật, dock không chồng account/auth/editor, focus/trap/restore; desktop/tablet smoke không hồi quy |
-| DTHL-NW-M01.1 | Remove nested/duplicated mobile listing controls | CODE_DONE / CI_PENDING | One visible taxonomy rail, search/filter collapsed by default, header search opens form, category context preserved, compact empty state, six-viewport smoke |
+| DTHL-NW-M01.1 | Remove nested/duplicated mobile listing controls | CODE_MERGED / CI_PASS (cc46a7d) | One visible taxonomy rail, search/filter collapsed by default, header search opens form, category context preserved, compact empty state, six-viewport smoke |
+| DTHL-NW-M01.2 | Đồng nhất headline thẻ tin mobile | CODE_DONE / CI_PENDING | Full-width lead/secondary/topic/listing headlines 18px/700/1.38 including links, no title clipping or content edits, desktop hierarchy unchanged, Chromium six viewports |
 | DTHL-NW-M02 | Desktop editorial polish | TODO | Chỉ thực hiện sau khi chủ dự án duyệt mobile trên thiết bị thật; không đổi backend hay đưa lại dịch vụ |
 
 **Thứ tự bắt buộc:** NW00 → NW01 → NW02/NW03 → NW04–NW08 → NW09–NW12 → NW13. Có thể gộp NW02–03 sau gate NW01; không xây lại module legacy. NW01–03 là ưu tiên gần nhất. Phạm vi admin/SEO được bảo vệ từ đầu, cải tiến sâu sau khi public surface ổn định.

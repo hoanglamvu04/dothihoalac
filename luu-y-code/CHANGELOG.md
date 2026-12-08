@@ -1,5 +1,12 @@
 # CHANGELOG — Nhật ký code, test và bàn giao
 
+## 2026-12-08 — M01.2 uniform mobile headline scale
+
+- PR #95 merged main cc46a7d, push CI 3/3 PASS. Owner reports oversized first headline on mobile.
+- Replace explicit 20px featured headline with shared 18px/700/1.38 mobile card typography; anchor inherits. Preserve full source title, 15px sapo, 12px metadata, large square-corner imagery, desktop and CMS/API/DB.
+- Extend existing six-viewport browser acceptance with computed headline typography. CI pending; no deploy.
+
+
 ## 2026-12-08 — M01.1 compact mobile listing
 
 - M01 #94 merged main 8215db2, push CI 3/3 PASS. User screenshot reports duplicate category navigation and excessive search/filter chrome.
