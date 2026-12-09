@@ -31,7 +31,11 @@
   html { scroll-padding-top:112px; scroll-padding-bottom:calc(72px + env(safe-area-inset-bottom,0px)); }
   .app-shell.app-shell--newsroom-dock { padding-bottom:calc(64px + env(safe-area-inset-bottom,0px)) !important; }
   .app-shell .dthl-header.is-scrolled:not(.is-hidden) { box-shadow:none !important; }
-  .app-shell .dthl-header .dthl-header-main { background:var(--brand-surface) !important; backdrop-filter:none; -webkit-backdrop-filter:none; }
+  .app-shell .dthl-header .dthl-header-main {
+    background:var(--brand-surface) !important; backdrop-filter:none; -webkit-backdrop-filter:none;
+    /* M01.15: remove the old divider immediately above the category rail. */
+    border-bottom:0 !important;
+  }
   .app-shell .dthl-header .dthl-header-main__inner,
   .app-shell .dthl-header.is-compact .dthl-header-main__inner {
     width:calc(100% - 16px) !important; min-height:60px !important;
@@ -60,12 +64,19 @@
      legacy theme/palette active fills and inset accent shadows. */
   .app-shell .dthl-header .newsroom-mobile-nav-wrap {
     box-sizing:border-box; width:calc(100% - 28px); margin:0 auto 4px;
-    background:var(--brand-surface); border:0; border-radius:0;
-    box-shadow:none; overflow:hidden;
+    background:var(--brand-surface); overflow:hidden;
   }
   .app-shell .dthl-header .newsroom-mobile-nav-wrap .newsroom-mobile-rail {
     width:100%; padding-inline:3px; gap:0;
     overflow-x:auto; scrollbar-width:none;
+  }
+  /* M01.15: explicitly reset both rail layers, not just the wrapper.
+     Keep link focus-visible outlines and the selected link's green ::after. */
+  .app-shell .dthl-header .newsroom-mobile-nav-wrap,
+  .app-shell .dthl-header .newsroom-mobile-nav-wrap > .newsroom-mobile-rail {
+    border:0 !important;
+    border-radius:0 !important;
+    box-shadow:none !important;
   }
   .app-shell .dthl-header .newsroom-mobile-nav-wrap .newsroom-mobile-rail::-webkit-scrollbar { display:none; }
   .app-shell .dthl-header .newsroom-mobile-nav-wrap .newsroom-mobile-rail .dthl-primary-nav__link {

@@ -6,6 +6,11 @@
 **Mốc CI PR gần nhất đã xác minh:** F01 [45535284175](https://github.com/hoanglamvu04/dothihoalac/actions/runs/45535284175) PASS; F07 [45535697220](https://github.com/hoanglamvu04/dothihoalac/actions/runs/45535697220) PASS. CI push `main` commit merge #82 **PASS toàn bộ**: [ứng dụng run 45535845423](https://github.com/hoanglamvu04/dothihoalac/actions/runs/45535845423) (server/client/MongoDB), [frontend 45535845436](https://github.com/hoanglamvu04/dothihoalac/actions/runs/45535845436), [Code Notes Gate 45535845546](https://github.com/hoanglamvu04/dothihoalac/actions/runs/45535845546).
 **Trạng thái tổng thể:** F01/F07/F08 `CODE_MERGED` + `CI_PASS`; OPS01 `CODE_MERGED` + `CI_PASS` trên GitHub, **VPS_NOT_RUN**; **STAGING_CHƯA_NGHIỆM_THU**; **PRODUCTION_CHƯA_TRIỂN_KHAI_BẢN_MỚI**.
 
+## DTHL-NW-M01.15 — Bỏ dứt điểm viền thanh chuyên mục mobile (09/12/2026)
+
+- Owner still sees a line after M01.14. Main `bca4fae` CI 3/3 PASS; the existing regression checked only the outer wrapper. Source mobile-shell-v2.css retains a 1px masthead bottom divider immediately above the rail. Reset that divider and explicitly reset border/radius/shadow on both mobile rail layers using scoped important declarations. Preserve 14px margins, 14px/500 labels, 44px targets, active green 26x2 indicator, focus-visible outlines, swipe, desktop and remaining layout. Public live CSS could not be verified; no assertion that the reported production frame was caused by a particular selector rather than cache/deploy.
+- Expand existing Chromium/WebKit computed-style tests for inner rail borders/radii/shadow and adjacent masthead line, retaining all original indicator checks. New CI pending; no VPS deployment.
+
 ## DTHL-NW-M01.14 — Bỏ viền thanh chuyên mục (09/12/2026)
 
 - Chủ dự án yêu cầu bỏ khung ngoài bo góc của thanh PA3 sau khi xem trên điện thoại. Mobile category wrapper: border/radius/shadow 0; preserve 14px page margins, typography, touch targets, single green active underline, horizontal scroll and all routes. No other header/content/desktop/backend changes.

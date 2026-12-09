@@ -1,5 +1,11 @@
 # CHANGELOG — Nhật ký code, test và bàn giao
 
+## 2026-12-09 — M01.15 remove remaining mobile rail divider
+
+- Remove the legacy masthead bottom divider and reset borders/radii/shadow on both mobile category wrapper and inner nav. Retain the green selection indicator, accessible focus outlines, sizes, margins and scrolling.
+- Extend computed-style regression to all relevant layers. M01.14 main bca4fae CI 3/3 PASS (48264656775, 48264656735, 48264656915). Live CSS/deployment not verified; new CI pending.
+
+
 ## 2026-12-09 — M01.14 borderless mobile category rail
 
 - Remove the outer rounded frame of the PA3 mobile category rail as requested. Preserve margins, links, text, home icon, green active underline and scroll. Update browser assertions without dropping existing navigation checks.

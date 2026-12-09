@@ -90,3 +90,5 @@ M01.12 (09/12/2026): thay cột ngày giờ bên trái của Tin mới nhất tr
 M01.13 (09/12/2026, chủ dự án chốt đúng ảnh PA3): chỉ sửa thanh chuyên mục dưới logo trên mobile. Một viền ngoài mảnh bo 9px, lề 14px, icon Trang chủ giữ nguyên; các mục chữ sans-serif 14px/500, không nền riêng, không viền từng nút, duy nhất gạch xanh 26×2px dưới mục đang chọn. Vẫn cuộn ngang, nguồn taxonomy và link cũ, vùng chạm 44px. Không đổi logo, tìm kiếm, menu, dock, desktop hoặc nội dung tin. Dùng token theme; chặn nền xanh/gạch đỏ do CSS palette cũ ghi đè.
 
 M01.14 (09/12/2026): theo ảnh phản hồi của chủ dự án, bỏ toàn bộ viền ngoài và bo góc thanh PA3 trên mobile. Giữ lề 14px, icon, chữ 14px/500, gạch xanh 26×2px, cuộn ngang và các phần giao diện khác. Quy tắc này thay thế yêu cầu viền ngoài ở M01.13.
+
+M01.15 (09/12/2026): chủ dự án vẫn thấy viền. Mobile PA3 bỏ border/radius/shadow cả wrapper và nav bên trong bằng selector giới hạn đúng phạm vi; bỏ đường kẻ cũ ngay dưới logo. Giữ nguyên gạch xanh chọn mục, focus bằng bàn phím, lề, chữ, cuộn ngang. Không đổi desktop hoặc phần tin. Kiểm thử phải đo cả hai lớp và đường kẻ masthead; xác minh lại thiết bị thật sau deploy.
