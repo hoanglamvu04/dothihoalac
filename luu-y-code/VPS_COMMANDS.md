@@ -80,3 +80,19 @@ Thay hostname bằng URL staging thật; nếu sitemap staging canonical theo st
 ## 8. OPS03 — Tránh sitemap làm Git pull thất bại
 
 Script `client/deploy.sh` mới sinh sitemap trong thư mục tạm, xác minh và chép vào dist chưa phát hành, không sửa client/public/sitemap.xml. Nếu VPS đang chạy script cũ, kiểm tra `git status --short --untracked-files=no`; chỉ khi xác nhận sitemap bị thay đổi do build mới dùng `git restore --worktree -- client/public/sitemap.xml`, sau đó pull qua helper. Không khôi phục các file khác hoặc xóa database. Build thủ công npm run build không qua deploy.sh vẫn có thể ghi vào public; chỉ dùng deploy.sh cho cập nhật giao diện production. Refresh sitemap riêng vẫn dùng scripts/refresh-sitemap-production.sh.
+
+## M01.7 — Kiểm tra và bổ sung danh mục 9 xã
+
+Sau khi pull đúng main và cài dependencies backend theo deploy.sh, tại `/var/www/dothihoalac/server`:
+
+```bash
+npm run taxonomy:communes
+```
+
+Mặc định chỉ đọc DB thực được cấu hình MONGO_URI. Xem ready/missing/blocked. Sau khi xác nhận đúng DB và các thay đổi dự kiến, dùng:
+
+```bash
+npm run taxonomy:communes -- --apply
+```
+
+Chỉ thêm xã còn thiếu, giữ ID, slug, metadata, bài viết cũ. Nếu báo blocked, xử lý riêng mục inactive/hidden/ambiguous/conflict trong CMS; nếu thiếu unique slug index, dừng và kiểm tra, không tự sửa index. Không dùng seed toàn hệ thống trên production. Có thể thay lệnh apply bằng Admin → Phân loại → Khu vực → Bổ sung xã còn thiếu sau khi triển khai backend/frontend mới. Reload taxonomy và nghiệm thu trang chủ, các link /khu-vuc/:slug và gán bài viết. Không tự migrate bài cũ theo tên.

@@ -182,8 +182,10 @@ export function newsroomCommuneAreas(areas=[]) {
   return NEWSROOM_COMMUNE_NAMES.map(name=>{
     const key=communeKey(name);
     const matches=candidates.filter(area=>communeKey(area.name)===key||communeKey(area.slug)===key);
-    const exact=matches.find(area=>area.slug===key)||matches.find(area=>area.slug==='xa-'+key);
-    const selected=exact||(matches.length===1?matches[0]:null);
+    const selected=matches.length===1&&!NEWSROOM_COMMUNE_NAMES.some(other=>{
+      const otherKey=communeKey(other);
+      return otherKey!==key&&(communeKey(matches[0].name)===otherKey||communeKey(matches[0].slug)===otherKey);
+    })?matches[0]:null;
     return {key,name,slug:selected?.slug||null};
   });
 }

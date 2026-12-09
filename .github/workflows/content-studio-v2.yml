@@ -51,6 +51,8 @@ jobs:
           src/api/interaction.api.js
           src/api/system.api.js
           src/api/taxonomy.api.js
+          src/api/taxonomy.admin.api.js
+          src/pages/admin/AdminTaxonomyPage.jsx
           src/api/user.api.js
           src/api/weather.api.js
           src/app/App.jsx
@@ -64,6 +66,7 @@ jobs:
           src/components/content/NewsContextRail.jsx
           src/components/content/NewsroomContextRail.jsx
           src/components/content/NewsroomAreaCarousel.jsx
+          src/components/forms/TaxonomyFields.jsx
           src/components/layout/NewsroomAccountLayout.jsx
           src/components/layout/PrimaryNavigation.jsx
           src/pages/account/NewsroomAccountOverview.jsx
@@ -295,6 +298,9 @@ jobs:
           src/modules/system/system.controller.js
           src/modules/system/system.routes.js
           src/modules/taxonomy/taxonomy.controller.js
+          src/modules/taxonomy/taxonomy.admin.routes.js
+          src/modules/taxonomy/newsroomCommune.service.js
+          src/seeds/seedAreas.js
           src/modules/taxonomy/taxonomy.routes.js
           src/modules/users/user.controller.js
           src/modules/users/user.routes.js
@@ -342,6 +348,10 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - name: Verify real MongoDB indexes, auth, isolation, alerts and dedupe
         run: node --test --test-reporter=spec tests/mongo/savedSearchMongo.e2e.test.js
+      - name: Commune catalog and article filtering acceptance (separate isolated DB)
+        env:
+          MONGO_URI: mongodb://127.0.0.1:27017/dthl_pr78_ci_communes
+        run: node --test --test-reporter=spec tests/mongo/newsroomCommuneMongo.e2e.test.js
       - name: Read-only release index audit against isolated MongoDB
         run: node scripts/verify-discovery-indexes.mjs
       - name: Read-only duplicate and index preflight against isolated MongoDB

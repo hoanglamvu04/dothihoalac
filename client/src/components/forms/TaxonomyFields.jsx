@@ -1,5 +1,6 @@
 import FormField from '../common/FormField';
 import { useTaxonomy } from '../../context/TaxonomyContext';
+import { newsroomCommuneAreas } from '../../utils/newsroomEditorial.mjs';
 
 export default function TaxonomyFields({
   scope,
@@ -15,6 +16,9 @@ export default function TaxonomyFields({
 }) {
   const { categoriesFor, areas, tags } = useTaxonomy();
   const categories = categoriesFor(scope);
+  const communeOptions=scope==='article'?newsroomCommuneAreas(areas).filter(item=>item.slug).map(item=>({name:'Xã '+item.name,record:areas.find(area=>area.slug===item.slug)})).filter(item=>item.record):[];
+  const communeIds=new Set(communeOptions.map(item=>String(item.record._id)));
+  const otherAreas=areas.filter(item=>!communeIds.has(String(item._id)));
 
   const toggleTag = (id) => {
     const next = tagIds.includes(id)
@@ -58,11 +62,12 @@ export default function TaxonomyFields({
                 }
               >
                 <option value="">Chọn khu vực</option>
-                {areas.map((item) => (
-                  <option key={item._id} value={item._id}>
-                    {item.name}
-                  </option>
-                ))}
+                {communeOptions.length?<optgroup label="9 xã Newsroom">
+                  {communeOptions.map(item=><option key={item.record._id} value={item.record._id}>{item.name}</option>)}
+                </optgroup>:null}
+                {scope==='article'&&communeOptions.length?<optgroup label="Địa bàn khác">
+                  {otherAreas.map(item=><option key={item._id} value={item._id}>{item.name}</option>)}
+                </optgroup>:otherAreas.map(item=><option key={item._id} value={item._id}>{item.name}</option>)}
               </select>
             </FormField>
           ) : null}

@@ -72,6 +72,7 @@ const scopes = {
 };
 
 const categoryScopeOrder = ['article', 'community', 'property', 'job', 'all'];
+const communeStatuses = {ready:'Đã cấu hình',missing:'Chưa có',inactive:'Đang tắt',hidden:'Khu vực cha đang ẩn',ambiguous:'Trùng xã — cần rà soát',conflict:'Xung đột — cần rà soát'};
 const statusOptions = {
   all: 'Tất cả trạng thái',
   active: 'Đang hoạt động',
@@ -147,6 +148,8 @@ export default function AdminTaxonomyPage() {
   const [data, setData] = useState({ categories: [], areas: [], tags: [] });
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [communePlan,setCommunePlan]=useState(null);
+  const [communeSaving,setCommuneSaving]=useState(false);
   const [selected, setSelected] = useState(null);
   const [form, setForm] = useState(emptyForm('categories', 'article'));
   const areaImageObjectUrlRef = useRef('');
@@ -157,11 +160,13 @@ export default function AdminTaxonomyPage() {
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const [categories, areas, tags] = await Promise.all([
+      const [categories, areas, tags, plan] = await Promise.all([
         taxonomyAdminApi.list('categories', { active: 'all' }),
         taxonomyAdminApi.list('areas', { active: 'all' }),
         taxonomyAdminApi.list('tags', { active: 'all' }),
+        taxonomyAdminApi.newsroomCommunePlan().catch(()=>null),
       ]);
+      setCommunePlan(plan);
       setData({
         categories: Array.isArray(categories) ? categories : [],
         areas: Array.isArray(areas) ? areas : [],
@@ -333,6 +338,22 @@ export default function AdminTaxonomyPage() {
     await load();
   };
 
+  const addMissingCommunes=async()=>{
+    if(communeSaving||!communePlan?.missing)return;
+    if(!window.confirm('Chỉ bổ sung các xã còn thiếu? Không đổi ID, dữ liệu hoặc trạng thái của địa bàn hiện có.'))return;
+    setCommuneSaving(true);
+    try{
+      const result=await taxonomyAdminApi.ensureNewsroomCommunes();
+      setCommunePlan(result);
+      toast.success('Đã thêm '+result.created.length+' xã; sẵn sàng '+result.ready+'/'+result.total+'.');
+    }catch(error){
+      toast.error(apiErrorMessage(error,'Không thể hoàn tất bổ sung xã. Vui lòng kiểm tra lại danh mục.'));
+    }finally{
+      await afterMutation();
+      setCommuneSaving(false);
+    }
+  };
+
   const submit = async (event) => {
     event.preventDefault();
     setSaving(true);
@@ -499,6 +520,27 @@ export default function AdminTaxonomyPage() {
             Public chỉ hiển thị mục <b>Hoạt động</b>
           </span>
         </header>
+
+        {type==='areas'?<section className="taxonomy-commune-catalog" aria-label="Danh mục 9 xã Newsroom">
+          <header>
+            <div><h3>9 xã trên trang chủ</h3><p>Địa bàn tin tức riêng với chuyên mục. Chỉ thêm xã còn thiếu, không sửa địa bàn cũ.</p></div>
+            <button type="button" className="taxonomy-admin-add" disabled={loading||communeSaving||!communePlan?.missing} onClick={()=>void addMissingCommunes()}>
+              <Plus size={16}/>{communeSaving?'Đang bổ sung…':'Bổ sung xã còn thiếu'}
+            </button>
+          </header>
+          {loading&&!communePlan?<p role="status">Đang kiểm tra…</p>:!communePlan?<p role="status">Chưa tải được danh mục chuẩn. Hãy làm mới sau khi backend đã cập nhật.</p>:<>
+            <p role="status"><strong>{communePlan.ready}/{communePlan.total} xã sẵn sàng</strong> · {communePlan.missing} thiếu · {communePlan.blocked} cần rà soát</p>
+            <div className="taxonomy-commune-catalog__grid">
+              {communePlan.items.map(item=><div key={item.key} className="taxonomy-commune-catalog__item">
+                <strong>{item.name}</strong><span data-state={item.status}>{communeStatuses[item.status]||item.status}</span>
+                {item.area?<small>{item.area.slug}</small>:item.proposedSlug?<small>Dự kiến: {item.proposedSlug}</small>:null}
+                {item.legacy?.length?<small>Địa bàn cũ giữ nguyên: {item.legacy.map(row=>row.slug+' ('+(areaTypes[row.areaType]||row.areaType)+')').join(', ')}</small>:null}
+                {item.candidates?.length?<small>Cần kiểm tra: {item.candidates.map(row=>row.slug).join(', ')}</small>:null}
+              </div>)}
+            </div>
+            <p>Bài viết gắn huyện/khu chức năng cũ không tự chuyển sang xã mới. Xã đang tắt, trùng hoặc bị ẩn do khu vực cha cần xử lý riêng trong danh sách bên dưới.</p>
+          </>}
+        </section>:null}
 
         <div className="taxonomy-admin-toolbar">
           <label className="taxonomy-admin-search">

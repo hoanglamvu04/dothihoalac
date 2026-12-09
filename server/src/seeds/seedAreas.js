@@ -1,4 +1,5 @@
 import Area from '../modules/taxonomy/area.model.js';
+import {ensureNewsroomCommunes,readNewsroomCommunePlan} from '../modules/taxonomy/newsroomCommune.service.js';
 
 const rootItems = [
   {
@@ -29,31 +30,43 @@ const childItems = [
 ];
 
 export async function seedAreas() {
+  // Fresh core seed creates the legacy catalog only when absent; never retype
+  // an already configured commune or overwrite existing production metadata.
+  await Area.init();
   const roots = {};
   for (const item of rootItems) {
     roots[item.slug] = await Area.findOneAndUpdate(
       { slug: item.slug },
-      { $set: { ...item, parentId: null, isActive: true } },
-      { upsert: true, new: true, runValidators: true, setDefaultsOnInsert: true },
+      { $setOnInsert: { ...item, parentId: null, isActive: true, createdAt:new Date(), updatedAt:new Date() } },
+      { upsert: true, new: true, runValidators: true, setDefaultsOnInsert: true, timestamps:false },
     );
   }
 
   const root = roots['hoa-lac'];
   const items = { ...roots };
+  const communePlan=await readNewsroomCommunePlan();
   for (const [name, slug, areaType] of childItems) {
+    const existing=communePlan.items.find(item=>item.key===slug&&item.area?.id);
+    if(areaType==='commune'&&existing){items[slug]=await Area.findById(existing.area.id);continue;}
+    if(areaType==='commune'&&communePlan.items.some(item=>item.key===slug&&['ambiguous','conflict'].includes(item.status)))continue;
     items[slug] = await Area.findOneAndUpdate(
       { slug },
       {
-        $set: {
+        $setOnInsert: {
           name,
           areaType,
           parentId: root._id,
           description: `Thông tin, nội dung và dữ liệu liên quan đến ${name}.`,
           isActive: true,
+          createdAt:new Date(),updatedAt:new Date(),
         },
       },
-      { upsert: true, new: true, runValidators: true, setDefaultsOnInsert: true },
+      { upsert: true, new: true, runValidators: true, setDefaultsOnInsert: true, timestamps:false },
     );
+  }
+  const catalog=await ensureNewsroomCommunes();
+  for(const entry of catalog.items.filter(item=>item.status==='ready')){
+    if(!items[entry.area.slug])items[entry.area.slug]=await Area.findById(entry.area.id);
   }
   return items;
 }
