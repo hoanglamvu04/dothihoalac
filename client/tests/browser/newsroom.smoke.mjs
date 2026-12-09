@@ -169,6 +169,41 @@ async function checkMobileOpening(page){
   assert.ok(markers.every(width=>width==='3px'),'consistent section markers');
   await checkHeadlineClamp(page,'.editorial-timeline .newsroom-card-title__link');
 }
+// M01.13: PA3 mobile rail; inspect effective styles, including old !important
+// palette rules, and make sure selection follows the real route.
+async function checkMobileCategoryRail(page,activeHref){
+  const rail=page.locator('.newsroom-mobile-rail');
+  await rail.waitFor({state:'visible'});
+  const active=rail.locator('[aria-current="page"]');
+  await active.waitFor({state:'visible'});
+  assert.equal(await active.getAttribute('href'),activeHref);
+  const metrics=await rail.evaluate(node=>{
+    const outer=node.parentElement,box=outer.getBoundingClientRect(),s=getComputedStyle(outer);
+    const links=[...node.querySelectorAll('a')].map(link=>{
+      const css=getComputedStyle(link),after=getComputedStyle(link,'::after');
+      return {active:link.getAttribute('aria-current')==='page',background:css.backgroundColor,shadow:css.boxShadow,
+        size:css.fontSize,weight:css.fontWeight,height:link.getBoundingClientRect().height,color:css.color,
+        indicator:after.content,indicatorColor:after.backgroundColor,indicatorHeight:after.height,indicatorWidth:after.width};
+    });
+    const home=node.querySelector('.newsroom-nav-home');
+    return {links,marginLeft:box.left,marginRight:innerWidth-box.right,border:s.borderTopWidth,radius:s.borderTopLeftRadius,
+      overflow:getComputedStyle(node).overflowX,homeLabel:home.getAttribute('aria-label'),
+      homeTextDisplay:getComputedStyle(home.querySelector('span')).display,homeIcon:home.querySelector('svg')?.getBoundingClientRect().width};
+  });
+  assert.equal(metrics.border,'1px');assert.equal(metrics.radius,'9px');
+  assert.ok(Math.abs(metrics.marginLeft-14)<1&&Math.abs(metrics.marginRight-14)<1,'rail aligned to story margins');
+  assert.equal(metrics.overflow,'auto');assert.equal(metrics.homeLabel,'Trang chủ');assert.equal(metrics.homeTextDisplay,'none');assert.equal(metrics.homeIcon,19);
+  assert.equal(metrics.links.filter(link=>link.active).length,1,'one current navigation link');
+  for(const link of metrics.links){
+    assert.equal(link.background,'rgba(0, 0, 0, 0)','no active or hover fill');
+    assert.equal(link.shadow,'none','no legacy red inset shadow');
+    assert.equal(link.size,'14px');assert.equal(link.weight,'500');assert.ok(link.height>=44);
+    if(link.active){
+      assert.equal(link.indicatorHeight,'2px');assert.equal(link.indicatorWidth,'26px');
+      assert.equal(link.indicatorColor,link.color,'green indicator matches selected link');
+    }else assert.ok(link.indicator==='none'||link.indicator==='normal','inactive link has no indicator');
+  }
+}
 async function robots(page,value){await page.waitForFunction(expected=>document.querySelector('meta[name="robots"]')?.content.includes(expected),value);}
 test('NW13 production-build Chromium smoke (6 widths) and WebKit phone typography, isolated fixture API', {timeout:300000}, async t=>{
   const server=createServer(async(req,res)=>{
@@ -211,6 +246,7 @@ test('NW13 production-build Chromium smoke (6 widths) and WebKit phone typograph
           assert.equal(await dock.getByRole('link',{name:'Trang chủ',exact:true}).getAttribute('aria-current'),'page');
           assert.equal(await dock.getByRole('link',{name:width===390?'Ảnh & Video':'Hồ sơ dự án',exact:true}).getAttribute('href'),width===390?'/tin-tuc?category=anh-video':'/ho-so-du-an');
           await checkMobileOpening(page);
+          await checkMobileCategoryRail(page,'/');
           const headlines=await page.locator('.editorial-top-grid .editorial-story__body > .newsroom-card-title').evaluateAll(nodes=>nodes.map(node=>{
             const link=node.querySelector('a');
             const style=getComputedStyle(node),linkStyle=getComputedStyle(link);
@@ -291,6 +327,7 @@ test('NW13 production-build Chromium smoke (6 widths) and WebKit phone typograph
         if(width<=760){
           assert.equal(await page.locator('.nr-category-rail').isVisible(),false,'no duplicate mobile category rail');
           assert.equal(await page.locator('.newsroom-mobile-rail').isVisible(),true);
+          await checkMobileCategoryRail(page,'/tin-tuc?category=quy-hoach');
           assert.equal(await page.locator('.nr-search-row--desktop').isVisible(),false);
           assert.equal(await page.locator('.nr-search-row--mobile').isVisible(),false,'search collapsed initially');
           assert.equal(await page.locator('.nr-filter-chips').isVisible(),false,'current category is navigation, not extra filter');
@@ -483,6 +520,7 @@ test('NW13 production-build Chromium smoke (6 widths) and WebKit phone typograph
         assert.ok(Math.abs(gw1-gw2)<0.5&&Math.abs(gh1-gh2)<0.5,'same text has the same actual glyph geometry (subpixel tolerance)');
         assert.equal(await page.locator('.newsroom-home h1').count(),1);
         await checkPage(page,'WebKit home');
+        await checkMobileCategoryRail(page,'/');
         await checkMobileOpening(page);
         await page.waitForFunction(()=>{const image=document.querySelector('.editorial-story--lead img.content-image');return image?.complete&&image.naturalWidth>0&&image.naturalHeight>image.naturalWidth;});
         assert.equal(await page.locator('.editorial-story--lead img.content-image').evaluate(node=>getComputedStyle(node).objectFit),'contain','lead notice never cropped');
@@ -491,6 +529,7 @@ test('NW13 production-build Chromium smoke (6 widths) and WebKit phone typograph
         await checkCommuneDividers(page,'[data-area="hoa-lac"]');
         await page.goto(origin+'/tin-tuc',{waitUntil:'domcontentloaded'});
         await visible(page,'.nr-results .newsroom-card-title__link');
+        await checkMobileCategoryRail(page,'/tin-tuc');
         await checkHeadlineClamp(page,'.nr-results .newsroom-card-title__link');
       }catch(error){
         await mkdir(out,{recursive:true});
