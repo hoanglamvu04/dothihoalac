@@ -1,5 +1,11 @@
 # CHANGELOG — Nhật ký code, test và bàn giao
 
+## 2026-12-09 — M01.10 compact mobile home opening
+
+- Restore a small Tiêu điểm heading, show lead image 16:9 without cropping, two-line lead excerpt; compact secondary rows with right thumbnails and title/meta only. Keep 18px shared title typography, two-line clamp and all existing lower cards, desktop/header/dock, routing and data.
+- Update geometry expectations (not font parity); verify portrait contain in WebKit and broken-image fallback in Chromium. M01.9 PR #104 CI 3/3 PASS confirmed. M01.10 CI pending, no VPS deployment.
+
+
 ## 2026-12-09 — M01.9 story dividers
 
 - Commune carousel uses one full-width 1px rule between adjacent item wrappers, no duplicate/trailing article borders, 16px before/after. Existing mobile home story rules use the same subtle stronger brand border. No layout redesign, API/DB or VPS deployment.
