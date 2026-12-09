@@ -1,5 +1,11 @@
 # CHANGELOG — Nhật ký code, test và bàn giao
 
+## 2026-12-09 — M01.14 borderless mobile category rail
+
+- Remove the outer rounded frame of the PA3 mobile category rail as requested. Preserve margins, links, text, home icon, green active underline and scroll. Update browser assertions without dropping existing navigation checks.
+- M01.13 main 25c70e4 CI 3/3 PASS; M01.14 CI pending, no VPS deployment.
+
+
 ## 2026-12-09 — M01.13 PA3 mobile category rail
 
 - Implement the approved PA3 reference on the mobile category rail only: original home icon, one thin rounded outer border, unboxed 14px/500 sans-serif links, one 26x2px green active indicator, suppress older palette fill/red shadow. Keep real category routes, horizontal scroll, 44px targets and other header/content unchanged.

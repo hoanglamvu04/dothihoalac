@@ -88,3 +88,5 @@ M01.11 (09/12/2026, chủ dự án duyệt): mobile home một tin chính và ha
 M01.12 (09/12/2026): thay cột ngày giờ bên trái của Tin mới nhất trên mobile bằng ngày giờ thật 12px màu xám ngay dưới tiêu đề 18px/600, cùng lề trái, gap 4px; tiêu đề toàn chiều rộng tối đa 2 dòng. Giữ 3 bài, nền nhẹ, đường kẻ, nút Xem tất cả và các cụm xã. Desktop giữ thứ tự hiển thị trước đó.
 
 M01.13 (09/12/2026, chủ dự án chốt đúng ảnh PA3): chỉ sửa thanh chuyên mục dưới logo trên mobile. Một viền ngoài mảnh bo 9px, lề 14px, icon Trang chủ giữ nguyên; các mục chữ sans-serif 14px/500, không nền riêng, không viền từng nút, duy nhất gạch xanh 26×2px dưới mục đang chọn. Vẫn cuộn ngang, nguồn taxonomy và link cũ, vùng chạm 44px. Không đổi logo, tìm kiếm, menu, dock, desktop hoặc nội dung tin. Dùng token theme; chặn nền xanh/gạch đỏ do CSS palette cũ ghi đè.
+
+M01.14 (09/12/2026): theo ảnh phản hồi của chủ dự án, bỏ toàn bộ viền ngoài và bo góc thanh PA3 trên mobile. Giữ lề 14px, icon, chữ 14px/500, gạch xanh 26×2px, cuộn ngang và các phần giao diện khác. Quy tắc này thay thế yêu cầu viền ngoài ở M01.13.

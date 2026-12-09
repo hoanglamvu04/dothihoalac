@@ -55,13 +55,13 @@
   }
   .app-shell .dthl-header .dthl-mobile-menu-button { grid-column:1; grid-row:1; }
   .app-shell .dthl-header .newsroom-mobile-search-link { grid-column:3; grid-row:1; }
-  /* M01.13: PA3, approved reference — a single outlined rail, plain links,
+  /* M01.13–14: PA3, approved reference — a borderless rail, plain links,
      home icon, and one short green indicator. The scoped specificity removes
      legacy theme/palette active fills and inset accent shadows. */
   .app-shell .dthl-header .newsroom-mobile-nav-wrap {
     box-sizing:border-box; width:calc(100% - 28px); margin:0 auto 4px;
-    background:var(--brand-surface); border:1px solid var(--brand-border);
-    border-radius:9px; overflow:hidden;
+    background:var(--brand-surface); border:0; border-radius:0;
+    box-shadow:none; overflow:hidden;
   }
   .app-shell .dthl-header .newsroom-mobile-nav-wrap .newsroom-mobile-rail {
     width:100%; padding-inline:3px; gap:0;
