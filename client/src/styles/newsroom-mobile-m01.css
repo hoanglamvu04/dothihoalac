@@ -102,10 +102,12 @@
   .app-shell .newsroom-home .editorial-main-section>.editorial-section-heading {
     display:flex; align-items:center; margin:0 0 10px; padding:0; min-height:34px;
   }
-  .app-shell .newsroom-home .editorial-main-section>.editorial-section-heading h2 {
+  /* M01.11: consistent restrained section headings on mobile home. */
+  .app-shell .newsroom-home :is(.editorial-section-heading,.editorial-commune__head,.editorial-timeline__heading,.nr-home-popular .nr-rail-section header) h2 {
     display:flex; align-items:center; gap:8px; letter-spacing:0;
+    font-size:var(--editorial-section); line-height:1.3; font-weight:750; color:var(--brand-text);
   }
-  .app-shell .newsroom-home .editorial-main-section>.editorial-section-heading h2::before {
+  .app-shell .newsroom-home :is(.editorial-section-heading,.editorial-commune__head,.editorial-timeline__heading,.nr-home-popular .nr-rail-section header) h2::before {
     content:''; width:3px; height:17px; flex:none; background:var(--brand-accent);
   }
   .app-shell .newsroom-home .editorial-main-section .editorial-section-links a { min-height:34px; }
@@ -145,11 +147,17 @@
     grid-column:1; grid-row:1; gap:5px; min-width:0;
   }
   .app-shell .newsroom-home .editorial-secondary>.editorial-story .editorial-story__body>p { display:none; }
-  .app-shell .newsroom-home .editorial-secondary .editorial-image .home-media-fallback { gap:3px; padding:4px; }
-  .app-shell .newsroom-home .editorial-secondary .home-media-fallback__icon { width:23px; height:23px; flex:none; }
-  .app-shell .newsroom-home .editorial-secondary .home-media-fallback__caption { gap:0; }
-  .app-shell .newsroom-home .editorial-secondary .home-media-fallback__caption strong { display:none; }
-  .app-shell .newsroom-home .editorial-secondary .home-media-fallback__caption small { font-size:10px; line-height:1.2; }
+  /* Missing or failed images are text-only on mobile home; no reserved image column.
+     Keep the fallback renderer for desktop and other routes. */
+  .app-shell .newsroom-home .editorial-story > .editorial-image:has(> .home-media-fallback),
+  .app-shell .newsroom-home .nr-home-popular .nr-rail-story > a:has(.home-media-fallback) { display:none; }
+  .app-shell .newsroom-home .editorial-secondary>.editorial-story:has(> .editorial-image > .home-media-fallback) {
+    grid-template-columns:minmax(0,1fr); gap:0;
+  }
+  .app-shell .newsroom-home .editorial-secondary>.editorial-story:has(> .editorial-image > .home-media-fallback)>.editorial-story__body { grid-column:1/-1; }
+  .app-shell .newsroom-home .editorial-secondary>.editorial-story { align-items:start; }
+  .app-shell .newsroom-home .editorial-secondary>.editorial-story:last-child { border-bottom:0; margin-bottom:0; }
+  .app-shell .newsroom-home .editorial-top-grid>.editorial-story--lead .editorial-story__body>p { color:var(--brand-muted); }
   /* M01.4: identical home heading markup and explicit shared typography.
      Keep WebKit text sizing consistent without restricting browser/pinch zoom. */
   .app-shell :is(.newsroom-home,.nr-results) :is(.editorial-story__body,.nr-story-copy) > .newsroom-card-title,
@@ -169,11 +177,30 @@
   .app-shell .newsroom-home .editorial-top-grid>.editorial-story--lead .editorial-story__body>p { -webkit-line-clamp:2; }
   .app-shell .newsroom-home .editorial-meta,.app-shell .nr-results .nr-story-meta { font-size:12px; gap:6px 9px; }
   .app-shell .newsroom-home .editorial-category,.app-shell .nr-results .nr-story-category { font-weight:650; }
-  .app-shell .newsroom-home .editorial-timeline { padding-top:0; border-top:0; }
-  .app-shell .newsroom-home .editorial-timeline__heading { padding:0 0 10px; border-bottom:2px solid var(--brand-primary); }
-  .app-shell .newsroom-home .editorial-timeline li { padding:12px 0; gap:5px; }
-  .app-shell .newsroom-home .editorial-timeline li h3 { font-size:16px; line-height:1.42; }
-  .app-shell .newsroom-home .editorial-topic { margin-top:20px; }
+  /* Three recent stories in a quiet panel; keep actual dates and times. */
+  .app-shell .newsroom-home .editorial-timeline {
+    margin-top:12px; padding:12px; border:0; border-radius:4px;
+    background:var(--brand-surface-2);
+  }
+  .app-shell .newsroom-home .editorial-timeline__heading {
+    justify-content:space-between; gap:8px; padding:0 0 6px; margin:0; border:0;
+  }
+  .app-shell .newsroom-home .editorial-timeline__more { min-height:36px; font-size:13px; white-space:nowrap; }
+  .app-shell .newsroom-home .editorial-timeline li {
+    grid-template-columns:70px minmax(0,1fr); align-items:start;
+    padding:12px 0; gap:10px; border-bottom:1px solid var(--brand-border);
+  }
+  .app-shell .newsroom-home .editorial-timeline li:last-child { border-bottom:0; padding-bottom:4px; }
+  .app-shell .newsroom-home .editorial-timeline li .editorial-meta {
+    font-size:11px; line-height:1.5; font-variant-numeric:tabular-nums; padding-top:3px; min-width:0;
+  }
+  .app-shell .newsroom-home .editorial-timeline li time { white-space:normal; overflow-wrap:anywhere; }
+  .app-shell .newsroom-home .editorial-timeline li :is(h3,.newsroom-card-title__link) {
+    font-family:var(--font-sans); font-size:18px; font-weight:600; line-height:1.38;
+    -webkit-text-size-adjust:100%; text-size-adjust:100%;
+  }
+  .app-shell .newsroom-home .editorial-topic { margin-top:24px; border-top:1px solid var(--brand-border); }
+  .app-shell .newsroom-home .editorial-commune-feeds { margin-top:22px; }
   .app-shell .nr-results .nr-story-row { grid-template-columns:minmax(0,1fr); gap:10px; padding:18px 0; border-radius:0; box-shadow:none; }
   .app-shell .nr-reading-rail .nr-story-media,.app-shell .nr-home-popular .nr-story-media { border-radius:0; }
   .app-shell .editorial-more a { border-radius:0; padding:0 12px; }
@@ -213,4 +240,9 @@
   .app-shell .nr-listing .nr-list-empty .empty-state h3 { font-size:17px !important; line-height:1.4; margin:0 0 6px; }
   .app-shell .nr-listing .nr-list-empty .empty-state p { font-size:14px; line-height:1.5; }
   .app-shell .nr-listing .nr-list-empty .empty-state a { min-height:44px; border-radius:0; }
+}
+
+@media(min-width:761px) {
+  .newsroom-home .editorial-timeline__heading { justify-content:space-between; flex-wrap:wrap; }
+  .newsroom-home .editorial-timeline__heading .editorial-timeline__more { min-height:32px; font-size:12px; }
 }

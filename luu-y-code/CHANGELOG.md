@@ -1,5 +1,11 @@
 # CHANGELOG — Nhật ký code, test và bàn giao
 
+## 2026-12-09 — M01.11 minimal home rhythm
+
+- Mobile home: text-only when thumbnail absent/failed; quiet 3-story latest panel with full date/time, 18px/600 headlines; shared red section markers. Preserve real images, lead+two secondary, carousel behavior, all routes/data. Desktop home also shows three latest stories; full news listing unchanged.
+- Address M01.10 WebKit portrait fixture timeout (main 4ebcbc5 run 48254086911) with dedicated SVG fixture; retain regression coverage, add layout and allocation checks. New CI pending; not deployed.
+
+
 ## 2026-12-09 — M01.10 compact mobile home opening
 
 - Restore a small Tiêu điểm heading, show lead image 16:9 without cropping, two-line lead excerpt; compact secondary rows with right thumbnails and title/meta only. Keep 18px shared title typography, two-line clamp and all existing lower cards, desktop/header/dock, routing and data.

@@ -40,12 +40,13 @@ const story=(id,day,extra={})=>({_id:id,slug:'news-'+id,title:'Tin '+id,contentT
 test('homepage prioritizes a recent CMS feature, then newest; never repeats IDs or slugs across sections',()=>{
   const rows=Array.from({length:14},(_,i)=>story(String(i+1),i+1));
   rows[3].isFeatured=true;
-  const groups=[{key:'planning',items:[rows[13],rows[0],story('different-id',3,{slug:rows[0].slug}),story('topic-1',15)]},{key:'economy',items:[story('topic-1',15),story('topic-2',16)]}];
+  const groups=[{key:'planning',items:[rows[13],rows[8],rows[0],story('different-id',3,{slug:rows[0].slug}),story('topic-1',15)]},{key:'economy',items:[story('topic-1',15),story('topic-2',16)]}];
   const result=allocateNewsroomStories(rows,groups);
   assert.equal(result.lead._id,'4');
   assert.deepEqual(result.secondary.map(item=>item._id),['14','13']);
-  assert.deepEqual(result.timeline.map(item=>item._id),['12','11','10','9','8','7','6','5']);
-  assert.equal(result.sections[0].items.length,2);
+  assert.deepEqual(result.timeline.map(item=>item._id),['12','11','10']);
+  assert.equal(result.sections[0].items.length,3);
+  assert.ok(result.sections[0].items.some(item=>item._id==='9'),'the fourth recent item remains eligible for topical news');
   assert.deepEqual(result.sections[1].items.map(item=>item._id),['topic-2']);
   const all=[result.lead,...result.secondary,...result.timeline,...result.sections.flatMap(group=>group.items)];
   assert.equal(new Set(all.map(item=>item._id)).size,all.length);
