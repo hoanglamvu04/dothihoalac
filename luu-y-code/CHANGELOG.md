@@ -4,7 +4,7 @@
 
 - M01.5/M01.6 #101 CI 3/3 PASS, merged main 858f832.
 - Add fixed nine-commune plan, safe insert-only sync with slug uniqueness gate, protected admin endpoints, explicit confirmation, per-create audit, CMS status grid and read-only/apply CLI. Preserve old area identities and article associations; no demo data or startup writes. Fresh seed fills catalog without overwriting legacy area records.
-- Add planner tests, isolated Mongo RBAC/idempotence/public taxonomy/article filtering acceptance and frontend collision test. CI pending, not deployed.
+- Article area selector prioritizes nine communes in a separate optgroup; guard cross-key/ambiguous active matches in both planner and home feed. Add planner tests, isolated Mongo RBAC/idempotence/public taxonomy/article filtering acceptance and frontend collision tests. CI pending, not deployed.
 
 
 ## 2026-12-08 — M01.6 commune feeds and rolling prefetch

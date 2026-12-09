@@ -123,3 +123,10 @@ test('commune feeds distinguish same-name legacy geography from newly configured
   assert.equal(result[1].slug,'xa-hoa-lac');
   assert.equal(result[4].slug,'xa-thach-that');
 });
+
+test('ambiguous active commune or cross-key name/slug never gets selected for a feed',()=>{
+  const both=newsroomCommuneAreas([{name:'Yên Xuân',slug:'hoa-lac',areaType:'commune'}]);
+  assert.equal(both[0].slug,null);assert.equal(both[1].slug,null);
+  const duplicate=newsroomCommuneAreas([{name:'Yên Xuân',slug:'yen-xuan',areaType:'commune'},{name:'Xã Yên Xuân',slug:'xa-yen-xuan',areaType:'commune'}]);
+  assert.equal(duplicate[0].slug,null);
+});

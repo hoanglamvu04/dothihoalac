@@ -66,6 +66,7 @@ jobs:
           src/components/content/NewsContextRail.jsx
           src/components/content/NewsroomContextRail.jsx
           src/components/content/NewsroomAreaCarousel.jsx
+          src/components/forms/TaxonomyFields.jsx
           src/components/layout/NewsroomAccountLayout.jsx
           src/components/layout/PrimaryNavigation.jsx
           src/pages/account/NewsroomAccountOverview.jsx

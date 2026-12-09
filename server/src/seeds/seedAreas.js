@@ -64,6 +64,9 @@ export async function seedAreas() {
       { upsert: true, new: true, runValidators: true, setDefaultsOnInsert: true, timestamps:false },
     );
   }
-  await ensureNewsroomCommunes();
+  const catalog=await ensureNewsroomCommunes();
+  for(const entry of catalog.items.filter(item=>item.status==='ready')){
+    if(!items[entry.area.slug])items[entry.area.slug]=await Area.findById(entry.area.id);
+  }
   return items;
 }

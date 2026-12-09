@@ -30,3 +30,11 @@ test('inactive, hidden hierarchy, duplicates, occupied slugs and cycles are bloc
   assert.equal(result.blocked,5);assert.equal(result.missing,4);
   assert.ok(result.items.slice(0,5).every(x=>x.proposedSlug===null));
 });
+
+test('one malformed area cannot silently satisfy two distinct communes',()=>{
+  const result=planNewsroomCommunes([area('1','Yên Xuân','hoa-lac')]);
+  assert.equal(result.items[0].status,'conflict');
+  assert.equal(result.items[1].status,'conflict');
+  assert.equal(result.ready,0);
+  assert.equal(result.missing,7);
+});

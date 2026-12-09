@@ -36,7 +36,8 @@ export function planNewsroomCommunes(items=[]){
     if(communes.length===1){
       const area=communes[0];
       const validSlug=typeof area.slug==='string'&&/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(area.slug);
-      return {...entry,area:describe(area),status:!validSlug?'conflict':area.isActive!==true?'inactive':!effective(area,byId)?'hidden':'ready'};
+      const crossKey=NEWSROOM_COMMUNES.some(other=>other.key!==key&&(normalized(area.name)===other.key||normalized(area.slug)===other.key));
+      return {...entry,area:describe(area),status:!validSlug||crossKey?'conflict':area.isActive!==true?'inactive':!effective(area,byId)?'hidden':'ready'};
     }
     const slug=[key,'xa-'+key].find(candidate=>!occupied.has(candidate));
     if(!slug)return {...entry,status:'conflict'};
