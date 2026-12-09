@@ -1,5 +1,11 @@
 # CHANGELOG — Nhật ký code, test và bàn giao
 
+## 2026-12-09 — M01.12 latest metadata
+
+- Mobile latest panel: move date/time below full-width headline, 12px muted text, 4px gap and 10px row padding. Keep three items, 18px/600 title clamp, existing section background, separators, desktop visual order and all lower feeds.
+- Browser regression asserts full-width title and metadata below. M01.11 main ca1a446 CI 3/3 PASS; new CI pending. No VPS deployment.
+
+
 ## 2026-12-09 — M01.11 minimal home rhythm
 
 - Mobile home: text-only when thumbnail absent/failed; quiet 3-story latest panel with full date/time, 18px/600 headlines; shared red section markers. Preserve real images, lead+two secondary, carousel behavior, all routes/data. Desktop home also shows three latest stories; full news listing unchanged.

@@ -6,6 +6,12 @@
 **Mốc CI PR gần nhất đã xác minh:** F01 [45535284175](https://github.com/hoanglamvu04/dothihoalac/actions/runs/45535284175) PASS; F07 [45535697220](https://github.com/hoanglamvu04/dothihoalac/actions/runs/45535697220) PASS. CI push `main` commit merge #82 **PASS toàn bộ**: [ứng dụng run 45535845423](https://github.com/hoanglamvu04/dothihoalac/actions/runs/45535845423) (server/client/MongoDB), [frontend 45535845436](https://github.com/hoanglamvu04/dothihoalac/actions/runs/45535845436), [Code Notes Gate 45535845546](https://github.com/hoanglamvu04/dothihoalac/actions/runs/45535845546).
 **Trạng thái tổng thể:** F01/F07/F08 `CODE_MERGED` + `CI_PASS`; OPS01 `CODE_MERGED` + `CI_PASS` trên GitHub, **VPS_NOT_RUN**; **STAGING_CHƯA_NGHIỆM_THU**; **PRODUCTION_CHƯA_TRIỂN_KHAI_BẢN_MỚI**.
 
+## DTHL-NW-M01.12 — Thu gọn ngày giờ Tin mới nhất (09/12/2026)
+
+- Phản hồi ảnh iPhone: cột ngày giờ bên trái gây khoảng trắng, làm tiêu đề quá hẹp. Mobile home timeline now uses one full-width column, headline first (18px/600, two-line clamp), muted 12px real date/time immediately below, 4px gap, 10px row padding. Retain three stories, subtle panel, dividers, headings, full-list link and carousel. Desktop retains previous visual order; no data/API changes.
+- Update Chromium/WebKit geometry acceptance: title full width, metadata aligned underneath, actual date preserved; retain all existing checks. CODE_DONE / CI_PENDING; production not deployed.
+- M01.11 PR #106 merged main `ca1a446`, main push CI 3/3 PASS: application 48256904419, frontend 48256904416, notes 48256904438. Owner screenshot confirms mobile deployment of that layout.
+
 ## DTHL-NW-M01.11 — Giảm rối trang chủ / nhịp biên tập tối giản (09/12/2026)
 
 - Chủ dự án duyệt sau khi xem M01.10 trên iPhone. Mobile home: one lead + two secondary; absent/failed images become full-width text-only cards including local/topic/popular cards. Real images and uncropped lead remain. Three actual latest headlines (also on desktop home; full news route unchanged), date/time beside title at 18px/600, quiet surface-2 panel, heading link, no clock or heavy green rule. One subtle red section marker across mobile home. Preserve thin separators, nine-commune order, two rows, rolling prefetch, data/routes. Desktop grid unchanged.

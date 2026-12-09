@@ -40,7 +40,8 @@
 | DTHL-NW-M01.8 | Đưa tin 9 xã lên trên các chuyên mục | CODE_MERGED / CI_PASS (36af58c) | Commune block immediately after featured/latest; unchanged lazy pagination; browser order regression |
 | DTHL-NW-M01.9 | Dòng kẻ giữa thẻ tin | CODE_MERGED / PR_CI_PASS (d7ed7a3) | One full-width subtle rule between commune card wrappers, 16px spacing, no trailing/double borders, shared mobile border token; browser geometry checks |
 | DTHL-NW-M01.10 | Làm gọn màn hình đầu mobile | CODE_MERGED / CI_FAIL (4ebcbc5; WebKit fixture addressed in M01.11) | Section heading, uncropped 16:9 lead, compact secondary rows, retain all other surfaces; Chromium/WebKit geometry acceptance |
-| DTHL-NW-M01.11 | Nhịp trang chủ tối giản | CODE_DONE / CI_PENDING | Three latest stories, mobile text-only missing images, muted panel, unified section markers, preserve carousel, address portrait fixture |
+| DTHL-NW-M01.11 | Nhịp trang chủ tối giản | CODE_MERGED / CI_PASS (ca1a446) | Three latest stories, mobile text-only missing images, muted panel, unified section markers, preserve carousel, address portrait fixture |
+| DTHL-NW-M01.12 | Ngày giờ Tin mới nhất | CODE_DONE / CI_PENDING | Mobile full-width headline, muted date below; desktop visual order preserved; geometry acceptance |
 | DTHL-NW-M02 | Desktop editorial polish | TODO | Chỉ thực hiện sau khi chủ dự án duyệt mobile trên thiết bị thật; không đổi backend hay đưa lại dịch vụ |
 
 **Thứ tự bắt buộc:** NW00 → NW01 → NW02/NW03 → NW04–NW08 → NW09–NW12 → NW13. Có thể gộp NW02–03 sau gate NW01; không xây lại module legacy. NW01–03 là ưu tiên gần nhất. Phạm vi admin/SEO được bảo vệ từ đầu, cải tiến sâu sau khi public surface ổn định.
