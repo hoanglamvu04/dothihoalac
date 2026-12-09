@@ -8,7 +8,7 @@
 
 ## Quy ước tích hợp main — chủ dự án xác nhận 08/12/2026
 
-Mọi bản sửa/nâng cấp đã hoàn thành của Đô Thị Hòa Lạc phải được tích hợp vào `main` trong phạm vi công việc, không để PR hoàn thành treo chỉ vì chưa có yêu cầu merge riêng. Kiểm tra CI trên đúng HEAD, xử lý xung đột hoặc lỗi nếu có, sau đó merge và báo SHA, CI thực tế, lệnh cập nhật VPS. Nếu thiếu quyền hoặc gate bắt buộc chưa đạt, ghi rõ blocker thay vì tuyên bố đã merge. Merge main không đồng nghĩa triển khai VPS; không tự deploy production khi chỉ được yêu cầu sửa code.
+Mọi bản sửa/nâng cấp đã hoàn thành của Đô Thị Hòa Lạc phải được tích hợp vào `main` trong phạm vi công việc, không để PR hoàn thành treo chỉ vì chưa có yêu cầu merge riêng. Kiểm tra CI trên đúng HEAD, xử lý xung đột hoặc lỗi nếu có, sau đó merge và báo SHA, CI thực tế, lệnh cập nhật VPS. **Cập nhật theo chủ dự án ngày 09/12/2026:** với chỉnh sửa nhỏ, ít rủi ro về CSS, cỡ chữ, khoảng cách và trình bày giao diện, được merge main ngay khi hoàn thành code, không cần chờ toàn bộ CI kết thúc nếu không có lỗi đã biết và không vi phạm gate bắt buộc. Giữ CI và mọi kiểm thử hiện có, ghi rõ trạng thái thực tế; khi có lỗi phải xử lý, không bỏ test. Thay đổi nghiệp vụ, API/backend, DB, xác thực/bảo mật, hạ tầng và release vẫn theo cổng kiểm tra đầy đủ. Nếu thiếu quyền hoặc gate bắt buộc chưa đạt, ghi rõ blocker thay vì tuyên bố đã merge. Merge main không đồng nghĩa triển khai VPS; không tự deploy production khi chỉ được yêu cầu sửa code.
 
 ## 1. Ngữ cảnh dự án
 

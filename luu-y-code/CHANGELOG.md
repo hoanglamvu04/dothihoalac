@@ -3,7 +3,7 @@
 ## 2026-12-09 — M01.9 story dividers
 
 - Commune carousel uses one full-width 1px rule between adjacent item wrappers, no duplicate/trailing article borders, 16px before/after. Existing mobile home story rules use the same subtle stronger brand border. No layout redesign, API/DB or VPS deployment.
-- Add computed-style and geometry acceptance for mobile/desktop Chromium and WebKit; preserve rolling buffer tests. M01.8 main 36af58c CI 3/3 PASS; M01.9 CI pending.
+- Add computed-style and geometry acceptance for mobile/desktop Chromium and WebKit; preserve rolling buffer tests. M01.8 main 36af58c CI 3/3 PASS; M01.9 #104 merged main d7ed7a3 with 2/3 workflows PASS at merge, application pending. Owner authorizes immediate main integration for small presentation-only changes without disabling CI; substantive changes retain full gates. Recorded in HANDOFF.
 
 
 ## 2026-12-09 — M01.8 prioritize commune feeds on home

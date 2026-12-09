@@ -9,7 +9,7 @@
 ## DTHL-NW-M01.9 — Đường phân cách thẻ tin (09/12/2026)
 
 - Chủ dự án muốn có đường kẻ giữa hai tin trong cụm xã như ảnh iPhone. Existing article-level divider is vulnerable to shared CSS and the nested last-child selector matches every wrapped article. Move the divider to adjacent explicit carousel item wrappers, using existing --brand-border-strong, 1px, 16px spacing on each side; remove trailing/double article borders. Strengthen existing mobile homepage card separators with the same brand token. Keep card content, image ratios, typography, page order and lazy/swipe behavior.
-- Browser acceptance checks actual computed wrapper border, full width, spacing and absence of trailing/double lines in Chromium mobile/desktop and WebKit iPhone 13; existing pagination and six viewport checks retained. CODE_DONE / CI_PENDING; actual iPhone appearance not yet verified. No BE/DB/Nginx changes.
+- Browser acceptance checks actual computed wrapper border, full width, spacing and absence of trailing/double lines in Chromium mobile/desktop and WebKit iPhone 13; existing pagination and six viewport checks retained. PR #104 merged main `d7ed7a3` per owner authorization for small UI changes without waiting for CI; at merge frontend and Code Notes PASS, application CI still running. Actual iPhone appearance not yet verified. No BE/DB/Nginx changes.
 - Previous M01.8 #103 merged main `36af58c`; main push CI [application](https://github.com/hoanglamvu04/dothihoalac/actions/runs/48221203026), [frontend](https://github.com/hoanglamvu04/dothihoalac/actions/runs/48221203040), [notes](https://github.com/hoanglamvu04/dothihoalac/actions/runs/48221202998) all PASS.
 
 ## DTHL-NW-M01.8 — Ưu tiên tin 9 xã trên trang chủ (09/12/2026)
