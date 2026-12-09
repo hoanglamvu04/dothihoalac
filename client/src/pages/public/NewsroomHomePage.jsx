@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Clock3, Newspaper, RefreshCw } from 'lucide-react';
+import { ArrowRight, Newspaper, RefreshCw } from 'lucide-react';
 import Seo from '../../components/common/Seo';
 import ContentImage from '../../components/content/ContentImage';
 import HomeMediaFallback from '../../components/content/HomeMediaFallback';
@@ -133,12 +133,11 @@ export default function NewsroomHomePage() {
             <StoryCard item={stories.lead} lead summary/>
             {stories.secondary.length>0?<div className="editorial-secondary">{stories.secondary.map(item=><StoryCard key={articleKey(item)} item={item} compact summary/>)}</div>:null}
             <aside className="editorial-timeline" aria-label="Tin mới nhất">
-              <div className="editorial-timeline__heading"><Clock3 aria-hidden="true" size={18}/><h2>Tin mới nhất</h2></div>
+              <div className="editorial-timeline__heading"><h2>Tin mới nhất</h2><Link className="editorial-timeline__more" to="/tin-tuc">Xem tất cả <ArrowRight size={14} aria-hidden="true"/></Link></div>
               {stories.timeline.length?<ol>{stories.timeline.map(item=><li key={articleKey(item)}>
                 <ArticleMeta item={item} category={false}/>
                 <h3><Link className="newsroom-card-title__link" to={articleHref(item)}>{item.title}</Link></h3>
               </li>)}</ol>:<p className="editorial-muted">Các tin mới hiện có đã được hiển thị ở phần tiêu điểm.</p>}
-              <Link className="editorial-timeline__more" to="/tin-tuc">Xem dòng tin <ArrowRight size={15} aria-hidden="true"/></Link>
             </aside>
           </div>}
       </section>

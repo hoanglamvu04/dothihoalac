@@ -113,7 +113,8 @@ export function allocateNewsroomStories(latestRows, groups = []) {
   // Never present an old or fabricated featured story as today's newest.
   const lead=take([...latest.filter(item=>item.isFeatured===true),...latest],1)[0] || null;
   const secondary=take(latest,2);
-  const timeline=take(latest,8);
+  // M01.11: three recent headlines on the homepage; full news list unchanged.
+  const timeline=take(latest,3);
   const sections=groups.map(group=>({...group,items:take([...(group.items||[])].sort(newestFirst),4)}));
   return {lead,secondary,timeline,sections};
 }

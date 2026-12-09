@@ -24,12 +24,13 @@ const profile={slug:'nw13-project',name:'Hồ sơ thử nghiệm',summary:'Dữ 
 const detail={...rows[0],article:{presentation:{format:'longform'},sourceNote:'Nguồn kiểm thử',sourceUrl:'https://example.org/source'},body:{bodyHtml:'<h2>Phần thứ nhất</h2><p>Nội dung kiểm thử và <a href="/nha-dat/old">liên kết cũ</a>.</p><h3>Phần thứ hai</h3><p>Phần đọc tiếp.</p>',readingTime:2},editorialRecords:[{kind:'correction',text:'Thông báo đính chính thử nghiệm',reviewedAt:new Date().toISOString()}]};
 const json=(route,data,meta,status=200)=>route.fulfill({status,json:{success:status===200,data,...(meta?{meta}:{})}});
 const meta=(total,limit=100,page=1)=>({page,limit,total,totalPages:Math.max(1,Math.ceil(total/limit))});
-async function mock(context,archivedCalls,hasMedia=false,areaCalls=null){
+async function mock(context,archivedCalls,hasMedia=false,areaCalls=null,portraitLead=false){
   await context.route('**/*',async route=>{
     const url=new URL(route.request().url());
     if(url.origin!==origin)return route.abort();
     const p=url.pathname;
     if(p==='/fixture-broken.webp')return route.fulfill({status:404,body:''});
+    if(p==='/fixture-portrait.svg')return route.fulfill({status:200,contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="600" height="900"><rect width="600" height="900" fill="#285740"/></svg>'});
     if(p==='/fixture-image.svg')return route.fulfill({status:200,contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="900" height="600"><rect width="900" height="600" fill="#285740"/></svg>'});
     if(!p.startsWith('/api/v1/'))return route.continue();
     const endpoint=p.slice('/api/v1'.length);
@@ -43,7 +44,8 @@ async function mock(context,archivedCalls,hasMedia=false,areaCalls=null){
       const categorySlug=url.searchParams.get('category');
       const areaSlug=url.searchParams.get('area');
       if(areaCalls&&areaSlug)areaCalls.push({area:areaSlug,page,limit,snapshot:url.searchParams.get('publishedTo')});
-      const source=areaCalls&&areaSlug==='xa-yen-xuan'?rows.map(row=>({...row,primaryAreaId:communeFixtures[0]})):rows;
+      const areaSource=areaCalls&&areaSlug==='xa-yen-xuan'?rows.map(row=>({...row,primaryAreaId:communeFixtures[0]})):rows;
+      const source=portraitLead?areaSource.map((row,i)=>i===0?{...row,thumbnailMediaId:{url:origin+'/fixture-portrait.svg',width:600,height:900}}:row):areaSource;
       const matches=source.filter(row=>(!areaSlug||row.primaryAreaId.slug===areaSlug)&&(!categorySlug||row.primaryCategoryId.slug===categorySlug)&&(!q||row.title.toLowerCase().includes(q.toLowerCase())));
       return json(route,matches.slice((page-1)*limit,page*limit),meta(matches.length,limit,page));
     }
@@ -122,33 +124,50 @@ async function checkCommuneDividers(page,selector){
   assert.ok(metrics.before>=15&&metrics.after>=16,'breathing room around divider: '+JSON.stringify(metrics));
   assert.ok(Math.abs(metrics.ruleWidth-metrics.cardWidth)<1,'divider spans full card width');
 }
-// M01.10 intentionally changes the opening card geometry, not shared text size.
+// M01.11: real images keep their layout; absent or failed images reserve no space.
 async function checkMobileOpening(page){
   await visible(page,'.editorial-main-section>.editorial-section-heading');
   assert.equal(await page.locator('.editorial-main-section>.editorial-section-heading h2').textContent(),'Tiêu điểm');
   const cards=await page.locator('.editorial-top-grid .editorial-story').evaluateAll(nodes=>nodes.map(node=>{
     const image=node.querySelector('.editorial-image'),box=image.getBoundingClientRect(),body=node.querySelector('.editorial-story__body'),copy=body.getBoundingClientRect(),card=node.getBoundingClientRect();
     const summary=body.querySelector('p');
-    return {lead:node.classList.contains('editorial-story--lead'),width:box.width,height:box.height,radius:getComputedStyle(image).borderRadius,cardWidth:card.width,
-      cardHeight:card.height,headingFirst:body.firstElementChild.matches('h3.newsroom-card-title'),bodyRight:copy.right,imageLeft:box.left,
-      summaryDisplay:summary?getComputedStyle(summary).display:null,summaryClamp:summary?getComputedStyle(summary).getPropertyValue('-webkit-line-clamp'):null};
+    return {lead:node.classList.contains('editorial-story--lead'),fallback:!!image.querySelector('.home-media-fallback'),imageDisplay:getComputedStyle(image).display,width:box.width,height:box.height,radius:getComputedStyle(image).borderRadius,cardWidth:card.width,copyWidth:copy.width,headingFirst:body.firstElementChild.matches('h3.newsroom-card-title'),bodyRight:copy.right,imageLeft:box.left,summaryDisplay:summary?getComputedStyle(summary).display:null,summaryClamp:summary?getComputedStyle(summary).getPropertyValue('-webkit-line-clamp'):null};
   }));
-  assert.ok(cards.length>=2);
+  assert.equal(cards.length,3,'one feature plus two secondary stories');
   assert.equal(cards.filter(card=>card.lead).length,1);
+  assert.ok(cards.some(card=>!card.lead&&card.fallback),'missing thumbnail fixture present');
+  assert.ok(cards.some(card=>!card.lead&&!card.fallback),'real thumbnail fixture present');
   for(const card of cards){
-    assert.equal(card.radius,'0px');
-    assert.equal(card.headingFirst,true);
-    if(card.lead){
+    assert.equal(card.radius,'0px');assert.equal(card.headingFirst,true);
+    if(card.fallback){
+      assert.equal(card.imageDisplay,'none','missing/failed image not rendered');
+      assert.equal(card.width,0);
+      assert.ok(Math.abs(card.copyWidth-card.cardWidth)<2,'text-only story uses full width');
+    }else if(card.lead){
       assert.ok(Math.abs(card.width-card.cardWidth)<2,'lead remains full width');
-      assert.ok(Math.abs(card.width/card.height-16/9)<0.04,'compact 16:9 lead image');
-      assert.equal(card.summaryClamp,'2','lead excerpt limited to two lines');
+      assert.ok(Math.abs(card.width/card.height-16/9)<0.04,'16:9 lead');
     }else{
-      assert.ok(Math.abs(card.width/card.cardWidth-.29)<0.02,'compact secondary thumbnail');
-      assert.ok(Math.abs(card.width/card.height-4/3)<0.04,'4:3 secondary image');
-      assert.ok(card.bodyRight<=card.imageLeft-10,'thumbnail to right with clear gap');
-      assert.equal(card.summaryDisplay,'none','compact row uses title and metadata only');
+      assert.ok(Math.abs(card.width/card.cardWidth-.29)<0.02,'compact thumbnail');
+      assert.ok(Math.abs(card.width/card.height-4/3)<0.04,'4:3 thumbnail');
+      assert.ok(card.bodyRight<=card.imageLeft-10,'thumbnail right of copy');
     }
+    if(card.lead)assert.equal(card.summaryClamp,'2');
+    else assert.equal(card.summaryDisplay,'none');
   }
+  const timeline=page.locator('.editorial-timeline');
+  assert.equal(await timeline.locator('li').count(),3,'three recent stories');
+  assert.equal(await timeline.getByRole('link',{name:'Xem tất cả',exact:true}).getAttribute('href'),'/tin-tuc');
+  const panel=await timeline.evaluate(node=>{
+    const heading=node.querySelector('h2'),header=node.querySelector('.editorial-timeline__heading'),first=node.querySelector('li'),last=node.querySelector('li:last-child');
+    const title=first.querySelector('h3 a'),time=first.querySelector('time'),t=time.getBoundingClientRect(),h=title.getBoundingClientRect(),s=getComputedStyle(title);
+    return {background:getComputedStyle(node).backgroundColor,headerBorder:getComputedStyle(header).borderBottomWidth,marker:getComputedStyle(heading,'::before').width,icons:header.querySelectorAll('svg').length,weight:s.fontWeight,size:s.fontSize,clamp:s.getPropertyValue('-webkit-line-clamp'),separated:t.right<h.left,realDate:time.dateTime,lastBorder:getComputedStyle(last).borderBottomWidth};
+  });
+  assert.notEqual(panel.background,'rgba(0, 0, 0, 0)');assert.equal(panel.headerBorder,'0px');assert.equal(panel.marker,'3px');
+  assert.equal(panel.icons,1,'only link arrow');assert.equal(panel.weight,'600');assert.equal(panel.size,'18px');assert.equal(panel.clamp,'2');
+  assert.equal(panel.separated,true);assert.ok(Number.isFinite(Date.parse(panel.realDate)));assert.equal(panel.lastBorder,'0px');
+  const markers=await page.locator('.editorial-commune__head h2,.editorial-topic .editorial-section-heading h2').evaluateAll(nodes=>nodes.map(node=>getComputedStyle(node,'::before').width));
+  assert.ok(markers.every(width=>width==='3px'),'consistent section markers');
+  await checkHeadlineClamp(page,'.editorial-timeline .newsroom-card-title__link');
 }
 async function robots(page,value){await page.waitForFunction(expected=>document.querySelector('meta[name="robots"]')?.content.includes(expected),value);}
 test('NW13 production-build Chromium smoke (6 widths) and WebKit phone typography, isolated fixture API', {timeout:300000}, async t=>{
@@ -182,7 +201,8 @@ test('NW13 production-build Chromium smoke (6 widths) and WebKit phone typograph
       try{
         await page.goto(origin+'/',{waitUntil:'domcontentloaded'});
         await visible(page,'.editorial-story--lead h3');
-        await visible(page,'.editorial-story--lead .home-media-fallback');
+        await page.locator('.editorial-story--lead .home-media-fallback').waitFor({state:'attached'});
+        assert.equal(await page.locator('.editorial-story--lead .home-media-fallback').isVisible(),width>760,'desktop fallback remains visible, mobile text-only');
         await checkPage(page,'home '+width);
         await checkHeadlineClamp(page,'.editorial-top-grid .newsroom-card-title__link');
         const dock=page.getByRole('navigation',{name:'Điều hướng nhanh Đô Thị Hòa Lạc'});
@@ -353,10 +373,11 @@ test('NW13 production-build Chromium smoke (6 widths) and WebKit phone typograph
     });
   }
   await t.test('M01.6 commune carousel: lazy area fetch and rolling five-column buffer',async()=>{
-    const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce',serviceWorkers:'block'});
+    // Keep first commune outside the 240px preload margin with a short viewport and real lead image.
+    const context=await browser.newContext({viewport:{width:390,height:400},isMobile:true,hasTouch:true,reducedMotion:'reduce',serviceWorkers:'block'});
     const areaCalls=[];
     try{
-      await mock(context,[],true,areaCalls);
+      await mock(context,[],true,areaCalls,true);
       const page=await context.newPage();
       await page.goto(origin+'/',{waitUntil:'domcontentloaded'});
       const sections=page.locator('.editorial-commune');
@@ -372,7 +393,8 @@ test('NW13 production-build Chromium smoke (6 widths) and WebKit phone typograph
       assert.equal(order.immediatelyAfterLead,true,'commune feeds immediately follow featured/latest news');
       assert.ok(order.topicCount>0,'fixture includes topical news');
       assert.equal(order.topicsBelow,true,'all topical sections follow commune feeds');
-      assert.equal(areaCalls.length,0,'no commune request on first screen');
+      assert.ok(await sections.first().evaluate(node=>node.getBoundingClientRect().top>innerHeight+240),'first commune starts outside the preload margin');
+      assert.equal(areaCalls.length,0,'no commune request outside the preload margin');
       const section=page.locator('[data-area="yen-xuan"]');
       await section.locator('h2').scrollIntoViewIfNeeded();
       await section.locator('.editorial-commune__column').nth(4).waitFor({state:'attached'});
@@ -419,10 +441,8 @@ test('NW13 production-build Chromium smoke (6 widths) and WebKit phone typograph
     try{
       const context=await safari.newContext({...devices['iPhone 13'],reducedMotion:'reduce',serviceWorkers:'block'});
       try{
-        await mock(context,[],true);
-        // Use a real portrait notice on WebKit; Chromium still tests the broken
-        // lead fallback at every width. Verify the new no-crop lead image.
-        await context.route(origin+'/fixture-broken.webp',route=>route.fulfill({status:200,contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="600" height="900"><rect width="600" height="900" fill="#285740"/></svg>'}));
+        // Dedicated portrait URL in the single mock handler, not an SVG override of a .webp failure.
+        await mock(context,[],true,null,true);
         const page=await context.newPage();
         await page.goto(origin+'/',{waitUntil:'domcontentloaded'});
         await visible(page,'.editorial-story--lead .newsroom-card-title__link');
@@ -464,7 +484,7 @@ test('NW13 production-build Chromium smoke (6 widths) and WebKit phone typograph
         assert.equal(await page.locator('.newsroom-home h1').count(),1);
         await checkPage(page,'WebKit home');
         await checkMobileOpening(page);
-        await page.waitForFunction(()=>document.querySelector('.editorial-story--lead img.content-image')?.naturalHeight===900);
+        await page.waitForFunction(()=>{const image=document.querySelector('.editorial-story--lead img.content-image');return image?.complete&&image.naturalWidth>0&&image.naturalHeight>image.naturalWidth;});
         assert.equal(await page.locator('.editorial-story--lead img.content-image').evaluate(node=>getComputedStyle(node).objectFit),'contain','lead notice never cropped');
         await checkHeadlineClamp(page,'.editorial-top-grid .newsroom-card-title__link');
         await page.locator('[data-area="hoa-lac"] h2').scrollIntoViewIfNeeded();
