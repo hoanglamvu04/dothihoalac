@@ -6,6 +6,12 @@
 **Mốc CI PR gần nhất đã xác minh:** F01 [45535284175](https://github.com/hoanglamvu04/dothihoalac/actions/runs/45535284175) PASS; F07 [45535697220](https://github.com/hoanglamvu04/dothihoalac/actions/runs/45535697220) PASS. CI push `main` commit merge #82 **PASS toàn bộ**: [ứng dụng run 45535845423](https://github.com/hoanglamvu04/dothihoalac/actions/runs/45535845423) (server/client/MongoDB), [frontend 45535845436](https://github.com/hoanglamvu04/dothihoalac/actions/runs/45535845436), [Code Notes Gate 45535845546](https://github.com/hoanglamvu04/dothihoalac/actions/runs/45535845546).
 **Trạng thái tổng thể:** F01/F07/F08 `CODE_MERGED` + `CI_PASS`; OPS01 `CODE_MERGED` + `CI_PASS` trên GitHub, **VPS_NOT_RUN**; **STAGING_CHƯA_NGHIỆM_THU**; **PRODUCTION_CHƯA_TRIỂN_KHAI_BẢN_MỚI**.
 
+## DTHL-NW-M01.14 — Bỏ viền thanh chuyên mục (09/12/2026)
+
+- Chủ dự án yêu cầu bỏ khung ngoài bo góc của thanh PA3 sau khi xem trên điện thoại. Mobile category wrapper: border/radius/shadow 0; preserve 14px page margins, typography, touch targets, single green active underline, horizontal scroll and all routes. No other header/content/desktop/backend changes.
+- Update existing Chromium/WebKit regression to assert all four outer borders and shadow absent, keep all active indicator and navigation checks. CODE_DONE / CI_PENDING; no VPS deployment.
+- M01.13 PR #108 merged main `25c70e4`, main push CI 3/3 PASS: application 48263891736, frontend 48263891723, notes 48263891717.
+
 ## DTHL-NW-M01.13 — Thanh chuyên mục PA3 (09/12/2026)
 
 - Chủ dự án chốt đúng mẫu PA3 trong ảnh tham chiếu: icon Trang chủ còn nguyên, một khung ngoài viền nhạt bo nhẹ, liên kết chữ sans-serif không nền, không đóng khung từng mục, duy nhất một gạch xanh mảnh dưới mục đang chọn. Mobile only: align rail to 14px page margins, 9px outer radius, 14px/500 type, 44px touch targets, 26x2px indicator; scoped override for legacy theme/palette active fill and red inset box-shadow. Preserve current routes, real taxonomy, accessible labels, active state, horizontal scroll, logo, search/menu, dock, all news content and desktop.

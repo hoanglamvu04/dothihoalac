@@ -187,10 +187,12 @@ async function checkMobileCategoryRail(page,activeHref){
     });
     const home=node.querySelector('.newsroom-nav-home');
     return {links,marginLeft:box.left,marginRight:innerWidth-box.right,border:s.borderTopWidth,radius:s.borderTopLeftRadius,
+      outerBorders:[s.borderTopWidth,s.borderRightWidth,s.borderBottomWidth,s.borderLeftWidth],outerShadow:s.boxShadow,
       overflow:getComputedStyle(node).overflowX,homeLabel:home.getAttribute('aria-label'),
       homeTextDisplay:getComputedStyle(home.querySelector('span')).display,homeIcon:home.querySelector('svg')?.getBoundingClientRect().width};
   });
-  assert.equal(metrics.border,'1px');assert.equal(metrics.radius,'9px');
+  assert.equal(metrics.border,'0px','no outer rail border');assert.equal(metrics.radius,'0px');
+  assert.deepEqual(metrics.outerBorders,['0px','0px','0px','0px']);assert.equal(metrics.outerShadow,'none');
   assert.ok(Math.abs(metrics.marginLeft-14)<1&&Math.abs(metrics.marginRight-14)<1,'rail aligned to story margins');
   assert.equal(metrics.overflow,'auto');assert.equal(metrics.homeLabel,'Trang chủ');assert.equal(metrics.homeTextDisplay,'none');assert.equal(metrics.homeIcon,19);
   assert.equal(metrics.links.filter(link=>link.active).length,1,'one current navigation link');
