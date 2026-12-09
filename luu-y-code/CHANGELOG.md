@@ -1,5 +1,12 @@
 # CHANGELOG — Nhật ký code, test và bàn giao
 
+## 2026-12-09 — M01.7 backend commune catalog and CMS
+
+- M01.5/M01.6 #101 CI 3/3 PASS, merged main 858f832.
+- Add fixed nine-commune plan, safe insert-only sync with slug uniqueness gate, protected admin endpoints, explicit confirmation, per-create audit, CMS status grid and read-only/apply CLI. Preserve old area identities and article associations; no demo data or startup writes. Fresh seed fills catalog without overwriting legacy area records.
+- Add planner tests, isolated Mongo RBAC/idempotence/public taxonomy/article filtering acceptance and frontend collision test. CI pending, not deployed.
+
+
 ## 2026-12-08 — M01.6 commune feeds and rolling prefetch
 
 - Nine real-taxonomy commune sections use existing StoryCard, 2 rows / 1 visible column, swipe/arrow pager and area link. Initial fetch 10, rolling 2 per additional column; lazy viewport activation after homepage feeds settle, snapshot filter, dedupe, stop at total, errors/retry. Keep existing homepage sections and article-only public API.

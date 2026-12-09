@@ -18,7 +18,8 @@
     "seed:jobs": "node src/seeds/runJobsOnly.js",
     "seed:projects": "node src/seeds/runProjectsOnly.js",
     "seed:community": "node src/seeds/runCommunityOnly.js",
-    "seed:taxonomy": "node src/seeds/normalizeCategories.js"
+    "seed:taxonomy": "node src/seeds/normalizeCategories.js",
+    "taxonomy:communes": "node scripts/ensure-newsroom-communes.mjs"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",

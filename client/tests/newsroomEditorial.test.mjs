@@ -112,3 +112,14 @@ test('commune feed starts with ten articles, then prefetches exactly two per col
   assert.equal(newsroomAreaNeedsPage(8,14,9),false);
   assert.deepEqual(newsroomAreaColumns([1,2,3,4,5]),[[1,2],[3,4],[5]]);
 });
+
+test('commune feeds distinguish same-name legacy geography from newly configured communes',()=>{
+  const result=newsroomCommuneAreas([
+    {name:'Hòa Lạc',slug:'hoa-lac',areaType:'functional_zone',isActive:true},
+    {name:'Xã Hòa Lạc',slug:'xa-hoa-lac',areaType:'commune',isActive:true},
+    {name:'Thạch Thất',slug:'thach-that',areaType:'district',isActive:true},
+    {name:'Xã Thạch Thất',slug:'xa-thach-that',areaType:'commune',isActive:true},
+  ]);
+  assert.equal(result[1].slug,'xa-hoa-lac');
+  assert.equal(result[4].slug,'xa-thach-that');
+});

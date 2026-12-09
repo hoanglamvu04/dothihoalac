@@ -797,3 +797,14 @@
     justify-content: center;
   }
 }
+
+.taxonomy-commune-catalog{display:grid;gap:12px;padding:16px;border:1px solid #dce8df;border-radius:12px;background:#fff;margin:0 0 16px;min-width:0}
+.taxonomy-commune-catalog header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.taxonomy-commune-catalog h3{margin:0;font-size:17px;line-height:1.4}
+.taxonomy-commune-catalog p{margin:4px 0;color:#59685f;font-size:13px;line-height:1.5}
+.taxonomy-commune-catalog__grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:8px}
+.taxonomy-commune-catalog__item{display:grid;align-content:start;gap:4px;padding:10px;border:1px solid #e1e8e3;border-radius:6px;font-size:13px;overflow-wrap:anywhere}
+.taxonomy-commune-catalog__item span{font-size:12px;color:#875925}
+.taxonomy-commune-catalog__item span[data-state="ready"]{color:#176b40}
+.taxonomy-commune-catalog__item small{color:#59685f;font-size:11px}
+.taxonomy-commune-catalog button:disabled{opacity:.5;cursor:default}
