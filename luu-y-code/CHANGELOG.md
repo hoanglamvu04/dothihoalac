@@ -1,5 +1,11 @@
 # CHANGELOG — Nhật ký code, test và bàn giao
 
+## 2026-12-09 — M01.9 story dividers
+
+- Commune carousel uses one full-width 1px rule between adjacent item wrappers, no duplicate/trailing article borders, 16px before/after. Existing mobile home story rules use the same subtle stronger brand border. No layout redesign, API/DB or VPS deployment.
+- Add computed-style and geometry acceptance for mobile/desktop Chromium and WebKit; preserve rolling buffer tests. M01.8 main 36af58c CI 3/3 PASS; M01.9 CI pending.
+
+
 ## 2026-12-09 — M01.8 prioritize commune feeds on home
 
 - Move entire nine-commune block directly after featured/latest, before topical news; preserve existing cards, ordering and lazy rolling pagination. Add browser section-order assertions; no backend/database or CSS changes.

@@ -6,6 +6,12 @@
 **Mốc CI PR gần nhất đã xác minh:** F01 [45535284175](https://github.com/hoanglamvu04/dothihoalac/actions/runs/45535284175) PASS; F07 [45535697220](https://github.com/hoanglamvu04/dothihoalac/actions/runs/45535697220) PASS. CI push `main` commit merge #82 **PASS toàn bộ**: [ứng dụng run 45535845423](https://github.com/hoanglamvu04/dothihoalac/actions/runs/45535845423) (server/client/MongoDB), [frontend 45535845436](https://github.com/hoanglamvu04/dothihoalac/actions/runs/45535845436), [Code Notes Gate 45535845546](https://github.com/hoanglamvu04/dothihoalac/actions/runs/45535845546).
 **Trạng thái tổng thể:** F01/F07/F08 `CODE_MERGED` + `CI_PASS`; OPS01 `CODE_MERGED` + `CI_PASS` trên GitHub, **VPS_NOT_RUN**; **STAGING_CHƯA_NGHIỆM_THU**; **PRODUCTION_CHƯA_TRIỂN_KHAI_BẢN_MỚI**.
 
+## DTHL-NW-M01.9 — Đường phân cách thẻ tin (09/12/2026)
+
+- Chủ dự án muốn có đường kẻ giữa hai tin trong cụm xã như ảnh iPhone. Existing article-level divider is vulnerable to shared CSS and the nested last-child selector matches every wrapped article. Move the divider to adjacent explicit carousel item wrappers, using existing --brand-border-strong, 1px, 16px spacing on each side; remove trailing/double article borders. Strengthen existing mobile homepage card separators with the same brand token. Keep card content, image ratios, typography, page order and lazy/swipe behavior.
+- Browser acceptance checks actual computed wrapper border, full width, spacing and absence of trailing/double lines in Chromium mobile/desktop and WebKit iPhone 13; existing pagination and six viewport checks retained. CODE_DONE / CI_PENDING; actual iPhone appearance not yet verified. No BE/DB/Nginx changes.
+- Previous M01.8 #103 merged main `36af58c`; main push CI [application](https://github.com/hoanglamvu04/dothihoalac/actions/runs/48221203026), [frontend](https://github.com/hoanglamvu04/dothihoalac/actions/runs/48221203040), [notes](https://github.com/hoanglamvu04/dothihoalac/actions/runs/48221202998) all PASS.
+
 ## DTHL-NW-M01.8 — Ưu tiên tin 9 xã trên trang chủ (09/12/2026)
 
 - Chủ dự án đã xem giao diện cụm xã trên thiết bị thật và yêu cầu đưa toàn bộ tin theo xã lên trên. Chuyển block ngay sau Tiêu điểm và Tin mới nhất, trước các nhóm chuyên mục; giữ thứ tự 9 xã, StoryCard, hai hàng, pagination, lazy load và rolling prefetch. Không sửa backend, DB, CSS hay các route.

@@ -96,6 +96,32 @@ async function checkHeadlineClamp(page,selector){
     assert.equal(r.fullText,true,'full source text remains in the link');
   }
 }
+// A carousel article is nested in its own wrapper; assert the visible line is
+// on the second wrapper, not an article-level border that can be reset.
+async function checkCommuneDividers(page,selector){
+  const section=page.locator(selector);
+  const column=section.locator('.editorial-commune__column').first();
+  await column.locator('.editorial-commune__item').nth(1).waitFor({state:'attached'});
+  const metrics=await column.evaluate(node=>{
+    const [first,second]=node.children;
+    const a=first.querySelector('.editorial-story'),b=second.querySelector('.editorial-story');
+    const style=getComputedStyle(second),firstStyle=getComputedStyle(first);
+    const box=second.getBoundingClientRect(),aBox=a.getBoundingClientRect(),bBox=b.getBoundingClientRect();
+    return {width:style.borderTopWidth,line:style.borderTopStyle,color:style.borderTopColor,
+      firstTop:firstStyle.borderTopWidth,firstBottom:getComputedStyle(a).borderBottomWidth,
+      lastBottom:getComputedStyle(b).borderBottomWidth,wrapperBottom:style.borderBottomWidth,
+      before:box.top-aBox.bottom,after:bBox.top-box.top,ruleWidth:box.width,cardWidth:aBox.width};
+  });
+  assert.equal(metrics.width,'1px','one visible divider between stories');
+  assert.equal(metrics.line,'solid');
+  assert.notEqual(metrics.color,'rgba(0, 0, 0, 0)');
+  assert.equal(metrics.firstTop,'0px','no leading rule on first item');
+  assert.equal(metrics.firstBottom,'0px','no redundant card border');
+  assert.equal(metrics.lastBottom,'0px','no trailing card border');
+  assert.equal(metrics.wrapperBottom,'0px','no trailing wrapper border');
+  assert.ok(metrics.before>=15&&metrics.after>=16,'breathing room around divider: '+JSON.stringify(metrics));
+  assert.ok(Math.abs(metrics.ruleWidth-metrics.cardWidth)<1,'divider spans full card width');
+}
 async function robots(page,value){await page.waitForFunction(expected=>document.querySelector('meta[name="robots"]')?.content.includes(expected),value);}
 test('NW13 production-build Chromium smoke (6 widths) and WebKit phone typography, isolated fixture API', {timeout:300000}, async t=>{
   const server=createServer(async(req,res)=>{
@@ -334,6 +360,7 @@ test('NW13 production-build Chromium smoke (6 widths) and WebKit phone typograph
       await section.locator('.editorial-commune__column').nth(4).waitFor({state:'attached'});
       assert.equal(await section.locator('.editorial-commune__column').count(),5);
       assert.equal(await section.locator('.editorial-story').count(),10);
+      await checkCommuneDividers(page,'[data-area="yen-xuan"]');
       assert.equal(await section.getByRole('link',{name:'Xem tất cả',exact:true}).getAttribute('href'),'/khu-vuc/xa-yen-xuan');
       const track=section.locator('.editorial-commune__track');
       assert.ok(await track.evaluate(node=>Math.abs(node.firstElementChild.getBoundingClientRect().width-node.clientWidth)<1&&node.scrollWidth>node.clientWidth*4),'exactly one column visible');
@@ -356,6 +383,17 @@ test('NW13 production-build Chromium smoke (6 widths) and WebKit phone typograph
       assert.equal(areaCalls.filter(c=>c.area==='xa-yen-xuan').length,3,'going backwards does not refetch');
       await checkPage(page,'commune carousel');
       assert.ok(!areaCalls.some(c=>c.area==='phu-cat'),'far-offscreen areas stay unloaded');
+    }finally{await context.close();}
+  });
+  await t.test('M01.9 desktop commune story divider',async()=>{
+    const context=await browser.newContext({viewport:{width:1440,height:900},reducedMotion:'reduce',serviceWorkers:'block'});
+    try{
+      await mock(context,[],true);
+      const page=await context.newPage();
+      await page.goto(origin+'/',{waitUntil:'domcontentloaded'});
+      await page.locator('[data-area="hoa-lac"] h2').scrollIntoViewIfNeeded();
+      await checkCommuneDividers(page,'[data-area="hoa-lac"]');
+      await checkPage(page,'desktop commune divider');
     }finally{await context.close();}
   });
   await t.test('WebKit iPhone 13: same headline markup, computed styles and glyph metrics',async()=>{
@@ -405,6 +443,8 @@ test('NW13 production-build Chromium smoke (6 widths) and WebKit phone typograph
         assert.equal(await page.locator('.newsroom-home h1').count(),1);
         await checkPage(page,'WebKit home');
         await checkHeadlineClamp(page,'.editorial-top-grid .newsroom-card-title__link');
+        await page.locator('[data-area="hoa-lac"] h2').scrollIntoViewIfNeeded();
+        await checkCommuneDividers(page,'[data-area="hoa-lac"]');
         await page.goto(origin+'/tin-tuc',{waitUntil:'domcontentloaded'});
         await visible(page,'.nr-results .newsroom-card-title__link');
         await checkHeadlineClamp(page,'.nr-results .newsroom-card-title__link');
