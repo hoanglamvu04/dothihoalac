@@ -6,6 +6,12 @@
 **Mốc CI PR gần nhất đã xác minh:** F01 [45535284175](https://github.com/hoanglamvu04/dothihoalac/actions/runs/45535284175) PASS; F07 [45535697220](https://github.com/hoanglamvu04/dothihoalac/actions/runs/45535697220) PASS. CI push `main` commit merge #82 **PASS toàn bộ**: [ứng dụng run 45535845423](https://github.com/hoanglamvu04/dothihoalac/actions/runs/45535845423) (server/client/MongoDB), [frontend 45535845436](https://github.com/hoanglamvu04/dothihoalac/actions/runs/45535845436), [Code Notes Gate 45535845546](https://github.com/hoanglamvu04/dothihoalac/actions/runs/45535845546).
 **Trạng thái tổng thể:** F01/F07/F08 `CODE_MERGED` + `CI_PASS`; OPS01 `CODE_MERGED` + `CI_PASS` trên GitHub, **VPS_NOT_RUN**; **STAGING_CHƯA_NGHIỆM_THU**; **PRODUCTION_CHƯA_TRIỂN_KHAI_BẢN_MỚI**.
 
+## DTHL-NW-M01.13 — Thanh chuyên mục PA3 (09/12/2026)
+
+- Chủ dự án chốt đúng mẫu PA3 trong ảnh tham chiếu: icon Trang chủ còn nguyên, một khung ngoài viền nhạt bo nhẹ, liên kết chữ sans-serif không nền, không đóng khung từng mục, duy nhất một gạch xanh mảnh dưới mục đang chọn. Mobile only: align rail to 14px page margins, 9px outer radius, 14px/500 type, 44px touch targets, 26x2px indicator; scoped override for legacy theme/palette active fill and red inset box-shadow. Preserve current routes, real taxonomy, accessible labels, active state, horizontal scroll, logo, search/menu, dock, all news content and desktop.
+- Add computed-style browser checks for home/category/latest active link, no legacy fills/shadows, size, rail geometry, indicator and home icon in Chromium mobile widths and WebKit. CODE_DONE / CI_PENDING; not deployed or verified on actual iPhone.
+- M01.12 PR #107 merged main `6f9b131`, push CI 3/3 PASS: application 48261095355, frontend 48261095191, notes 48261095060.
+
 ## DTHL-NW-M01.12 — Thu gọn ngày giờ Tin mới nhất (09/12/2026)
 
 - Phản hồi ảnh iPhone: cột ngày giờ bên trái gây khoảng trắng, làm tiêu đề quá hẹp. Mobile home timeline now uses one full-width column, headline first (18px/600, two-line clamp), muted 12px real date/time immediately below, 4px gap, 10px row padding. Retain three stories, subtle panel, dividers, headings, full-list link and carousel. Desktop retains previous visual order; no data/API changes.

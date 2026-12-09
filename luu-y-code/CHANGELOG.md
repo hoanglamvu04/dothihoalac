@@ -1,5 +1,11 @@
 # CHANGELOG — Nhật ký code, test và bàn giao
 
+## 2026-12-09 — M01.13 PA3 mobile category rail
+
+- Implement the approved PA3 reference on the mobile category rail only: original home icon, one thin rounded outer border, unboxed 14px/500 sans-serif links, one 26x2px green active indicator, suppress older palette fill/red shadow. Keep real category routes, horizontal scroll, 44px targets and other header/content unchanged.
+- Add computed style regression in Chromium/WebKit; previous M01.12 main 6f9b131 CI 3/3 PASS. New CI pending, no VPS deployment.
+
+
 ## 2026-12-09 — M01.12 latest metadata
 
 - Mobile latest panel: move date/time below full-width headline, 12px muted text, 4px gap and 10px row padding. Keep three items, 18px/600 title clamp, existing section background, separators, desktop visual order and all lower feeds.

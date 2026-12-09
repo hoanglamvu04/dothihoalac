@@ -55,14 +55,40 @@
   }
   .app-shell .dthl-header .dthl-mobile-menu-button { grid-column:1; grid-row:1; }
   .app-shell .dthl-header .newsroom-mobile-search-link { grid-column:3; grid-row:1; }
-  .app-shell .dthl-header .newsroom-mobile-nav-wrap { background:var(--brand-surface); }
-  .app-shell .dthl-header .newsroom-mobile-rail { padding-inline:10px; }
-  .app-shell .dthl-header .newsroom-mobile-rail .dthl-primary-nav__link {
-    min-height:44px !important; font-size:14px !important; font-weight:650 !important;
-    padding:0 12px; background:transparent !important; border-radius:0;
+  /* M01.13: PA3, approved reference — a single outlined rail, plain links,
+     home icon, and one short green indicator. The scoped specificity removes
+     legacy theme/palette active fills and inset accent shadows. */
+  .app-shell .dthl-header .newsroom-mobile-nav-wrap {
+    box-sizing:border-box; width:calc(100% - 28px); margin:0 auto 4px;
+    background:var(--brand-surface); border:1px solid var(--brand-border);
+    border-radius:9px; overflow:hidden;
+  }
+  .app-shell .dthl-header .newsroom-mobile-nav-wrap .newsroom-mobile-rail {
+    width:100%; padding-inline:3px; gap:0;
+    overflow-x:auto; scrollbar-width:none;
+  }
+  .app-shell .dthl-header .newsroom-mobile-nav-wrap .newsroom-mobile-rail::-webkit-scrollbar { display:none; }
+  .app-shell .dthl-header .newsroom-mobile-nav-wrap .newsroom-mobile-rail .dthl-primary-nav__link {
+    min-height:44px !important; font-family:var(--font-sans);
+    font-size:14px !important; font-weight:500 !important; line-height:1.25;
+    padding:0 11px; white-space:nowrap;
+    color:var(--brand-text) !important; background:transparent !important;
+    border:0 !important; border-radius:0; box-shadow:none !important;
+    -webkit-text-size-adjust:100%; text-size-adjust:100%;
+  }
+  .app-shell .dthl-header .newsroom-mobile-nav-wrap .newsroom-mobile-rail .dthl-primary-nav__link.is-active {
+    color:var(--brand-primary) !important; background:transparent !important; box-shadow:none !important;
+  }
+  .app-shell .dthl-header .newsroom-mobile-nav-wrap .newsroom-mobile-rail .newsroom-nav-home {
+    flex:0 0 44px; width:44px; padding:0;
   }
   .app-shell .dthl-header .newsroom-mobile-rail .newsroom-nav-home span { display:none; }
-  .app-shell .dthl-header .newsroom-mobile-rail .dthl-primary-nav__link.is-active::after { inset-inline:10px; height:2px; background:var(--brand-primary); }
+  .app-shell .dthl-header .newsroom-mobile-rail .newsroom-nav-home svg { width:19px; height:19px; }
+  .app-shell .dthl-header .newsroom-mobile-nav-wrap .newsroom-mobile-rail .dthl-primary-nav__link.is-active::after {
+    content:''; position:absolute; left:50%; right:auto; bottom:0;
+    width:26px; height:2px; transform:translateX(-50%);
+    background:var(--brand-primary); border:0; border-radius:0;
+  }
   .app-shell .dthl-mobile-nav__panel {
     width:min(100%,440px) !important; background:var(--brand-surface) !important;
     border-radius:0 !important; box-shadow:none !important; border-left:1px solid var(--brand-border);
