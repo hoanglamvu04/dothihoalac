@@ -1,5 +1,17 @@
 # CHANGELOG — Nhật ký code, test và bàn giao
 
+## 2026-12-08 — M01.6 commune feeds and rolling prefetch
+
+- Nine real-taxonomy commune sections use existing StoryCard, 2 rows / 1 visible column, swipe/arrow pager and area link. Initial fetch 10, rolling 2 per additional column; lazy viewport activation after homepage feeds settle, snapshot filter, dedupe, stop at total, errors/retry. Keep existing homepage sections and article-only public API.
+- M01.5 previous CI Chromium passed, WebKit rounded actual 24px line vs 24.84 computed; compare against measured single-line height while keeping clamp/overflow assertions. Combined PR #101 new CI pending; no production deployment.
+
+
+## 2026-12-08 — M01.5 two-line news card headline
+
+- Shared title link uses native two-line clamp and ellipsis on mobile and desktop, including latest and reading rails. Short titles stay one line. Full original title remains in the DOM, article detail, CMS and SEO.
+- Extend Chromium/WebKit regression to exercise long/short text and check rendered line height. M01.4 main 90db69a verified 3/3 PASS; M01.5 CI pending. No VPS deployment.
+
+
 ## 2026-12-08 — M01.4 WebKit CSSOM compatibility
 
 - PR #100 first application run 48020966137: Chromium all six widths PASS, WebKit CSSOM prefixed getter empty. Read standard and prefixed aliases; retain computed typography equality and mandatory measured glyph width/height parity, allow only <0.5px subpixel rounding. Add failure screenshot and metric log. New CI pending; no runtime change or deployment.

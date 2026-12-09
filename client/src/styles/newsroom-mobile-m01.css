@@ -1,4 +1,12 @@
 /* DTHL-NW-M01. Phone-first editorial composition; keep desktop grids intact. */
+/* M01.5: card/compact-story title presentation only. Full source text stays
+   in the link, accessible name and article detail; native ellipsis on overflow.
+   One line stays one line; no forced empty space or character truncation. */
+.app-shell .newsroom-card-title__link {
+  display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2;
+  overflow:hidden; text-overflow:ellipsis; overflow-wrap:anywhere;
+  min-width:0; max-width:100%;
+}
 .newsroom-mobile-search-link,.newsroom-mobile-dock { display:none; }
 .newsroom-drawer-links { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 12px; }
 .newsroom-drawer-links a { display:flex; align-items:center; min-height:44px; border-bottom:1px solid var(--brand-border); font-weight:650; }
@@ -105,7 +113,7 @@
      Keep WebKit text sizing consistent without restricting browser/pinch zoom. */
   .app-shell :is(.newsroom-home,.nr-results) :is(.editorial-story__body,.nr-story-copy) > .newsroom-card-title,
   .app-shell :is(.newsroom-home,.nr-results) :is(.editorial-story__body,.nr-story-copy) > .newsroom-card-title > .newsroom-card-title__link {
-    display:block; width:100%; min-width:0;
+    width:100%; min-width:0;
     font-family:var(--font-sans); font-size:var(--newsroom-mobile-card-title);
     line-height:var(--newsroom-mobile-card-leading); font-weight:700;
     font-style:normal; font-variant:normal; font-stretch:normal;

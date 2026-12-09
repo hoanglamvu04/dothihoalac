@@ -14,7 +14,8 @@ const out=fileURLToPath(new URL('../../test-results/newsroom/',import.meta.url))
 const types={'.html':'text/html; charset=utf-8','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.ico':'image/x-icon','.woff2':'font/woff2','.json':'application/json'};
 const category={_id:'650000000000000000000001',slug:'quy-hoach',name:'Quy hoạch',contentScope:'article',isActive:true};
 const emptyCategory={...category,_id:'650000000000000000000005',slug:'du-an-dtxd',name:'Dự án ĐTXD'};
-const area={_id:'650000000000000000000002',slug:'hoa-lac',name:'Hòa Lạc',isActive:true};
+const area={_id:'650000000000000000000002',slug:'hoa-lac',name:'Hòa Lạc',areaType:'commune',isActive:true};
+const communeFixtures=[{...area,_id:'650000000000000000000010',slug:'xa-yen-xuan',name:'Xã Yên Xuân'},area,...['Yên Bài','Đoài Phương','Thạch Thất','Hạ Bằng','Tây Phương','Kiều Phú','Phú Cát'].map((name,i)=>({...area,_id:'65000000000000000000001'+(i+1),name,slug:['yen-bai','doai-phuong','thach-that','ha-bang','tay-phuong','kieu-phu','phu-cat'][i]}))];
 const tag={_id:'650000000000000000000003',slug:'ho-so-thu-nghiem',name:'Chủ đề thử nghiệm',isActive:true};
 const rows=Array.from({length:14},(_,i)=>({
   _id:(i+1).toString(16).padStart(24,'0'),slug:'nw13-fixture-'+i,title:i===0?'TIN THỬ NGHIỆM NEWSROOM HÒA LẠC':'Bài viết thử nghiệm '+i+' về quy hoạch Hòa Lạc',summary:'Sapo kiểm thử giao diện từ dữ liệu giả lập, không phải tin thật.',contentType:'article',status:'published',visibility:'public',publishedAt:new Date(Date.now()-i*60000).toISOString(),isFeatured:i===0,viewCount:14-i,primaryCategoryId:category,primaryAreaId:area,authorId:{displayName:'Biên tập thử nghiệm'},allowComments:false,tagIds:[tag],...(i===0?{thumbnailMediaId:{url:origin+'/fixture-broken.webp',width:1200,height:675}}:i===1?{thumbnailMediaId:{url:origin+'/fixture-image.svg',width:900,height:600}}:{})
@@ -23,7 +24,7 @@ const profile={slug:'nw13-project',name:'Hồ sơ thử nghiệm',summary:'Dữ 
 const detail={...rows[0],article:{presentation:{format:'longform'},sourceNote:'Nguồn kiểm thử',sourceUrl:'https://example.org/source'},body:{bodyHtml:'<h2>Phần thứ nhất</h2><p>Nội dung kiểm thử và <a href="/nha-dat/old">liên kết cũ</a>.</p><h3>Phần thứ hai</h3><p>Phần đọc tiếp.</p>',readingTime:2},editorialRecords:[{kind:'correction',text:'Thông báo đính chính thử nghiệm',reviewedAt:new Date().toISOString()}]};
 const json=(route,data,meta,status=200)=>route.fulfill({status,json:{success:status===200,data,...(meta?{meta}:{})}});
 const meta=(total,limit=100,page=1)=>({page,limit,total,totalPages:Math.max(1,Math.ceil(total/limit))});
-async function mock(context,archivedCalls,hasMedia=false){
+async function mock(context,archivedCalls,hasMedia=false,areaCalls=null){
   await context.route('**/*',async route=>{
     const url=new URL(route.request().url());
     if(url.origin!==origin)return route.abort();
@@ -33,14 +34,17 @@ async function mock(context,archivedCalls,hasMedia=false){
     if(!p.startsWith('/api/v1/'))return route.continue();
     const endpoint=p.slice('/api/v1'.length);
     if(/^\/(?:community|properties|jobs|projects|drafts)(?:\/|$)/.test(endpoint)){archivedCalls.push(p);return json(route,null,undefined,404);}
-    if(endpoint==='/taxonomy/bootstrap')return json(route,{categories:[category,emptyCategory,{...category,slug:'old-property',name:'Legacy',contentScope:'property'},...(hasMedia?[{...category,_id:'650000000000000000000004',slug:'anh-video',name:'Ảnh & Video'}]:[])],areas:[area],tags:[tag]});
+    if(endpoint==='/taxonomy/bootstrap')return json(route,{categories:[category,emptyCategory,{...category,slug:'old-property',name:'Legacy',contentScope:'property'},...(hasMedia?[{...category,_id:'650000000000000000000004',slug:'anh-video',name:'Ảnh & Video'}]:[])],areas:areaCalls?communeFixtures:[area],tags:[tag]});
     if(endpoint==='/auth/me'||endpoint==='/auth/refresh')return json(route,null,undefined,401);
     if(endpoint==='/system/branding')return json(route,{});
     if(endpoint==='/articles'){
       const limit=Number(url.searchParams.get('limit')||12),page=Number(url.searchParams.get('page')||1);
       const q=url.searchParams.get('q');
       const categorySlug=url.searchParams.get('category');
-      const matches=rows.filter(row=>(!categorySlug||row.primaryCategoryId.slug===categorySlug)&&(!q||row.title.toLowerCase().includes(q.toLowerCase())));
+      const areaSlug=url.searchParams.get('area');
+      if(areaCalls&&areaSlug)areaCalls.push({area:areaSlug,page,limit,snapshot:url.searchParams.get('publishedTo')});
+      const source=areaCalls&&areaSlug==='xa-yen-xuan'?rows.map(row=>({...row,primaryAreaId:communeFixtures[0]})):rows;
+      const matches=source.filter(row=>(!areaSlug||row.primaryAreaId.slug===areaSlug)&&(!categorySlug||row.primaryCategoryId.slug===categorySlug)&&(!q||row.title.toLowerCase().includes(q.toLowerCase())));
       return json(route,matches.slice((page-1)*limit,page*limit),meta(matches.length,limit,page));
     }
     if(endpoint==='/articles/nw13-preview')return json(route,{...detail,slug:'nw13-preview',title:'Bản nháp thử nghiệm',status:'draft',visibility:'private',viewerAccess:{preview:true}});
@@ -60,6 +64,37 @@ async function checkPage(page,label){
   assert.ok(dimensions.scroll<=dimensions.width+2,label+' horizontal overflow '+JSON.stringify(dimensions));
   const hrefs=await page.locator('a[href]').evaluateAll(nodes=>nodes.map(node=>node.getAttribute('href')));
   assert.deepEqual(hrefs.filter(href=>href&&!href.startsWith('#')&&isArchivedInternalHref(href,origin+new URL(page.url()).pathname)),[],label+' archived links');
+}
+// Exercise real wrapping with long/short text without changing fixture data or CSS.
+async function checkHeadlineClamp(page,selector){
+  const links=page.locator(selector);
+  assert.ok(await links.count()>0,'headline links exist: '+selector);
+  const results=await links.evaluateAll(nodes=>nodes.map(link=>{
+    const original=link.textContent;
+    const long='Thông báo quy hoạch và phát triển đô thị Hòa Lạc '.repeat(40);
+    try{
+      link.textContent=long;
+      const s=getComputedStyle(link),leading=parseFloat(s.lineHeight);
+      const longHeight=link.getBoundingClientRect().height;
+      const overflow=link.scrollHeight>link.clientHeight;
+      const clamp=s.getPropertyValue('-webkit-line-clamp');
+      const textOverflow=s.textOverflow;
+      const overflowY=s.overflowY;
+      const fullText=link.textContent===long;
+      link.textContent='Tin mới';
+      const shortHeight=link.getBoundingClientRect().height;
+      return {leading,longHeight,shortHeight,overflow,clamp,textOverflow,overflowY,fullText};
+    }finally{link.textContent=original;}
+  }));
+  for(const r of results){
+    assert.equal(r.clamp,'2','native two-line clamp');
+    assert.equal(r.textOverflow,'ellipsis');
+    assert.equal(r.overflowY,'hidden');
+    assert.ok(r.leading>0&&Math.abs(r.longHeight-2*r.shortHeight)<1.5&&r.longHeight<=2*r.leading+1.5,'long title uses exactly two rendered lines: '+JSON.stringify(r));
+    assert.ok(Math.abs(r.shortHeight-r.leading)<1.5,'short title stays one line: '+JSON.stringify(r));
+    assert.ok(r.overflow,'long title is actually clipped');
+    assert.equal(r.fullText,true,'full source text remains in the link');
+  }
 }
 async function robots(page,value){await page.waitForFunction(expected=>document.querySelector('meta[name="robots"]')?.content.includes(expected),value);}
 test('NW13 production-build Chromium smoke (6 widths) and WebKit phone typography, isolated fixture API', {timeout:300000}, async t=>{
@@ -95,6 +130,7 @@ test('NW13 production-build Chromium smoke (6 widths) and WebKit phone typograph
         await visible(page,'.editorial-story--lead h3');
         await visible(page,'.editorial-story--lead .home-media-fallback');
         await checkPage(page,'home '+width);
+        await checkHeadlineClamp(page,'.editorial-top-grid .newsroom-card-title__link');
         const dock=page.getByRole('navigation',{name:'Điều hướng nhanh Đô Thị Hòa Lạc'});
         if(width<=760){
           await dock.waitFor({state:'visible'});
@@ -206,6 +242,7 @@ test('NW13 production-build Chromium smoke (6 widths) and WebKit phone typograph
         assert.equal(await page.locator('.nr-filter-details').getAttribute('open'),'');
         assert.equal(await page.locator('.nr-search-row--mobile').isVisible(),width<=760,'only the appropriate search row is visible');
         await checkPage(page,'listing '+width);
+        await checkHeadlineClamp(page,'.nr-results .newsroom-card-title__link');
         if(width<=760){
           const geometry=await page.locator('.nr-results .nr-story-row').first().evaluate(node=>{
             const media=node.querySelector('.nr-story-media'),box=media.getBoundingClientRect();
@@ -243,6 +280,7 @@ test('NW13 production-build Chromium smoke (6 widths) and WebKit phone typograph
         }
         await page.goto(origin+'/tin-tuc/nw13-fixture-0',{waitUntil:'domcontentloaded'});
         await visible(page,'.nr-article-head h1');await visible(page,'.nr-longform-outline');
+        assert.equal(await page.locator('.nr-article-head h1').evaluate(node=>getComputedStyle(node).getPropertyValue('-webkit-line-clamp')),'none','full article title not clamped');
         await visible(page,'.nr-editorial-records');
         assert.ok((await page.locator('.nr-editorial-records').textContent()).includes('Thông báo đính chính thử nghiệm'));
         assert.equal(await page.locator('.nr-article-body a[href="/nha-dat/old"]').count(),0);
@@ -270,6 +308,46 @@ test('NW13 production-build Chromium smoke (6 widths) and WebKit phone typograph
       }finally{await context.close();}
     });
   }
+  await t.test('M01.6 commune carousel: lazy area fetch and rolling five-column buffer',async()=>{
+    const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce',serviceWorkers:'block'});
+    const areaCalls=[];
+    try{
+      await mock(context,[],true,areaCalls);
+      const page=await context.newPage();
+      await page.goto(origin+'/',{waitUntil:'domcontentloaded'});
+      const sections=page.locator('.editorial-commune');
+      await sections.first().waitFor({state:'attached'});
+      assert.deepEqual(await sections.evaluateAll(nodes=>nodes.map(n=>n.dataset.area)),['yen-xuan','hoa-lac','yen-bai','doai-phuong','thach-that','ha-bang','tay-phuong','kieu-phu','phu-cat']);
+      assert.equal(areaCalls.length,0,'no commune request on first screen');
+      const section=page.locator('[data-area="yen-xuan"]');
+      await section.locator('h2').scrollIntoViewIfNeeded();
+      await section.locator('.editorial-commune__column').nth(4).waitFor({state:'attached'});
+      assert.equal(await section.locator('.editorial-commune__column').count(),5);
+      assert.equal(await section.locator('.editorial-story').count(),10);
+      assert.equal(await section.getByRole('link',{name:'Xem tất cả',exact:true}).getAttribute('href'),'/khu-vuc/xa-yen-xuan');
+      const track=section.locator('.editorial-commune__track');
+      assert.ok(await track.evaluate(node=>Math.abs(node.firstElementChild.getBoundingClientRect().width-node.clientWidth)<1&&node.scrollWidth>node.clientWidth*4),'exactly one column visible');
+      assert.deepEqual(areaCalls.filter(c=>c.area==='xa-yen-xuan').map(c=>[c.page,c.limit]),[[1,10]]);
+      const next=section.getByRole('button',{name:'Cột tiếp theo'});
+      await next.click();
+      await section.locator('.editorial-commune__column').nth(5).waitFor({state:'attached'});
+      await page.waitForFunction(()=>document.querySelector('[data-area="yen-xuan"] .editorial-commune__pager')?.dataset.current==='2');
+      await next.click();
+      await section.locator('.editorial-commune__column').nth(6).waitFor({state:'attached'});
+      await page.waitForFunction(()=>document.querySelector('[data-area="yen-xuan"] .editorial-commune__pager')?.dataset.current==='3');
+      const calls=areaCalls.filter(c=>c.area==='xa-yen-xuan');
+      assert.deepEqual(calls.map(c=>[c.page,c.limit]),[[1,10],[6,2],[7,2]]);
+      assert.ok(calls[0].snapshot&&calls.every(c=>c.snapshot===calls[0].snapshot),'same publication snapshot');
+      assert.equal(await section.locator('.editorial-story').count(),14);
+      const hrefs=await section.locator('.newsroom-card-title__link').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('href')));
+      assert.equal(new Set(hrefs).size,14,'no duplicates');
+      await section.getByRole('button',{name:'Cột trước'}).click();
+      await page.waitForFunction(()=>document.querySelector('[data-area="yen-xuan"] .editorial-commune__pager')?.dataset.current==='2');
+      assert.equal(areaCalls.filter(c=>c.area==='xa-yen-xuan').length,3,'going backwards does not refetch');
+      await checkPage(page,'commune carousel');
+      assert.ok(!areaCalls.some(c=>c.area==='phu-cat'),'far-offscreen areas stay unloaded');
+    }finally{await context.close();}
+  });
   await t.test('WebKit iPhone 13: same headline markup, computed styles and glyph metrics',async()=>{
     const safari=await webkit.launch({headless:true});
     try{
@@ -305,7 +383,7 @@ test('NW13 production-build Chromium smoke (6 widths) and WebKit phone typograph
           // standard alias first; when neither is exposed, glyph geometry below
           // is still mandatory and directly tests the effective rendering.
           if(m.adjust)assert.equal(m.adjust,'100%');
-          assert.equal(m.display,'block');assert.equal(m.transform,'none');
+          assert.equal(m.display,'-webkit-box');assert.equal(m.transform,'none');
           assert.ok(Math.abs(parseFloat(m.leading)-18*1.38)<0.1);
           assert.ok(m.glyphWidth>0&&m.glyphHeight>0);
         }
@@ -316,6 +394,10 @@ test('NW13 production-build Chromium smoke (6 widths) and WebKit phone typograph
         assert.ok(Math.abs(gw1-gw2)<0.5&&Math.abs(gh1-gh2)<0.5,'same text has the same actual glyph geometry (subpixel tolerance)');
         assert.equal(await page.locator('.newsroom-home h1').count(),1);
         await checkPage(page,'WebKit home');
+        await checkHeadlineClamp(page,'.editorial-top-grid .newsroom-card-title__link');
+        await page.goto(origin+'/tin-tuc',{waitUntil:'domcontentloaded'});
+        await visible(page,'.nr-results .newsroom-card-title__link');
+        await checkHeadlineClamp(page,'.nr-results .newsroom-card-title__link');
       }catch(error){
         await mkdir(out,{recursive:true});
         await context.pages()[0]?.screenshot({path:path.join(out,'webkit-iphone13.png'),fullPage:true}).catch(()=>{});

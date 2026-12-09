@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { newsroomCategories,newsroomTopics,newsroomNavigation,newsroomNavActive,newsroomArticleRows,allocateNewsroomStories,newsroomPublishedTime,uniqueNewsroomStories,editorialSourceUrl,articleEditorialUpdatedAt,allocateNewsroomRail } from '../src/utils/newsroomEditorial.mjs';
+import { newsroomCategories,newsroomTopics,newsroomNavigation,newsroomNavActive,newsroomArticleRows,allocateNewsroomStories,newsroomPublishedTime,uniqueNewsroomStories,editorialSourceUrl,articleEditorialUpdatedAt,allocateNewsroomRail,newsroomCommuneAreas,newsroomAreaRequest,newsroomAreaNeedsPage,newsroomAreaColumns } from '../src/utils/newsroomEditorial.mjs';
 const fixtures=[
   {slug:'ha-tang-giao-thong',name:'Hạ tầng - Giao thông',contentScope:'article',isActive:true},
   {slug:'quy-hoach',name:'Quy hoạch',contentScope:'article',isActive:true},
@@ -89,4 +89,26 @@ test('reader video links and longform outline use safe canonical values',()=>{
   assert.equal(canonicalEditorialVideo('https://youtube.com.evil.test/watch?v=abcdefghijk'),'');
   assert.equal(canonicalEditorialVideo('https://youtu.be/abcdefghijk?si=tracking'),'https://www.youtube.com/watch?v=abcdefghijk');
   assert.deepEqual(headingOutline([{label:'Mở đầu',level:2},{label:' '},{label:'  Tiếp  theo ',level:3}]),[{id:'nr-section-1',label:'Mở đầu',level:2,index:0},{id:'nr-section-3',label:'Tiếp theo',level:3,index:2}]);
+});
+
+test('commune order resolves actual active commune taxonomy; missing/inactive/legacy district never guessed',()=>{
+  const areas=[{name:'Xã Yên Xuân',slug:'xa-yen-xuan',areaType:'commune'},{name:'Hòa Lạc',slug:'hoa-lac',areaType:'commune'},
+    {name:'Thạch Thất',slug:'thach-that',areaType:'district'},{name:'Yên Bài',slug:'yen-bai',isActive:false},
+    {name:'Xã Đoài Phương',slug:'doai-phuong-2025',areaType:'commune'}];
+  const result=newsroomCommuneAreas(areas);
+  assert.deepEqual(result.map(a=>a.name),['Yên Xuân','Hòa Lạc','Yên Bài','Đoài Phương','Thạch Thất','Hạ Bằng','Tây Phương','Kiều Phú','Phú Cát']);
+  assert.deepEqual(result.slice(0,5).map(a=>a.slug),['xa-yen-xuan','hoa-lac',null,'doai-phuong-2025',null]);
+  assert.equal(result[8].slug,null);
+});
+test('commune feed starts with ten articles, then prefetches exactly two per column; stops at total',()=>{
+  const snapshot='2026-12-08T00:00:00.000Z';
+  assert.deepEqual(newsroomAreaRequest('hoa-lac',0,snapshot),{area:'hoa-lac',page:1,limit:10,publishedTo:snapshot});
+  assert.deepEqual(newsroomAreaRequest('hoa-lac',6,snapshot),{area:'hoa-lac',page:6,limit:2,publishedTo:snapshot});
+  assert.deepEqual(newsroomAreaRequest('hoa-lac',7,snapshot),{area:'hoa-lac',page:7,limit:2,publishedTo:snapshot});
+  assert.equal(newsroomAreaNeedsPage(0,0,5),true);
+  assert.equal(newsroomAreaNeedsPage(6,14,5),false);
+  assert.equal(newsroomAreaNeedsPage(6,14,6),true);
+  assert.equal(newsroomAreaNeedsPage(7,14,7),true);
+  assert.equal(newsroomAreaNeedsPage(8,14,9),false);
+  assert.deepEqual(newsroomAreaColumns([1,2,3,4,5]),[[1,2],[3,4],[5]]);
 });
