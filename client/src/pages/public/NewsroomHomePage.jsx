@@ -22,21 +22,21 @@ function ArticleMeta({ item, category = true }) {
   </div>;
 }
 
-function StoryImage({ item, lead = false }) {
+function StoryImage({ item, lead = false, compact = false }) {
   return <Link className="editorial-image" to={articleHref(item)} aria-label={item.title}>
     <ContentImage
       media={item.thumbnailMediaId}
       alt={item.thumbnailMediaId?.altText || item.title}
       ratio="wide"
       loading={lead?'eager':'lazy'}
-      sizes={lead?'(max-width: 760px) 100vw, (max-width: 1100px) 65vw, 610px':'(max-width: 760px) calc(100vw - 28px), (max-width: 900px) 33vw, 310px'}
+      sizes={lead?'(max-width: 760px) calc(100vw - 28px), (max-width: 1100px) 65vw, 610px':compact?'(max-width: 760px) 29vw, (max-width: 900px) 33vw, 310px':'(max-width: 760px) calc(100vw - 28px), (max-width: 900px) 33vw, 310px'}
       fallback={<HomeMediaFallback item={item}/>}
     />
   </Link>;
 }
-function StoryCard({ item, lead = false, summary = false }) {
+function StoryCard({ item, lead = false, summary = false, compact = false }) {
   return <article className={'editorial-story'+(lead?' editorial-story--lead':'')}>
-    <StoryImage item={item} lead={lead}/>
+    <StoryImage item={item} lead={lead} compact={compact}/>
     <div className="editorial-story__body">
       <h3 className="newsroom-card-title"><Link className="newsroom-card-title__link" to={articleHref(item)}>{item.title}</Link></h3>
       <ArticleMeta item={item}/>
@@ -131,7 +131,7 @@ export default function NewsroomHomePage() {
         {latest.loading ? <LoadingState/>:latest.error?<ErrorState onRetry={retry}/>:!stories.lead?<EmptyState/>:
           <div className="editorial-top-grid">
             <StoryCard item={stories.lead} lead summary/>
-            {stories.secondary.length>0?<div className="editorial-secondary">{stories.secondary.map(item=><StoryCard key={articleKey(item)} item={item} summary/>)}</div>:null}
+            {stories.secondary.length>0?<div className="editorial-secondary">{stories.secondary.map(item=><StoryCard key={articleKey(item)} item={item} compact summary/>)}</div>:null}
             <aside className="editorial-timeline" aria-label="Tin mới nhất">
               <div className="editorial-timeline__heading"><Clock3 aria-hidden="true" size={18}/><h2>Tin mới nhất</h2></div>
               {stories.timeline.length?<ol>{stories.timeline.map(item=><li key={articleKey(item)}>

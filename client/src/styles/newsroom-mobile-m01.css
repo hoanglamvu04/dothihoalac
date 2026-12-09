@@ -96,7 +96,19 @@
   .app-shell { --newsroom-mobile-card-title:18px; --newsroom-mobile-card-leading:1.38; }
   .app-shell .newsroom-home { padding:12px 0 24px; --editorial-title:var(--newsroom-mobile-card-title); --editorial-section:18px; }
   .app-shell .newsroom-home .editorial-container,.app-shell .nr-reading-container { width:calc(100% - 28px); }
-  .app-shell .newsroom-home .editorial-dateline,.app-shell .newsroom-home .editorial-main-section>.editorial-section-heading { display:none; }
+  .app-shell .newsroom-home .editorial-dateline { display:none; }
+  /* M01.10: a compact editorial opening, rather than an uninterrupted feed.
+     The lead and two secondary stories still use the shared card typography. */
+  .app-shell .newsroom-home .editorial-main-section>.editorial-section-heading {
+    display:flex; align-items:center; margin:0 0 10px; padding:0; min-height:34px;
+  }
+  .app-shell .newsroom-home .editorial-main-section>.editorial-section-heading h2 {
+    display:flex; align-items:center; gap:8px; letter-spacing:0;
+  }
+  .app-shell .newsroom-home .editorial-main-section>.editorial-section-heading h2::before {
+    content:''; width:3px; height:17px; flex:none; background:var(--brand-accent);
+  }
+  .app-shell .newsroom-home .editorial-main-section .editorial-section-links a { min-height:34px; }
   .app-shell .newsroom-home .editorial-top-grid { grid-template-columns:minmax(0,1fr); gap:0; }
   .app-shell .newsroom-home .editorial-secondary,.app-shell .newsroom-home .editorial-topic-grid { grid-template-columns:minmax(0,1fr); gap:0; }
   .app-shell .newsroom-home .editorial-story,.app-shell .newsroom-home .editorial-secondary>.editorial-story+.editorial-story {
@@ -109,6 +121,35 @@
   .app-shell .newsroom-home .editorial-image :is(img,.home-media-fallback),
   .app-shell .nr-results .nr-story-media :is(img,.home-media-fallback) { border-radius:0 !important; }
   .app-shell .newsroom-home .editorial-story__body,.app-shell .nr-results .nr-story-copy { gap:8px; }
+  /* Preserve the whole lead image, particularly notices with embedded text.
+     Other full-size cards (communes, topics and listing) remain 3:2. */
+  .app-shell .newsroom-home .editorial-top-grid>.editorial-story--lead>.editorial-image {
+    aspect-ratio:16/9; background:var(--brand-surface-2);
+  }
+  .app-shell .newsroom-home .editorial-top-grid>.editorial-story--lead>.editorial-image img.content-image {
+    object-fit:contain; object-position:center;
+  }
+  .app-shell .newsroom-home .editorial-top-grid>.editorial-story--lead {
+    padding-bottom:14px; margin-bottom:14px;
+  }
+  .app-shell .newsroom-home .editorial-top-grid>.editorial-story--lead .editorial-story__body { gap:6px; }
+  .app-shell .newsroom-home .editorial-secondary>.editorial-story,
+  .app-shell .newsroom-home .editorial-secondary>.editorial-story+.editorial-story {
+    display:grid; grid-template-columns:minmax(0,1fr) minmax(0,29%); gap:12px;
+    align-items:center; padding:0 0 12px; margin:0 0 12px;
+  }
+  .app-shell .newsroom-home .editorial-secondary>.editorial-story>.editorial-image {
+    grid-column:2; grid-row:1; aspect-ratio:4/3; align-self:start;
+  }
+  .app-shell .newsroom-home .editorial-secondary>.editorial-story>.editorial-story__body {
+    grid-column:1; grid-row:1; gap:5px; min-width:0;
+  }
+  .app-shell .newsroom-home .editorial-secondary>.editorial-story .editorial-story__body>p { display:none; }
+  .app-shell .newsroom-home .editorial-secondary .editorial-image .home-media-fallback { gap:3px; padding:4px; }
+  .app-shell .newsroom-home .editorial-secondary .home-media-fallback__icon { width:23px; height:23px; flex:none; }
+  .app-shell .newsroom-home .editorial-secondary .home-media-fallback__caption { gap:0; }
+  .app-shell .newsroom-home .editorial-secondary .home-media-fallback__caption strong { display:none; }
+  .app-shell .newsroom-home .editorial-secondary .home-media-fallback__caption small { font-size:10px; line-height:1.2; }
   /* M01.4: identical home heading markup and explicit shared typography.
      Keep WebKit text sizing consistent without restricting browser/pinch zoom. */
   .app-shell :is(.newsroom-home,.nr-results) :is(.editorial-story__body,.nr-story-copy) > .newsroom-card-title,
@@ -125,6 +166,7 @@
     font-size:15px; line-height:1.5; color:var(--brand-text);
     display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden;
   }
+  .app-shell .newsroom-home .editorial-top-grid>.editorial-story--lead .editorial-story__body>p { -webkit-line-clamp:2; }
   .app-shell .newsroom-home .editorial-meta,.app-shell .nr-results .nr-story-meta { font-size:12px; gap:6px 9px; }
   .app-shell .newsroom-home .editorial-category,.app-shell .nr-results .nr-story-category { font-weight:650; }
   .app-shell .newsroom-home .editorial-timeline { padding-top:0; border-top:0; }
