@@ -37,7 +37,8 @@
 | DTHL-NW-M01.5 | Tiêu đề thẻ tin tối đa hai dòng | CODE_MERGED / PR_CI_PASS (858f832) | Native ellipsis for preview titles, short text stays natural height, article title remains full; Chromium and WebKit wrap checks |
 | DTHL-NW-M01.6 | Tin theo 9 xã / carousel 2 hàng | CODE_MERGED / PR_CI_PASS (858f832) | Active commune mapping, reuse StoryCard, one visible column, lazy 10 then 2 per advance, no duplicate/refetch, empty/error states; unit + browser request checks |
 | DTHL-NW-M01.7 | Backend/CMS danh mục 9 xã | CODE_MERGED / CI_PASS (59b335b) | Protected plan/apply, insert missing communes only, preserve old IDs/slugs/data, collision/blocked report, CLI and isolated Mongo acceptance |
-| DTHL-NW-M01.8 | Đưa tin 9 xã lên trên các chuyên mục | CODE_DONE / CI_PENDING | Commune block immediately after featured/latest; unchanged lazy pagination; browser order regression |
+| DTHL-NW-M01.8 | Đưa tin 9 xã lên trên các chuyên mục | CODE_MERGED / CI_PASS (36af58c) | Commune block immediately after featured/latest; unchanged lazy pagination; browser order regression |
+| DTHL-NW-M01.9 | Dòng kẻ giữa thẻ tin | CODE_DONE / CI_PENDING | One full-width subtle rule between commune card wrappers, 16px spacing, no trailing/double borders, shared mobile border token; browser geometry checks |
 | DTHL-NW-M02 | Desktop editorial polish | TODO | Chỉ thực hiện sau khi chủ dự án duyệt mobile trên thiết bị thật; không đổi backend hay đưa lại dịch vụ |
 
 **Thứ tự bắt buộc:** NW00 → NW01 → NW02/NW03 → NW04–NW08 → NW09–NW12 → NW13. Có thể gộp NW02–03 sau gate NW01; không xây lại module legacy. NW01–03 là ưu tiên gần nhất. Phạm vi admin/SEO được bảo vệ từ đầu, cải tiến sâu sau khi public surface ổn định.

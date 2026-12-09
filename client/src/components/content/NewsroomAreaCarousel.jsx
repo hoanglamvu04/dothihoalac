@@ -69,7 +69,7 @@ export default function NewsroomAreaCarousel({area,renderStory}) {
         if(event.key==='ArrowLeft'||event.key==='ArrowRight'){event.preventDefault();go(event.key==='ArrowRight'?1:-1);}
       }}>
         {columns.map((items,index)=><div className="editorial-commune__column" role="group" aria-label={'Cột '+(index+1)} key={index}>
-          {items.map(item=><div key={item._id||item.id||item.slug}>{renderStory(item)}</div>)}
+          {items.map(item=><div className="editorial-commune__item" key={item._id||item.id||item.slug}>{renderStory(item)}</div>)}
         </div>)}
       </div>
       <nav className="editorial-commune__pager" aria-label={'Chuyển cột tin '+area.name} data-current={current+1}>

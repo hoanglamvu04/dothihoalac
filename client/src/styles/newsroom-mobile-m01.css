@@ -100,7 +100,7 @@
   .app-shell .newsroom-home .editorial-top-grid { grid-template-columns:minmax(0,1fr); gap:0; }
   .app-shell .newsroom-home .editorial-secondary,.app-shell .newsroom-home .editorial-topic-grid { grid-template-columns:minmax(0,1fr); gap:0; }
   .app-shell .newsroom-home .editorial-story,.app-shell .newsroom-home .editorial-secondary>.editorial-story+.editorial-story {
-    gap:10px; padding:0 0 18px; margin:0 0 18px; border:0; border-bottom:1px solid var(--brand-border);
+    gap:10px; padding:0 0 18px; margin:0 0 18px; border:0; border-bottom:1px solid var(--brand-border-strong);
     border-radius:0; box-shadow:none; background:transparent;
   }
   .app-shell .newsroom-home .editorial-image,.app-shell .nr-results .nr-story-media {
