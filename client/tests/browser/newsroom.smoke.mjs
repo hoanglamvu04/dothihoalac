@@ -318,6 +318,16 @@ test('NW13 production-build Chromium smoke (6 widths) and WebKit phone typograph
       const sections=page.locator('.editorial-commune');
       await sections.first().waitFor({state:'attached'});
       assert.deepEqual(await sections.evaluateAll(nodes=>nodes.map(n=>n.dataset.area)),['yen-xuan','hoa-lac','yen-bai','doai-phuong','thach-that','ha-bang','tay-phuong','kieu-phu','phu-cat']);
+      const order=await page.locator('.editorial-container').evaluate(container=>{
+        const main=container.querySelector('.editorial-main-section');
+        const communes=container.querySelector('.editorial-commune-feeds');
+        const topics=Array.from(container.querySelectorAll('.editorial-topic'));
+        return {immediatelyAfterLead:main.nextElementSibling===communes,topicCount:topics.length,
+          topicsBelow:topics.every(topic=>Boolean(communes.compareDocumentPosition(topic)&Node.DOCUMENT_POSITION_FOLLOWING))};
+      });
+      assert.equal(order.immediatelyAfterLead,true,'commune feeds immediately follow featured/latest news');
+      assert.ok(order.topicCount>0,'fixture includes topical news');
+      assert.equal(order.topicsBelow,true,'all topical sections follow commune feeds');
       assert.equal(areaCalls.length,0,'no commune request on first screen');
       const section=page.locator('[data-area="yen-xuan"]');
       await section.locator('h2').scrollIntoViewIfNeeded();
