@@ -6,6 +6,12 @@
 **Mốc CI PR gần nhất đã xác minh:** F01 [45535284175](https://github.com/hoanglamvu04/dothihoalac/actions/runs/45535284175) PASS; F07 [45535697220](https://github.com/hoanglamvu04/dothihoalac/actions/runs/45535697220) PASS. CI push `main` commit merge #82 **PASS toàn bộ**: [ứng dụng run 45535845423](https://github.com/hoanglamvu04/dothihoalac/actions/runs/45535845423) (server/client/MongoDB), [frontend 45535845436](https://github.com/hoanglamvu04/dothihoalac/actions/runs/45535845436), [Code Notes Gate 45535845546](https://github.com/hoanglamvu04/dothihoalac/actions/runs/45535845546).
 **Trạng thái tổng thể:** F01/F07/F08 `CODE_MERGED` + `CI_PASS`; OPS01 `CODE_MERGED` + `CI_PASS` trên GitHub, **VPS_NOT_RUN**; **STAGING_CHƯA_NGHIỆM_THU**; **PRODUCTION_CHƯA_TRIỂN_KHAI_BẢN_MỚI**.
 
+## DTHL-NW-M01.8 — Ưu tiên tin 9 xã trên trang chủ (09/12/2026)
+
+- Chủ dự án đã xem giao diện cụm xã trên thiết bị thật và yêu cầu đưa toàn bộ tin theo xã lên trên. Chuyển block ngay sau Tiêu điểm và Tin mới nhất, trước các nhóm chuyên mục; giữ thứ tự 9 xã, StoryCard, hai hàng, pagination, lazy load và rolling prefetch. Không sửa backend, DB, CSS hay các route.
+- Browser regression checks exact section order, topical sections below, and retains all rolling buffer/lazy request assertions. CODE_DONE / CI_PENDING; VPS chưa triển khai bản này.
+- M01.7 PR #102 HEAD `b737121` passed 3/3, merged main `59b335b`; main push CI [application](https://github.com/hoanglamvu04/dothihoalac/actions/runs/48217761937), [frontend](https://github.com/hoanglamvu04/dothihoalac/actions/runs/48217762043), [notes](https://github.com/hoanglamvu04/dothihoalac/actions/runs/48217760052) all PASS. Owner screenshot shows Yên Xuân feed populated; other communes/catalog deployment not independently verified.
+
 ## DTHL-NW-M01.7 — Backend + danh mục 9 xã (09/12/2026)
 
 - M01.5/M01.6 PR #101 exact HEAD `0825a4b` CI 3/3 PASS (48035739106,48035739008,48035739360), merged main `858f832`. No VPS verification.

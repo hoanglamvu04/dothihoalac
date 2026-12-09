@@ -1,5 +1,11 @@
 # CHANGELOG — Nhật ký code, test và bàn giao
 
+## 2026-12-09 — M01.8 prioritize commune feeds on home
+
+- Move entire nine-commune block directly after featured/latest, before topical news; preserve existing cards, ordering and lazy rolling pagination. Add browser section-order assertions; no backend/database or CSS changes.
+- M01.7 main 59b335b verified 3/3 push CI PASS. M01.8 CI pending, VPS not deployed.
+
+
 ## 2026-12-09 — M01.7 backend commune catalog and CMS
 
 - M01.5/M01.6 #101 CI 3/3 PASS, merged main 858f832.

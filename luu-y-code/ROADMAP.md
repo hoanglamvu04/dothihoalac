@@ -36,7 +36,8 @@
 | DTHL-NW-M01.4 | Identical home title markup + WebKit | CODE_MERGED / CI_PASS (90db69a) | Same h3 and full-width link for all home cards; page h1 preserved; one phone typography rule; WebKit equal-string glyph metrics plus six Chromium widths; no title edits |
 | DTHL-NW-M01.5 | Tiêu đề thẻ tin tối đa hai dòng | CODE_MERGED / PR_CI_PASS (858f832) | Native ellipsis for preview titles, short text stays natural height, article title remains full; Chromium and WebKit wrap checks |
 | DTHL-NW-M01.6 | Tin theo 9 xã / carousel 2 hàng | CODE_MERGED / PR_CI_PASS (858f832) | Active commune mapping, reuse StoryCard, one visible column, lazy 10 then 2 per advance, no duplicate/refetch, empty/error states; unit + browser request checks |
-| DTHL-NW-M01.7 | Backend/CMS danh mục 9 xã | CODE_DONE / CI_PENDING | Protected plan/apply, insert missing communes only, preserve old IDs/slugs/data, collision/blocked report, CLI and isolated Mongo acceptance |
+| DTHL-NW-M01.7 | Backend/CMS danh mục 9 xã | CODE_MERGED / CI_PASS (59b335b) | Protected plan/apply, insert missing communes only, preserve old IDs/slugs/data, collision/blocked report, CLI and isolated Mongo acceptance |
+| DTHL-NW-M01.8 | Đưa tin 9 xã lên trên các chuyên mục | CODE_DONE / CI_PENDING | Commune block immediately after featured/latest; unchanged lazy pagination; browser order regression |
 | DTHL-NW-M02 | Desktop editorial polish | TODO | Chỉ thực hiện sau khi chủ dự án duyệt mobile trên thiết bị thật; không đổi backend hay đưa lại dịch vụ |
 
 **Thứ tự bắt buộc:** NW00 → NW01 → NW02/NW03 → NW04–NW08 → NW09–NW12 → NW13. Có thể gộp NW02–03 sau gate NW01; không xây lại module legacy. NW01–03 là ưu tiên gần nhất. Phạm vi admin/SEO được bảo vệ từ đầu, cải tiến sâu sau khi public surface ổn định.
