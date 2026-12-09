@@ -160,11 +160,11 @@ async function checkMobileOpening(page){
   const panel=await timeline.evaluate(node=>{
     const heading=node.querySelector('h2'),header=node.querySelector('.editorial-timeline__heading'),first=node.querySelector('li'),last=node.querySelector('li:last-child');
     const title=first.querySelector('h3 a'),time=first.querySelector('time'),t=time.getBoundingClientRect(),h=title.getBoundingClientRect(),s=getComputedStyle(title);
-    return {background:getComputedStyle(node).backgroundColor,headerBorder:getComputedStyle(header).borderBottomWidth,marker:getComputedStyle(heading,'::before').width,icons:header.querySelectorAll('svg').length,weight:s.fontWeight,size:s.fontSize,clamp:s.getPropertyValue('-webkit-line-clamp'),separated:t.right<h.left,realDate:time.dateTime,lastBorder:getComputedStyle(last).borderBottomWidth};
+    return {background:getComputedStyle(node).backgroundColor,headerBorder:getComputedStyle(header).borderBottomWidth,marker:getComputedStyle(heading,'::before').width,icons:header.querySelectorAll('svg').length,weight:s.fontWeight,size:s.fontSize,clamp:s.getPropertyValue('-webkit-line-clamp'),below:t.top>=h.bottom&&t.top-h.bottom<=8,aligned:Math.abs(t.left-h.left)<1,fullWidth:Math.abs(h.width-first.clientWidth)<2,metaSize:getComputedStyle(time).fontSize,titleFirst:first.firstElementChild.matches('h3'),realDate:time.dateTime,lastBorder:getComputedStyle(last).borderBottomWidth};
   });
   assert.notEqual(panel.background,'rgba(0, 0, 0, 0)');assert.equal(panel.headerBorder,'0px');assert.equal(panel.marker,'3px');
   assert.equal(panel.icons,1,'only link arrow');assert.equal(panel.weight,'600');assert.equal(panel.size,'18px');assert.equal(panel.clamp,'2');
-  assert.equal(panel.separated,true);assert.ok(Number.isFinite(Date.parse(panel.realDate)));assert.equal(panel.lastBorder,'0px');
+  assert.equal(panel.below,true,'date follows title');assert.equal(panel.aligned,true,'date and title share left edge');assert.equal(panel.fullWidth,true,'headline occupies full row');assert.equal(panel.metaSize,'12px');assert.equal(panel.titleFirst,true,'reading order title then date');assert.ok(Number.isFinite(Date.parse(panel.realDate)));assert.equal(panel.lastBorder,'0px');
   const markers=await page.locator('.editorial-commune__head h2,.editorial-topic .editorial-section-heading h2').evaluateAll(nodes=>nodes.map(node=>getComputedStyle(node,'::before').width));
   assert.ok(markers.every(width=>width==='3px'),'consistent section markers');
   await checkHeadlineClamp(page,'.editorial-timeline .newsroom-card-title__link');
