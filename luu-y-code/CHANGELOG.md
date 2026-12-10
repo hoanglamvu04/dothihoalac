@@ -1,5 +1,10 @@
 # CHANGELOG — Nhật ký code, test và bàn giao
 
+## 2026-12-11 — M01.16 News Feed V4
+
+- Mobile lead + compact thumbnail-left feed, commune/topic sections retained, listing lead and compact rows; group drawer using active taxonomy, preserve search and account actions, original PA3 masthead and scroll rail.
+- Update browser regressions and product/roadmap notes. CI pending; no production deployment.
+
 ## 2026-12-09 — M01.15 remove remaining mobile rail divider
 
 - Remove the legacy masthead bottom divider and reset borders/radii/shadow on both mobile category wrapper and inner nav. Retain the green selection indicator, accessible focus outlines, sizes, margins and scrolling.

@@ -1798,10 +1798,6 @@ export default function SiteHeader({ showMobileDock = false }) {
               <PrimaryNavigation mobile onNavigate={() => setMobileOpen(false)} />
             </div>
 
-            <div className="newsroom-drawer-links">
-              <Link to="/ho-so-du-an" onClick={() => setMobileOpen(false)}>Hồ sơ dự án</Link>
-              <Link to="/lien-he" onClick={() => setMobileOpen(false)}>Liên hệ</Link>
-            </div>
 
             <details className="newsroom-drawer-preferences">
               <summary><SlidersHorizontal size={17} aria-hidden="true"/> Tùy chọn hiển thị</summary>
@@ -1878,6 +1874,7 @@ export default function SiteHeader({ showMobileDock = false }) {
             </details>
 
             <div className="dthl-mobile-nav__divider" />
+            <h3 className="newsroom-v4-account-heading">Tài khoản</h3>
 
             {!isAuthenticated ? (
               <div className="dthl-mobile-auth">

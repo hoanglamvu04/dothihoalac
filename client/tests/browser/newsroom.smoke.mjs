@@ -131,7 +131,7 @@ async function checkMobileOpening(page){
   const cards=await page.locator('.editorial-top-grid .editorial-story').evaluateAll(nodes=>nodes.map(node=>{
     const image=node.querySelector('.editorial-image'),box=image.getBoundingClientRect(),body=node.querySelector('.editorial-story__body'),copy=body.getBoundingClientRect(),card=node.getBoundingClientRect();
     const summary=body.querySelector('p');
-    return {lead:node.classList.contains('editorial-story--lead'),fallback:!!image.querySelector('.home-media-fallback'),imageDisplay:getComputedStyle(image).display,width:box.width,height:box.height,radius:getComputedStyle(image).borderRadius,cardWidth:card.width,copyWidth:copy.width,headingFirst:body.firstElementChild.matches('h3.newsroom-card-title'),bodyRight:copy.right,imageLeft:box.left,summaryDisplay:summary?getComputedStyle(summary).display:null,summaryClamp:summary?getComputedStyle(summary).getPropertyValue('-webkit-line-clamp'):null};
+    return {lead:node.classList.contains('editorial-story--lead'),fallback:!!image.querySelector('.home-media-fallback'),imageDisplay:getComputedStyle(image).display,width:box.width,height:box.height,radius:getComputedStyle(image).borderRadius,cardWidth:card.width,copyWidth:copy.width,headingFirst:body.firstElementChild.matches('h3.newsroom-card-title'),bodyRight:copy.right,imageLeft:box.left,bodyLeft:copy.left,imageRight:box.right,summaryDisplay:summary?getComputedStyle(summary).display:null,summaryClamp:summary?getComputedStyle(summary).getPropertyValue('-webkit-line-clamp'):null};
   }));
   assert.equal(cards.length,3,'one feature plus two secondary stories');
   assert.equal(cards.filter(card=>card.lead).length,1);
@@ -147,9 +147,9 @@ async function checkMobileOpening(page){
       assert.ok(Math.abs(card.width-card.cardWidth)<2,'lead remains full width');
       assert.ok(Math.abs(card.width/card.height-16/9)<0.04,'16:9 lead');
     }else{
-      assert.ok(Math.abs(card.width/card.cardWidth-.29)<0.02,'compact thumbnail');
+      assert.ok(Math.abs(card.width/card.cardWidth-.32)<0.02,'compact thumbnail');
       assert.ok(Math.abs(card.width/card.height-4/3)<0.04,'4:3 thumbnail');
-      assert.ok(card.bodyRight<=card.imageLeft-10,'thumbnail right of copy');
+      assert.ok(card.imageRight<=card.bodyLeft-10,'thumbnail left of copy');
     }
     if(card.lead)assert.equal(card.summaryClamp,'2');
     else assert.equal(card.summaryDisplay,'none');
@@ -163,7 +163,7 @@ async function checkMobileOpening(page){
     return {background:getComputedStyle(node).backgroundColor,headerBorder:getComputedStyle(header).borderBottomWidth,marker:getComputedStyle(heading,'::before').width,icons:header.querySelectorAll('svg').length,weight:s.fontWeight,size:s.fontSize,clamp:s.getPropertyValue('-webkit-line-clamp'),below:t.top>=h.bottom&&t.top-h.bottom<=8,aligned:Math.abs(t.left-h.left)<1,fullWidth:Math.abs(h.width-first.clientWidth)<2,metaSize:getComputedStyle(time).fontSize,titleFirst:first.firstElementChild.matches('h3'),realDate:time.dateTime,lastBorder:getComputedStyle(last).borderBottomWidth};
   });
   assert.notEqual(panel.background,'rgba(0, 0, 0, 0)');assert.equal(panel.headerBorder,'0px');assert.equal(panel.marker,'3px');
-  assert.equal(panel.icons,1,'only link arrow');assert.equal(panel.weight,'600');assert.equal(panel.size,'18px');assert.equal(panel.clamp,'2');
+  assert.equal(panel.icons,1,'only link arrow');assert.equal(panel.weight,'500');assert.equal(panel.size,'16px');assert.equal(panel.clamp,'2');
   assert.equal(panel.below,true,'date follows title');assert.equal(panel.aligned,true,'date and title share left edge');assert.equal(panel.fullWidth,true,'headline occupies full row');assert.equal(panel.metaSize,'12px');assert.equal(panel.titleFirst,true,'reading order title then date');assert.ok(Number.isFinite(Date.parse(panel.realDate)));assert.equal(panel.lastBorder,'0px');
   const markers=await page.locator('.editorial-commune__head h2,.editorial-topic .editorial-section-heading h2').evaluateAll(nodes=>nodes.map(node=>getComputedStyle(node,'::before').width));
   assert.ok(markers.every(width=>width==='3px'),'consistent section markers');
@@ -270,9 +270,9 @@ test('NW13 production-build Chromium smoke (6 widths) and WebKit phone typograph
             assert.equal(title.headingClass,'newsroom-card-title','lead and secondary use the actual same class');
             assert.ok(Math.abs(title.linkWidth-title.headingWidth)<1,'full-width headline link');
             assert.equal(title.linkClass,'newsroom-card-title__link');
-            assert.equal(title.heading.size,'18px','mobile lead and secondary share the same headline size');
-            assert.equal(title.heading.weight,'700');
-            assert.ok(Math.abs(parseFloat(title.heading.leading)-18*1.38)<0.1);
+            assert.equal(title.heading.size,'16px','mobile lead and secondary share the same headline size');
+            assert.equal(title.heading.weight,'500');
+            assert.ok(Math.abs(parseFloat(title.heading.leading)-16*1.42)<0.1);
             assert.equal(title.heading.transform,'none','source title is not transformed');
             assert.deepEqual(title.link,title.heading,'clickable headline inherits the full typography');
             assert.deepEqual(title.heading,headlines[0].heading,'all large home headline styles are identical');
@@ -301,6 +301,10 @@ test('NW13 production-build Chromium smoke (6 widths) and WebKit phone typograph
           const close=drawer.getByRole('button',{name:'Đóng menu',exact:true});
           await drawer.waitFor({state:'visible'});
           assert.equal(await trigger.getAttribute('aria-expanded'),'true');
+          assert.equal(await drawer.locator('.newsroom-v4-drawer-group[aria-label="Tin tức"]').count(),1);
+          assert.equal(await drawer.locator('.newsroom-v4-drawer-group[aria-label="Tin theo xã"] a[href="/khu-vuc/hoa-lac"]').count(),1);
+          assert.equal(await drawer.locator('.newsroom-v4-drawer-group[aria-label="Tiện ích"] a[href="/ho-so-du-an"]').count(),1);
+          assert.equal(await drawer.locator('.newsroom-v4-account-heading').textContent(),'Tài khoản');
           await page.waitForFunction(()=>document.activeElement===document.querySelector('.dthl-mobile-nav__header button'));
           // The real overlay intentionally covers the original trigger. Close via its own control.
           await close.click();
@@ -358,15 +362,20 @@ test('NW13 production-build Chromium smoke (6 widths) and WebKit phone typograph
         if(width<=760){
           const geometry=await page.locator('.nr-results .nr-story-row').first().evaluate(node=>{
             const media=node.querySelector('.nr-story-media'),box=media.getBoundingClientRect();
-            return {width:box.width,height:box.height,radius:getComputedStyle(media).borderRadius};
+            return {width:box.width,height:box.height,radius:getComputedStyle(media).borderRadius,hidden:getComputedStyle(node.querySelector('.nr-story-image-link')).display==='none',copyWidth:node.querySelector('.nr-story-copy').getBoundingClientRect().width,cardWidth:node.getBoundingClientRect().width};
           });
-          assert.ok(geometry.width>=width-32 && Math.abs(geometry.width/geometry.height-1.5)<0.03);
+          if(geometry.hidden)assert.ok(Math.abs(geometry.copyWidth-geometry.cardWidth)<2,'missing image: full-width copy');
+          else assert.ok(geometry.width>=width-32 && Math.abs(geometry.width/geometry.height-16/9)<0.04,'full-width listing lead');
+          assert.equal(await page.locator('.nr-results--lead').count(),1);
+          const compact=await page.locator('.nr-results .nr-story-row').evaluateAll(nodes=>nodes.slice(1).map(node=>{const image=node.querySelector('.nr-story-image-link'),copy=node.querySelector('.nr-story-copy').getBoundingClientRect(),box=image.getBoundingClientRect(),card=node.getBoundingClientRect();return {hidden:getComputedStyle(image).display==='none',left:box.right<=copy.left-10,width:box.width,cardWidth:card.width,copyWidth:copy.width};}));
+          assert.ok(compact.length>0);
+          for(const row of compact){if(row.hidden)assert.ok(Math.abs(row.copyWidth-row.cardWidth)<2);else{assert.ok(row.left,'listing thumbnail left');assert.ok(Math.abs(row.width/row.cardWidth-.32)<.02);}}
           assert.equal(geometry.radius,'0px');
           const listingTitle=await page.locator('.nr-results .nr-story-copy > h2').first().evaluate(node=>{
             const link=node.querySelector('a');
             return {headingClass:node.className,linkClass:link.className,size:getComputedStyle(node).fontSize,weight:getComputedStyle(node).fontWeight,linkSize:getComputedStyle(link).fontSize};
           });
-          assert.deepEqual(listingTitle,{headingClass:'newsroom-card-title',linkClass:'newsroom-card-title__link',size:'18px',weight:'700',linkSize:'18px'},'listing and home share the headline class and scale');
+          assert.deepEqual(listingTitle,{headingClass:'newsroom-card-title',linkClass:'newsroom-card-title__link',size:'16px',weight:'500',linkSize:'16px'},'listing and home share the headline class and scale');
           await page.locator('.nr-search-row--mobile input').fill('Hòa Lạc');
           await page.locator('.nr-search-row--mobile button').click();
           await page.waitForURL(url=>url.searchParams.get('category')==='quy-hoach'&&url.searchParams.get('q')==='Hòa Lạc');
@@ -515,13 +524,13 @@ test('NW13 production-build Chromium smoke (6 widths) and WebKit phone typograph
         });
         assert.equal(metrics.length,2);
         for(const m of metrics){
-          assert.equal(m.tag,'H3');assert.equal(m.size,'18px');assert.equal(m.weight,'700');
+          assert.equal(m.tag,'H3');assert.equal(m.size,'16px');assert.equal(m.weight,'500');
           // Linux WebKit may not expose the prefixed CSSOM property. Check the
           // standard alias first; when neither is exposed, glyph geometry below
           // is still mandatory and directly tests the effective rendering.
           if(m.adjust)assert.equal(m.adjust,'100%');
           assert.equal(m.display,'-webkit-box');assert.equal(m.transform,'none');
-          assert.ok(Math.abs(parseFloat(m.leading)-18*1.38)<0.1);
+          assert.ok(Math.abs(parseFloat(m.leading)-16*1.42)<0.1);
           assert.ok(m.glyphWidth>0&&m.glyphHeight>0);
         }
         console.log('M01.4 WebKit headline metrics:',JSON.stringify(metrics));

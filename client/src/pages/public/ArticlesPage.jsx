@@ -68,7 +68,7 @@ function ResultPage({filters,fixedArea,path,onPage}) {
   if(result.loading)return <LoadingBlock/>;
   if(result.error)return <ErrorState error={result.error} onRetry={result.reload}/>;
   return <div className="nr-list-layout">
-    <section className="nr-results" aria-label="Danh sách tin">
+    <section className={'nr-results'+(filters.page===1&&!filters.q?' nr-results--lead':'')} aria-label="Danh sách tin">
       <header className="nr-results-head"><h2>{filters.q?'Kết quả tìm kiếm':filters.sort==='popular'?'Tin đọc nhiều':'Tin mới nhất'}</h2><span>{total.toLocaleString('vi-VN')} bài viết</span></header>
       {rows.length?rows.map((item,index)=><NewsroomStoryCard key={item._id||item.slug} item={item} eager={index===0}/>):<div className="nr-list-empty"><EmptyState title="Chưa có tin phù hợp" description="Thử thay đổi điều kiện lọc hoặc xem các tin mới nhất." actionLabel="Xem tất cả tin" actionTo={path}/></div>}
       {totalPages>1?<nav className="nr-pages" aria-label="Phân trang tin tức">

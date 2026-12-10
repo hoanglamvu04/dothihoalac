@@ -45,6 +45,7 @@
 | DTHL-NW-M01.13 | Thanh chuyên mục PA3 mobile | CODE_MERGED / CI_PASS (25c70e4) | Original home icon, single outlined rail, plain labels and one green active underline, no legacy fill/red shadow; preserve scrolling and all routes |
 | DTHL-NW-M01.14 | Bỏ viền thanh chuyên mục | CODE_MERGED / CI_PASS (bca4fae) | Borderless mobile wrapper, retain PA3 active underline and existing navigation |
 | DTHL-NW-M01.15 | Bỏ viền ở cả hai lớp thanh chuyên mục | CODE_DONE / CI_PENDING | Reset wrapper and inner rail border/radius/shadow plus masthead bottom line; preserve selected green indicator, focus and routes |
+| DTHL-NW-M01.16 | News Feed V4 mobile | CODE_DONE / CI_PENDING | Large lead, compact left-thumbnail rows across home/communes/topics/listing; grouped drawer, real taxonomy, existing filters/SEO and PA3 rail; browser and device acceptance |
 | DTHL-NW-M02 | Desktop editorial polish | TODO | Chỉ thực hiện sau khi chủ dự án duyệt mobile trên thiết bị thật; không đổi backend hay đưa lại dịch vụ |
 
 **Thứ tự bắt buộc:** NW00 → NW01 → NW02/NW03 → NW04–NW08 → NW09–NW12 → NW13. Có thể gộp NW02–03 sau gate NW01; không xây lại module legacy. NW01–03 là ưu tiên gần nhất. Phạm vi admin/SEO được bảo vệ từ đầu, cải tiến sâu sau khi public surface ổn định.
