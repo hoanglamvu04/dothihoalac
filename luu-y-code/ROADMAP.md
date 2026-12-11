@@ -47,7 +47,7 @@
 | DTHL-NW-M01.15 | Bỏ viền ở cả hai lớp thanh chuyên mục | CODE_DONE / CI_PENDING | Reset wrapper and inner rail border/radius/shadow plus masthead bottom line; preserve selected green indicator, focus and routes |
 | DTHL-NW-M01.16 | News Feed V4 mobile | CODE_DONE / CI_PENDING | Large lead, compact left-thumbnail rows across home/communes/topics/listing; grouped drawer, real taxonomy, existing filters/SEO and PA3 rail; browser and device acceptance |
 | DTHL-NW-M01.17 | 4 hàng mỗi trang tin xã | CODE_DONE / CI_PENDING | 4 stories per visible column; initial 20, rolling 4 per column; preserve real data and all carousel behavior |
-| DTHL-NW-M01.18 | PA3 + nhập nhanh JSON CMS | CODE_DONE / CI_PENDING | Minimal drawer, strict metadata JSON, save/publish through Docs permission, commune membership guidance; verify CI |
+| DTHL-NW-M01.18 | PA3 + nhập nhanh JSON CMS | CODE_MERGED / PR_CI_PASS | Minimal drawer, strict metadata JSON, save/publish through Docs permission, commune membership guidance; verify CI |
 | DTHL-NW-M02 | Desktop editorial polish | TODO | Chỉ thực hiện sau khi chủ dự án duyệt mobile trên thiết bị thật; không đổi backend hay đưa lại dịch vụ |
 
 **Thứ tự bắt buộc:** NW00 → NW01 → NW02/NW03 → NW04–NW08 → NW09–NW12 → NW13. Có thể gộp NW02–03 sau gate NW01; không xây lại module legacy. NW01–03 là ưu tiên gần nhất. Phạm vi admin/SEO được bảo vệ từ đầu, cải tiến sâu sau khi public surface ổn định.

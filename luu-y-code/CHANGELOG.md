@@ -2,7 +2,7 @@
 
 ## 2026-12-11 — M01.18 PA3 and quick JSON metadata
 
-- Drawer icons, typography, group separators and search polish; add metadata JSON parser, apply/save-and-publish via existing authorized Docs workflow, commune assignment guidance and regression tests. No database migration. CI pending.
+- Drawer icons, typography, group separators and search polish; add metadata JSON parser, apply/save-and-publish via existing authorized Docs workflow, commune assignment guidance and regression tests. No database migration. PR #111 CI 3/3 PASS, merged main e050255; VPS not deployed.
 
 ## 2026-12-11 — M01.17 four rows per commune page
 
