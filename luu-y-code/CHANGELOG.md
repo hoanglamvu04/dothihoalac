@@ -1,5 +1,9 @@
 # CHANGELOG — Nhật ký code, test và bàn giao
 
+## 2026-12-11 — M01.20 balanced article block spacing
+
+- Preserve 1.5 line-height, balance paragraph/list margins at 6px and heading/figure margins at 8px, image-caption gap 6px. Check actual adjacent block geometry in existing browser fixture. No content change or backend deployment; CI pending.
+
 ## 2026-12-11 — M01.19 reader line spacing 1.5
 
 - Compact public article typography: line height 1.5, paragraph and heading margins, figure/caption spacing and empty Docs paragraphs. Browser regression for imported inline spacing; no backend or stored content changes. CI pending.

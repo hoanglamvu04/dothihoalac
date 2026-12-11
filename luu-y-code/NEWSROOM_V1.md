@@ -100,3 +100,5 @@ M01.17 (11/12/2026): chủ dự án tăng mỗi trang/cột tin theo xã từ 2 
 M01.18 (11/12/2026): PA3 menu tối giản, icon từng chuyên mục, tiêu đề nhóm rõ và phân cách nhẹ. CMS Phân loại & SEO hỗ trợ dán JSON thuộc tính (không thay thân bài/ảnh Docs), điền vào form hoặc lưu và xuất bản qua luồng Docs có quyền và xác nhận. Chọn đúng xã Newsroom theo taxonomy thật, cảnh báo địa bàn cũ/thiếu lưu/chưa công khai. Không tự xác nhận bản quyền hoặc sửa/migrate dữ liệu cũ.
 
 M01.19 (11/12/2026): chuẩn trình bày thân bài public trên mobile và desktop là line-height 1.5; cách đoạn .5em, tiêu đề phụ .75em trước/.35em sau, figure 12px trước/8px sau, chú thích cách ảnh 4px. Bỏ khoảng cách ảnh kế thừa bên trong figure và ẩn đoạn trống do Docs; giữ nội dung, font, ảnh và cấu trúc ngữ nghĩa. Không sửa bản gốc Google Docs hoặc CMS.
+
+M01.20 (11/12/2026): chủ dự án yêu cầu cân khoảng cách trên/dưới sau M01.19. Giữ line-height 1.5, đoạn văn/danh sách margin 6px hai phía, tiêu đề phụ/figure 8px hai phía, chú thích cách ảnh 6px. Dùng khoảng cách gộp tự nhiên giữa khối, bỏ đoạn rỗng, giữ cỡ chữ và ảnh. Các số đo này thay thế margin M01.19, kiểm tra khoảng cách render thật trong browser.
