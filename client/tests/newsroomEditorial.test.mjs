@@ -101,17 +101,17 @@ test('commune order resolves actual active commune taxonomy; missing/inactive/le
   assert.deepEqual(result.slice(0,5).map(a=>a.slug),['xa-yen-xuan','hoa-lac',null,'doai-phuong-2025',null]);
   assert.equal(result[8].slug,null);
 });
-test('commune feed starts with ten articles, then prefetches exactly two per column; stops at total',()=>{
+test('commune feed starts with twenty articles, then prefetches exactly four per column; stops at total',()=>{
   const snapshot='2026-12-08T00:00:00.000Z';
-  assert.deepEqual(newsroomAreaRequest('hoa-lac',0,snapshot),{area:'hoa-lac',page:1,limit:10,publishedTo:snapshot});
-  assert.deepEqual(newsroomAreaRequest('hoa-lac',6,snapshot),{area:'hoa-lac',page:6,limit:2,publishedTo:snapshot});
-  assert.deepEqual(newsroomAreaRequest('hoa-lac',7,snapshot),{area:'hoa-lac',page:7,limit:2,publishedTo:snapshot});
+  assert.deepEqual(newsroomAreaRequest('hoa-lac',0,snapshot),{area:'hoa-lac',page:1,limit:20,publishedTo:snapshot});
+  assert.deepEqual(newsroomAreaRequest('hoa-lac',6,snapshot),{area:'hoa-lac',page:6,limit:4,publishedTo:snapshot});
+  assert.deepEqual(newsroomAreaRequest('hoa-lac',7,snapshot),{area:'hoa-lac',page:7,limit:4,publishedTo:snapshot});
   assert.equal(newsroomAreaNeedsPage(0,0,5),true);
-  assert.equal(newsroomAreaNeedsPage(6,14,5),false);
-  assert.equal(newsroomAreaNeedsPage(6,14,6),true);
-  assert.equal(newsroomAreaNeedsPage(7,14,7),true);
-  assert.equal(newsroomAreaNeedsPage(8,14,9),false);
-  assert.deepEqual(newsroomAreaColumns([1,2,3,4,5]),[[1,2],[3,4],[5]]);
+  assert.equal(newsroomAreaNeedsPage(6,28,5),false);
+  assert.equal(newsroomAreaNeedsPage(6,28,6),true);
+  assert.equal(newsroomAreaNeedsPage(7,28,7),true);
+  assert.equal(newsroomAreaNeedsPage(8,28,9),false);
+  assert.deepEqual(newsroomAreaColumns([1,2,3,4,5]),[[1,2,3,4],[5]]);
 });
 
 test('commune feeds distinguish same-name legacy geography from newly configured communes',()=>{

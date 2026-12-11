@@ -6,6 +6,11 @@
 **Mốc CI PR gần nhất đã xác minh:** F01 [45535284175](https://github.com/hoanglamvu04/dothihoalac/actions/runs/45535284175) PASS; F07 [45535697220](https://github.com/hoanglamvu04/dothihoalac/actions/runs/45535697220) PASS. CI push `main` commit merge #82 **PASS toàn bộ**: [ứng dụng run 45535845423](https://github.com/hoanglamvu04/dothihoalac/actions/runs/45535845423) (server/client/MongoDB), [frontend 45535845436](https://github.com/hoanglamvu04/dothihoalac/actions/runs/45535845436), [Code Notes Gate 45535845546](https://github.com/hoanglamvu04/dothihoalac/actions/runs/45535845546).
 **Trạng thái tổng thể:** F01/F07/F08 `CODE_MERGED` + `CI_PASS`; OPS01 `CODE_MERGED` + `CI_PASS` trên GitHub, **VPS_NOT_RUN**; **STAGING_CHƯA_NGHIỆM_THU**; **PRODUCTION_CHƯA_TRIỂN_KHAI_BẢN_MỚI**.
 
+## DTHL-NW-M01.17 — Bốn hàng tin mỗi trang xã (11/12/2026)
+
+- CODE_DONE / CI_PENDING. Owner requests four rows per visible commune carousel column rather than two. Shared column size 4; initial five columns request 20 articles, advancing to column 2/3 prefetches 4 each from API pages 6/7. Last column may have fewer articles; no synthetic filler. Preserve nine areas, snapshot, deduplication, lazy activation, arrows, swipe, row dividers and all other surfaces. Update unit and browser coverage; no backend/database changes or VPS deployment.
+- M01.16 main `a1d4329`: all three code CI workflows PASS (frontend 48622811563, application 48622811489, notes 48622811464). Separate production smoke monitor 48687154432 failed; production health not verified, not investigated in this layout task.
+
 ## DTHL-NW-M01.16 — News Feed V4 (11/12/2026)
 
 - CODE_DONE / CI_PENDING. Base main `46ba200`. Owner approved compact mobile newspaper feed. One large lead (16:9, two-line title), left 4:3 thumbnails in secondary, commune and topical rows, 16px/500 shared card type, 12px metadata, subtle separators. Keep text-only for missing/failed images, real taxonomy and rolling two-card commune carousel. Listing first page without search: lead + compact rows, preserve filters, heading, URL sort/pagination; search results compact. Drawer groups news, real configured communes, utilities, account; preserve focus trap, search, auth, borderless centered masthead and active green rail. No backend/DB/SEO route changes.

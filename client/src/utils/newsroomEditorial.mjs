@@ -173,7 +173,7 @@ export function allocateNewsroomRail(popularRows,latestRows,options={}) {
 // M01.6: editorial order is explicit; use only active taxonomy matches, never
 // guess a slug or assign a news item to a commune from its title.
 export const NEWSROOM_COMMUNE_NAMES=Object.freeze(['Yên Xuân','Hòa Lạc','Yên Bài','Đoài Phương','Thạch Thất','Hạ Bằng','Tây Phương','Kiều Phú','Phú Cát']);
-export const AREA_STORIES_PER_COLUMN=2;
+export const AREA_STORIES_PER_COLUMN=4;
 export const AREA_INITIAL_COLUMNS=5;
 function communeKey(value) {
   return String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/đ/g,'d').trim().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').replace(/^xa-/,'');

@@ -1,5 +1,9 @@
 # CHANGELOG — Nhật ký code, test và bàn giao
 
+## 2026-12-11 — M01.17 four rows per commune page
+
+- Increase shared commune column size from 2 to 4. Preserve rolling five-column buffer (20 initial, 4 per additional column), real articles and existing navigation. Extend unit/browser tests for four rows, all dividers and deduplicated pagination. CI pending; no VPS deployment.
+
 ## 2026-12-11 — M01.16 News Feed V4
 
 - Mobile lead + compact thumbnail-left feed, commune/topic sections retained, listing lead and compact rows; group drawer using active taxonomy, preserve search and account actions, original PA3 masthead and scroll rail.

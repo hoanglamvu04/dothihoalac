@@ -44,7 +44,7 @@ async function mock(context,archivedCalls,hasMedia=false,areaCalls=null,portrait
       const categorySlug=url.searchParams.get('category');
       const areaSlug=url.searchParams.get('area');
       if(areaCalls&&areaSlug)areaCalls.push({area:areaSlug,page,limit,snapshot:url.searchParams.get('publishedTo')});
-      const areaSource=areaCalls&&areaSlug==='xa-yen-xuan'?rows.map(row=>({...row,primaryAreaId:communeFixtures[0]})):rows;
+      const areaSource=areaCalls&&areaSlug==='xa-yen-xuan'?[...rows,...rows.map((row,i)=>({...row,_id:(i+15).toString(16).padStart(24,'0'),slug:'nw13-area-fixture-'+i}))].map(row=>({...row,primaryAreaId:communeFixtures[0]})):rows;
       const source=portraitLead?areaSource.map((row,i)=>i===0?{...row,thumbnailMediaId:{url:origin+'/fixture-portrait.svg',width:600,height:900}}:row):areaSource;
       const matches=source.filter(row=>(!areaSlug||row.primaryAreaId.slug===areaSlug)&&(!categorySlug||row.primaryCategoryId.slug===categorySlug)&&(!q||row.title.toLowerCase().includes(q.toLowerCase())));
       return json(route,matches.slice((page-1)*limit,page*limit),meta(matches.length,limit,page));
@@ -123,6 +123,9 @@ async function checkCommuneDividers(page,selector){
   assert.equal(metrics.wrapperBottom,'0px','no trailing wrapper border');
   assert.ok(metrics.before>=15&&metrics.after>=16,'breathing room around divider: '+JSON.stringify(metrics));
   assert.ok(Math.abs(metrics.ruleWidth-metrics.cardWidth)<1,'divider spans full card width');
+  const rules=await column.evaluate(node=>Array.from(node.children).map(child=>({top:getComputedStyle(child).borderTopWidth,bottom:getComputedStyle(child).borderBottomWidth})));
+  assert.deepEqual(rules.map(rule=>rule.top),rules.map((_,index)=>index===0?'0px':'1px'),'one rule between every adjacent row');
+  assert.ok(rules.every(rule=>rule.bottom==='0px'),'no trailing or double dividers');
 }
 // M01.11: real images keep their layout; absent or failed images reserve no space.
 async function checkMobileOpening(page){
@@ -456,12 +459,13 @@ test('NW13 production-build Chromium smoke (6 widths) and WebKit phone typograph
       await section.locator('h2').scrollIntoViewIfNeeded();
       await section.locator('.editorial-commune__column').nth(4).waitFor({state:'attached'});
       assert.equal(await section.locator('.editorial-commune__column').count(),5);
-      assert.equal(await section.locator('.editorial-story').count(),10);
+      assert.equal(await section.locator('.editorial-story').count(),20);
+      assert.deepEqual(await section.locator('.editorial-commune__column').evaluateAll(nodes=>nodes.map(node=>node.children.length)),[4,4,4,4,4]);
       await checkCommuneDividers(page,'[data-area="yen-xuan"]');
       assert.equal(await section.getByRole('link',{name:'Xem tất cả',exact:true}).getAttribute('href'),'/khu-vuc/xa-yen-xuan');
       const track=section.locator('.editorial-commune__track');
       assert.ok(await track.evaluate(node=>Math.abs(node.firstElementChild.getBoundingClientRect().width-node.clientWidth)<1&&node.scrollWidth>node.clientWidth*4),'exactly one column visible');
-      assert.deepEqual(areaCalls.filter(c=>c.area==='xa-yen-xuan').map(c=>[c.page,c.limit]),[[1,10]]);
+      assert.deepEqual(areaCalls.filter(c=>c.area==='xa-yen-xuan').map(c=>[c.page,c.limit]),[[1,20]]);
       const next=section.getByRole('button',{name:'Cột tiếp theo'});
       await next.click();
       await section.locator('.editorial-commune__column').nth(5).waitFor({state:'attached'});
@@ -470,11 +474,11 @@ test('NW13 production-build Chromium smoke (6 widths) and WebKit phone typograph
       await section.locator('.editorial-commune__column').nth(6).waitFor({state:'attached'});
       await page.waitForFunction(()=>document.querySelector('[data-area="yen-xuan"] .editorial-commune__pager')?.dataset.current==='3');
       const calls=areaCalls.filter(c=>c.area==='xa-yen-xuan');
-      assert.deepEqual(calls.map(c=>[c.page,c.limit]),[[1,10],[6,2],[7,2]]);
+      assert.deepEqual(calls.map(c=>[c.page,c.limit]),[[1,20],[6,4],[7,4]]);
       assert.ok(calls[0].snapshot&&calls.every(c=>c.snapshot===calls[0].snapshot),'same publication snapshot');
-      assert.equal(await section.locator('.editorial-story').count(),14);
+      assert.equal(await section.locator('.editorial-story').count(),28);
       const hrefs=await section.locator('.newsroom-card-title__link').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('href')));
-      assert.equal(new Set(hrefs).size,14,'no duplicates');
+      assert.equal(new Set(hrefs).size,28,'no duplicates');
       await section.getByRole('button',{name:'Cột trước'}).click();
       await page.waitForFunction(()=>document.querySelector('[data-area="yen-xuan"] .editorial-commune__pager')?.dataset.current==='2');
       assert.equal(areaCalls.filter(c=>c.area==='xa-yen-xuan').length,3,'going backwards does not refetch');
