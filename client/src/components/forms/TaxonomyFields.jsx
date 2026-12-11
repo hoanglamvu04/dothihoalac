@@ -66,7 +66,7 @@ export default function TaxonomyFields({
                   {communeOptions.map(item=><option key={item.record._id} value={item.record._id}>{item.name}</option>)}
                 </optgroup>:null}
                 {scope==='article'&&communeOptions.length?<optgroup label="Địa bàn khác">
-                  {otherAreas.map(item=><option key={item._id} value={item._id}>{item.name}</option>)}
+                  {otherAreas.map(item=><option key={item._id} value={item._id}>{item.name} ({item.areaType||'khác'} · {item.slug})</option>)}
                 </optgroup>:otherAreas.map(item=><option key={item._id} value={item._id}>{item.name}</option>)}
               </select>
             </FormField>

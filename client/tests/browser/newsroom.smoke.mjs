@@ -308,6 +308,7 @@ test('NW13 production-build Chromium smoke (6 widths) and WebKit phone typograph
           assert.equal(await drawer.locator('.newsroom-v4-drawer-group[aria-label="Tin theo xã"] a[href="/khu-vuc/hoa-lac"]').count(),1);
           assert.equal(await drawer.locator('.newsroom-v4-drawer-group[aria-label="Tiện ích"] a[href="/ho-so-du-an"]').count(),1);
           assert.equal(await drawer.locator('.newsroom-v4-account-heading').textContent(),'Tài khoản');
+          assert.ok(await drawer.locator('.newsroom-pa3-categories a svg').count()>0,'PA3 category icons present');
           await page.waitForFunction(()=>document.activeElement===document.querySelector('.dthl-mobile-nav__header button'));
           // The real overlay intentionally covers the original trigger. Close via its own control.
           await close.click();

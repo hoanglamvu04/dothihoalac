@@ -34,6 +34,8 @@ import { importArticleUrl } from '../../api/articleImport.api';
 import { apiErrorMessage } from '../../api/http';
 import { useToast } from '../../context/ToastContext';
 import { useAuth } from '../../context/AuthContext';
+import { useTaxonomy } from '../../context/TaxonomyContext';
+import { parseArticleQuickMetadata,articleCommuneMembership } from '../../utils/articleQuickMetadata.mjs';
 import { editorialPermissions,editorialStatusAllowed,vietnamScheduleInput,vietnamScheduleIso } from '../../utils/newsroomWorkflow.mjs';
 import { CONTENT_STATUS } from '../../utils/constants';
 import { formatDateTime } from '../../utils/formatters';
@@ -95,6 +97,9 @@ export default function ArticleWorkspacePage() {
   const { id } = useParams();
   const {user}=useAuth();
   const permission=editorialPermissions(user);
+  const taxonomy=useTaxonomy();
+  const [quickText,setQuickText]=useState('');
+  const [quickError,setQuickError]=useState('');
   const toast = useToast();
   const [item, setItem] = useState(null);
   const [form, setForm] = useState(null);
@@ -227,23 +232,25 @@ export default function ArticleWorkspacePage() {
     }
   };
 
-  const saveMetadata = async (event) => {
+  const saveMetadata = async (event, nextForm=form, publishAfter=false) => {
     event?.preventDefault?.();
-    if (!form || busy || !permission.metadata) return;
-    const changedStatus=form.status!==item.status;
-    const changedSchedule=form.status==='scheduled'&&form.scheduledAt!==vietnamScheduleInput(item.scheduledAt);
-    if(!statusAllowed(form.status)){toast.error('Bạn không có quyền đổi trạng thái này.');return;}
-    const schedule=vietnamScheduleIso(form.scheduledAt);
-    if ((changedStatus||changedSchedule)&&form.status==='scheduled'&&(!permission.publish||!schedule||Date.parse(schedule)<=Date.now())) {
+    if (!nextForm || busy || !permission.metadata) return;
+    if(publishAfter&&(!mayPublish||!docUrl||nextForm.visibility!=='public')){toast.error('Cần quyền xuất bản, Google Docs đã liên kết và quyền xem công khai.');return;}
+    if(publishAfter&&!window.confirm('Lưu phân loại, đồng bộ Google Docs và xuất bản bài này ngay?'))return;
+    const changedStatus=nextForm.status!==item.status;
+    const changedSchedule=nextForm.status==='scheduled'&&nextForm.scheduledAt!==vietnamScheduleInput(item.scheduledAt);
+    if(!statusAllowed(nextForm.status)){toast.error('Bạn không có quyền đổi trạng thái này.');return;}
+    const schedule=vietnamScheduleIso(nextForm.scheduledAt);
+    if ((changedStatus||changedSchedule)&&nextForm.status==='scheduled'&&(!permission.publish||!schedule||Date.parse(schedule)<=Date.now())) {
       toast.error('Hãy chọn thời gian đăng trong tương lai theo giờ Việt Nam bằng tài khoản có quyền xuất bản.');return;
     }
 
-    if (form.coverMode === 'custom' && !customCoverId) {
+    if (nextForm.coverMode === 'custom' && !customCoverId) {
       toast.error('Hãy chọn ảnh đại diện tùy chọn hoặc chuyển về ảnh đầu tiên từ Google Docs.');
       return;
     }
 
-    const presentation=form.presentation;
+    const presentation=nextForm.presentation;
     if (['photo','video'].includes(presentation.format)&&(!presentation.credit.trim()||!presentation.rightsConfirmed)) {
       toast.error('Hãy ghi nguồn và xác nhận quyền sử dụng ảnh/video.');return;
     }
@@ -253,25 +260,35 @@ export default function ArticleWorkspacePage() {
     setBusy('save');
     try {
       const updated = await adminApi.updateArticleMetadata(id, {
-        articleType: form.articleType,
+        articleType: nextForm.articleType,
         presentation:{...presentation,videoUrl:presentation.format==='video'?canonicalEditorialVideo(presentation.videoUrl):''},
-        primaryCategoryId: idOf(form.primaryCategoryId),
-        primaryAreaId: idOf(form.primaryAreaId),
-        tagIds: form.tagIds.map(idOf).filter(Boolean),
-        visibility: form.visibility,
-        allowComments: Boolean(form.allowComments),
-        isFeatured: Boolean(form.isFeatured),
-        isSponsored: Boolean(form.isSponsored),
-        ...((changedStatus||changedSchedule)&&!published?{status:form.status,...(form.status==='scheduled'?{scheduledAt:schedule}:{})}:{}),
-        sourceNote: form.sourceNote.trim(),
-        coverMode: form.coverMode,
-        ...(form.coverMode === 'custom' ? { thumbnailMediaId: customCoverId } : {}),
+        primaryCategoryId: idOf(nextForm.primaryCategoryId),
+        primaryAreaId: idOf(nextForm.primaryAreaId),
+        tagIds: nextForm.tagIds.map(idOf).filter(Boolean),
+        visibility: nextForm.visibility,
+        allowComments: Boolean(nextForm.allowComments),
+        isFeatured: Boolean(nextForm.isFeatured),
+        isSponsored: Boolean(nextForm.isSponsored),
+        ...((changedStatus||changedSchedule)&&!published?{status:nextForm.status,...(nextForm.status==='scheduled'?{scheduledAt:schedule}:{})}:{}),
+        sourceNote: nextForm.sourceNote.trim(),
+        coverMode: nextForm.coverMode,
+        ...(nextForm.coverMode === 'custom' ? { thumbnailMediaId: customCoverId } : {}),
         changeNote: 'Cập nhật Article Workspace',
       });
       setItem(updated);
       setForm(formFromItem(updated));
       setCoverMedia(updated?.thumbnailMediaId || coverMedia);
-      toast.success('Đã lưu thuộc tính bài viết.');
+      if(publishAfter){
+        try{
+          const result=await adminApi.publishGoogleDoc(id);
+          const finalItem=await restoreCustomCover(result?.item||updated);
+          setItem(finalItem);setForm(formFromItem(finalItem));setCoverMedia(finalItem?.thumbnailMediaId||coverMedia);
+          toast.success('Đã lưu phân loại và xuất bản bài viết.');
+        }catch(error){
+          await load({quiet:true});
+          toast.error('Đã lưu phân loại; chưa xác nhận xuất bản: '+apiErrorMessage(error));
+        }
+      }else toast.success('Đã lưu thuộc tính bài viết.');
     } catch (error) {
       toast.error(apiErrorMessage(error));
     } finally {
@@ -311,6 +328,17 @@ export default function ArticleWorkspacePage() {
     }
   };
 
+  const applyQuickMetadata = (publishAfter=false) => {
+    setQuickError('');
+    if(busy||!permission.metadata)return;
+    try{
+      const patch=parseArticleQuickMetadata(quickText,taxonomy);
+      const next={...form,...patch};
+      if(!mayChangeLive&&(next.visibility!==form.visibility||next.isFeatured!==form.isFeatured))throw Error('Không có quyền thay đổi hiển thị bài đang phát hành.');
+      if(publishAfter)void saveMetadata(undefined,next,true);
+      else {setForm(next);toast.success('Đã điền dữ liệu JSON. Kiểm tra và lưu để áp dụng.');}
+    }catch(error){setQuickError(error.message);}
+  };
   const coverPreview = useMemo(() => item?.thumbnailMediaId || null, [item]);
 
   if (loading) return <LoadingBlock />;
@@ -319,6 +347,10 @@ export default function ArticleWorkspacePage() {
     return <div className="admin-alert error">Không tải được Article Workspace.</div>;
   }
 
+  const membership=articleCommuneMembership(form.primaryAreaId,taxonomy.areas);
+  const savedMembership=articleCommuneMembership(idOf(item.primaryAreaId),taxonomy.areas);
+  const areaChanged=String(form.primaryAreaId||'')!==String(idOf(item.primaryAreaId)||'');
+  const quickTemplate=JSON.stringify({articleType:form.articleType,...(taxonomy.categories.find(row=>String(row._id)===String(form.primaryCategoryId))?.slug?{category:taxonomy.categories.find(row=>String(row._id)===String(form.primaryCategoryId)).slug}:{}),...(membership.selected?.slug?{area:membership.selected.slug}:{}),sourceNote:form.sourceNote,visibility:form.visibility,allowComments:form.allowComments},null,2);
   return (
     <main className="article-workspace-page">
       <Seo title={`Content Studio · ${item.title}`} />
@@ -465,6 +497,18 @@ export default function ArticleWorkspacePage() {
                 <p>Những trường này thuộc CMS và không lấy từ Google Docs.</p>
               </div>
             </div>
+            {permission.metadata?<details className="article-quick-json">
+              <summary>Nhập dữ liệu nhanh (JSON)</summary>
+              <p>Dán JSON từ ChatGPT để điền loại tin, chuyên mục, khu vực, thẻ, nguồn và quyền xem. Nội dung, ảnh và xác nhận bản quyền vẫn giữ theo Google Docs/CMS.</p>
+              <button type="button" className="admin-secondary" disabled={Boolean(busy)} onClick={()=>{setQuickText(quickTemplate);setQuickError('');}}>Dùng JSON mẫu từ bài này</button>
+              <FormField label="Dán JSON"><textarea rows={8} value={quickText} maxLength={30000} onChange={event=>{setQuickText(event.target.value);setQuickError('');}} placeholder={'{"articleType":"news","area":"Hòa Lạc","visibility":"public"}'} spellCheck={false}/></FormField>
+              <p>category, area, tags dùng slug hoặc tên đang có trong CMS; nếu trùng tên, hãy dùng slug. Các trường không có trong JSON giữ nguyên.</p>
+              {quickError?<p role="alert" className="admin-alert error">{quickError}</p>:null}
+              <div className="article-quick-json-actions">
+                <button type="button" className="admin-secondary" disabled={Boolean(busy)||!quickText.trim()||!taxonomy.initialized} onClick={()=>applyQuickMetadata(false)}>Điền vào biểu mẫu</button>
+                {mayPublish&&docUrl?<button type="button" className="admin-primary" disabled={Boolean(busy)||!quickText.trim()||!taxonomy.initialized} onClick={()=>applyQuickMetadata(true)}>Lưu & xuất bản ngay</button>:null}
+              </div>
+            </details>:null}
 
             <div className="form-grid form-grid--2">
               <FormField label="Loại tin">
@@ -495,6 +539,13 @@ export default function ArticleWorkspacePage() {
               tagIds={form.tagIds}
               onChange={apply}
             />
+            <div className="article-area-check" role="status">
+              <strong>Kiểm tra tin theo xã</strong>
+              {membership.commune?<p>Đã chọn xã {membership.commune.name} đúng danh mục Newsroom ({membership.commune.slug}).</p>:<p>{membership.selected?'Địa bàn '+membership.selected.name+' ('+membership.selected.slug+') không thuộc 9 xã Newsroom. Hãy chọn đúng nhóm 9 xã nếu muốn hiện tại mục tin xã.':'Chưa chọn khu vực. Chuyên mục nội dung không thay thế khu vực.'}</p>}
+              {areaChanged?<p>Khu vực mới chưa lưu. Bấm Lưu phân loại & SEO trước khi kiểm tra trang chủ.</p>:null}
+              {item.status!=='published'||item.visibility!=='public'?<p>Bài chưa được xuất bản công khai nên không xuất hiện trong tin xã.</p>:!item.publishedAt?<p>Bài thiếu ngày xuất bản. Kiểm tra lại bằng luồng xuất bản hiện có.</p>:null}
+              {savedMembership.commune&&item.status==='published'&&item.visibility==='public'?<a href={'/khu-vuc/'+encodeURIComponent(savedMembership.commune.slug)} target="_blank" rel="noopener noreferrer">Mở trang tin xã đã lưu ↗</a>:null}
+            </div>
           </section>
 
           <aside className="article-workspace-card">
