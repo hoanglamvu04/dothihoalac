@@ -1,5 +1,9 @@
 # CHANGELOG — Nhật ký code, test và bàn giao
 
+## 2026-12-11 — M01.18 PA3 and quick JSON metadata
+
+- Drawer icons, typography, group separators and search polish; add metadata JSON parser, apply/save-and-publish via existing authorized Docs workflow, commune assignment guidance and regression tests. No database migration. CI pending.
+
 ## 2026-12-11 — M01.17 four rows per commune page
 
 - Increase shared commune column size from 2 to 4. Preserve rolling five-column buffer (20 initial, 4 per additional column), real articles and existing navigation. Extend unit/browser tests for four rows, all dividers and deduplicated pagination. CI pending; no VPS deployment.
