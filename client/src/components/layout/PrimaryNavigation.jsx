@@ -1,5 +1,5 @@
-import { useMemo, useEffect, useRef } from 'react';
-import { House, Newspaper, Search, UserRound, MapPin, Map, Route, Building2, ChartNoAxesCombined, Atom, GraduationCap, Landmark, FileText, Users, Leaf, Camera, Compass, Clock3, FolderOpen, Send, Mail } from 'lucide-react';
+import { useMemo, useEffect, useRef, useState, useId } from 'react';
+import { House, Newspaper, Search, UserRound, MapPin, Map, Route, Building2, ChartNoAxesCombined, Atom, GraduationCap, Landmark, FileText, Users, Leaf, Camera, Compass, Clock3, FolderOpen, Send, Mail, ChevronDown, ChevronUp } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import { useTaxonomy } from '../../context/TaxonomyContext';
 import { newsroomNavigation, newsroomNavActive, newsroomCommuneAreas } from '../../utils/newsroomEditorial.mjs';
@@ -27,6 +27,24 @@ function warm(key) {
   const load = PREFETCH[key] || (key.startsWith('category:') || key==='search' ? PREFETCH.news : null);
   void load?.().catch(()=>{});
 }
+// Keep the current route visible even when its item is beyond the compact limit.
+function DrawerGroupItems({items,renderItem,isActive,label,className=''}) {
+  const [expanded,setExpanded]=useState(false);
+  const id=useId();
+  const limit=4;
+  const active=items.find(isActive);
+  const visible=expanded||items.length<=limit?items:
+    active&&!items.slice(0,limit).includes(active)?[...items.slice(0,limit-1),active]:items.slice(0,limit);
+  const canExpand=items.length>limit;
+  const Icon=expanded?ChevronUp:ChevronDown;
+  return <>
+    <div id={id} className={'newsroom-v4-drawer-grid '+className}>{visible.map(renderItem)}</div>
+    {canExpand?<button type="button" className="newsroom-drawer-more" aria-expanded={expanded} aria-controls={id}
+      aria-label={(expanded?'Thu gọn':'Xem thêm')+' '+label} onClick={()=>setExpanded(value=>!value)}>
+      <span>{expanded?'Thu gọn':'Xem thêm'}</span><Icon size={16} aria-hidden="true"/>
+    </button>:null}
+  </>;
+}
 export default function PrimaryNavigation({ mobile = false, compact = false, onNavigate }) {
   const { pathname, search } = useLocation();
   const { categories, areas, loading } = useTaxonomy();
@@ -50,8 +68,8 @@ export default function PrimaryNavigation({ mobile = false, compact = false, onN
     </Link>;
   };
   if(mobile)return <nav className="dthl-primary-mobile newsroom-drawer-nav newsroom-v4-drawer" aria-label="Danh mục tin tức và tài khoản">
-    <section className="newsroom-v4-drawer-group" aria-label="Tin tức"><h3>Tin tức</h3><div className="newsroom-v4-drawer-grid">{items.filter(item=>item.key==='home'||item.key==='news').map(renderItem)}</div><div className="newsroom-v4-drawer-grid newsroom-pa3-categories">{items.filter(item=>item.key.startsWith('category:')).map(renderItem)}</div></section>
-    {communes.length>0?<section className="newsroom-v4-drawer-group" aria-label="Tin theo xã"><h3>Tin theo xã</h3><div className="newsroom-v4-drawer-grid">{communes.map(area=>{const to='/khu-vuc/'+encodeURIComponent(area.slug);const active=pathname===to;return <Link key={area.key} to={to} className={'dthl-primary-mobile__item'+(active?' is-active':'')} aria-current={active?'page':undefined} onClick={onNavigate}><MapPin size={16} aria-hidden="true"/><span>{area.name}</span></Link>;})}</div></section>:null}
+    <section className="newsroom-v4-drawer-group" aria-label="Tin tức"><h3>Tin tức</h3><div className="newsroom-v4-drawer-grid">{items.filter(item=>item.key==='home'||item.key==='news').map(renderItem)}</div><DrawerGroupItems items={items.filter(item=>item.key.startsWith('category:'))} renderItem={renderItem} isActive={item=>newsroomNavActive(item,pathname,search)} label="chuyên mục" className="newsroom-pa3-categories"/></section>
+    {communes.length>0?<section className="newsroom-v4-drawer-group" aria-label="Tin theo xã"><h3>Tin theo xã</h3><DrawerGroupItems items={communes} isActive={area=>pathname==='/khu-vuc/'+encodeURIComponent(area.slug)} label="xã" renderItem={area=>{const to='/khu-vuc/'+encodeURIComponent(area.slug);const active=pathname===to;return <Link key={area.key} to={to} className={'dthl-primary-mobile__item'+(active?' is-active':'')} aria-current={active?'page':undefined} onClick={onNavigate}><MapPin size={16} aria-hidden="true"/><span>{area.name}</span></Link>;}}/></section>:null}
     <section className="newsroom-v4-drawer-group" aria-label="Tiện ích"><h3>Tiện ích</h3><div className="newsroom-v4-drawer-grid">{items.filter(item=>item.key==='search').map(renderItem)}<Link to="/gui-tin" className={'dthl-primary-mobile__item'+(pathname==='/gui-tin'?' is-active':'')} aria-current={pathname==='/gui-tin'?'page':undefined} onClick={onNavigate}><Send size={18} aria-hidden="true"/><span>Gửi thông tin</span></Link>{[{to:'/ho-so-du-an',label:'Hồ sơ dự án'},{to:'/lien-he',label:'Liên hệ'}].map(item=><Link key={item.to} to={item.to} className={'dthl-primary-mobile__item'+(pathname===item.to?' is-active':'')} aria-current={pathname===item.to?'page':undefined} onClick={onNavigate}>{item.to==='/ho-so-du-an'?<FolderOpen size={18} aria-hidden="true"/>:<Mail size={18} aria-hidden="true"/>}<span>{item.label}</span></Link>)}</div></section>
     {loading&&items.length<3?<span className="newsroom-nav-loading" role="status">Đang tải chuyên mục…</span>:null}
   </nav>;

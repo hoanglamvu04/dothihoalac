@@ -359,3 +359,13 @@
 .app-shell .dthl-mobile-nav__header strong {font-size:20px;font-weight:700;letter-spacing:-.02em;color:var(--brand-text);}
 .app-shell .dthl-mobile-nav__panel .dthl-mobile-search {border-radius:24px !important;overflow:hidden;background:var(--brand-surface-2);}
 .app-shell .dthl-mobile-nav__panel .dthl-mobile-search button {border-radius:20px !important;}
+
+/* M01.21: independent compact drawer groups; do not alter the header rail. */
+.app-shell .newsroom-v4-drawer-group .newsroom-drawer-more {
+  display:flex;align-items:center;justify-content:center;gap:6px;width:100%;
+  min-height:44px;margin:4px 0 0;padding:8px 12px;border:0;border-radius:4px;
+  background:transparent;color:var(--brand-primary);font:inherit;font-size:13px;font-weight:600;
+  cursor:pointer;
+}
+.app-shell .newsroom-v4-drawer-group .newsroom-drawer-more:hover {background:var(--brand-primary-soft);}
+.app-shell .newsroom-v4-drawer-group .newsroom-drawer-more:focus-visible {outline:2px solid var(--ui-focus);outline-offset:-2px;}

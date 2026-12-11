@@ -6,6 +6,11 @@
 **Mốc CI PR gần nhất đã xác minh:** F01 [45535284175](https://github.com/hoanglamvu04/dothihoalac/actions/runs/45535284175) PASS; F07 [45535697220](https://github.com/hoanglamvu04/dothihoalac/actions/runs/45535697220) PASS. CI push `main` commit merge #82 **PASS toàn bộ**: [ứng dụng run 45535845423](https://github.com/hoanglamvu04/dothihoalac/actions/runs/45535845423) (server/client/MongoDB), [frontend 45535845436](https://github.com/hoanglamvu04/dothihoalac/actions/runs/45535845436), [Code Notes Gate 45535845546](https://github.com/hoanglamvu04/dothihoalac/actions/runs/45535845546).
 **Trạng thái tổng thể:** F01/F07/F08 `CODE_MERGED` + `CI_PASS`; OPS01 `CODE_MERGED` + `CI_PASS` trên GitHub, **VPS_NOT_RUN**; **STAGING_CHƯA_NGHIỆM_THU**; **PRODUCTION_CHƯA_TRIỂN_KHAI_BẢN_MỚI**.
 
+## DTHL-NW-M01.21 — Thu gọn nhóm chuyên mục mobile (11/12/2026)
+
+- CODE_DONE / CI_PENDING. Owner marks excess rows in PA3 drawer. Show Home/Latest + first four categories (six links total) and first four configured communes; each group has an independent accessible Xem thêm / Thu gọn toggle only when more items exist. Keep current active route visible by replacing the fourth slot when necessary, without changing taxonomy ordering in expanded state. Preserve all real routes, focus trap, desktop/mobile header rail, utilities and account. Reopening the drawer resets collapsed state. Browser test with seven categories/nine communes covers independent toggles, counts and hidden active route. No API/DB changes or VPS deployment.
+- M01.20 main 60eff72 CI 3/3 PASS (frontend 48715413866, application 48715414036, notes 48715414039). M01.21 CI and actual device review pending.
+
 ## DTHL-NW-M01.20 — Cân khoảng cách trên/dưới trong bài (11/12/2026)
 
 - CODE_DONE / CI_PENDING. Owner reports previous reader spacing too tight above and too loose below. Keep line-height 1.5; use equal 6px block margins for paragraphs/lists and 8px for headings/figures, 6px image-caption gap. Normal adjacent block margin collapse avoids adding two margins; preserve first/last edge resets, hidden empty Docs paragraphs, image size and content. Add actual rendered gap assertions (5–8.5px tolerance) in addition to computed margins. Only public article layout; no API/DB/admin or Docs changes. Exact spacing chosen by editor implementation, pending owner review on device.

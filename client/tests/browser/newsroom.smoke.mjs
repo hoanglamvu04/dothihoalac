@@ -24,7 +24,7 @@ const profile={slug:'nw13-project',name:'Hồ sơ thử nghiệm',summary:'Dữ 
 const detail={...rows[0],article:{presentation:{format:'longform'},sourceNote:'Nguồn kiểm thử',sourceUrl:'https://example.org/source'},body:{bodyHtml:'<h2>Phần thứ nhất</h2><p style="line-height:2.2;margin-bottom:36px"><span style="line-height:2.5">Nội dung kiểm thử</span> và <a href="/nha-dat/old">liên kết cũ</a>.</p><p><br></p><p>Đoạn tiếp theo.</p><figure style="margin:36px 0"><img src="/fixture-image.svg" alt="Ảnh kiểm thử" style="margin:24px auto"><figcaption style="margin-top:24px">Chú thích ảnh kiểm thử.</figcaption></figure><h3>Phần thứ hai</h3><p>Phần đọc tiếp.</p>',readingTime:2},editorialRecords:[{kind:'correction',text:'Thông báo đính chính thử nghiệm',reviewedAt:new Date().toISOString()}]};
 const json=(route,data,meta,status=200)=>route.fulfill({status,json:{success:status===200,data,...(meta?{meta}:{})}});
 const meta=(total,limit=100,page=1)=>({page,limit,total,totalPages:Math.max(1,Math.ceil(total/limit))});
-async function mock(context,archivedCalls,hasMedia=false,areaCalls=null,portraitLead=false){
+async function mock(context,archivedCalls,hasMedia=false,areaCalls=null,portraitLead=false,fullDrawer=false){
   await context.route('**/*',async route=>{
     const url=new URL(route.request().url());
     if(url.origin!==origin)return route.abort();
@@ -35,7 +35,7 @@ async function mock(context,archivedCalls,hasMedia=false,areaCalls=null,portrait
     if(!p.startsWith('/api/v1/'))return route.continue();
     const endpoint=p.slice('/api/v1'.length);
     if(/^\/(?:community|properties|jobs|projects|drafts)(?:\/|$)/.test(endpoint)){archivedCalls.push(p);return json(route,null,undefined,404);}
-    if(endpoint==='/taxonomy/bootstrap')return json(route,{categories:[category,emptyCategory,{...category,slug:'old-property',name:'Legacy',contentScope:'property'},...(hasMedia?[{...category,_id:'650000000000000000000004',slug:'anh-video',name:'Ảnh & Video'}]:[])],areas:areaCalls?communeFixtures:[area],tags:[tag]});
+    if(endpoint==='/taxonomy/bootstrap')return json(route,{categories:[category,emptyCategory,{...category,slug:'old-property',name:'Legacy',contentScope:'property'},...(hasMedia?[{...category,_id:'650000000000000000000004',slug:'anh-video',name:'Ảnh & Video'}]:[]) ,...(fullDrawer?['ha-tang','kinh-te','giao-duc','doi-song'].map((slug,i)=>({...category,_id:'65000000000000000000002'+i,slug,name:['Hạ tầng','Kinh tế','Giáo dục','Đời sống'][i]})):[])],areas:areaCalls||fullDrawer?communeFixtures:[area],tags:[tag]});
     if(endpoint==='/auth/me'||endpoint==='/auth/refresh')return json(route,null,undefined,401);
     if(endpoint==='/system/branding')return json(route,{});
     if(endpoint==='/articles'){
@@ -452,6 +452,42 @@ test('NW13 production-build Chromium smoke (6 widths) and WebKit phone typograph
       }finally{await context.close();}
     });
   }
+  await t.test('M01.21 drawer groups compact, expand independently and preserve active route',async()=>{
+    const context=await browser.newContext({viewport:{width:390,height:844},reducedMotion:'reduce',serviceWorkers:'block'});
+    try{
+      await mock(context,[],true,null,false,true);
+      const page=await context.newPage();
+      await page.goto(origin+'/',{waitUntil:'domcontentloaded'});
+      await page.locator('.dthl-mobile-menu-button').click();
+      const drawer=page.getByRole('dialog',{name:'Chuyên mục',exact:true});
+      const news=drawer.locator('.newsroom-v4-drawer-group[aria-label="Tin tức"]');
+      const areas=drawer.locator('.newsroom-v4-drawer-group[aria-label="Tin theo xã"]');
+      const newsMore=drawer.getByRole('button',{name:'Xem thêm chuyên mục',exact:true});
+      const areaMore=drawer.getByRole('button',{name:'Xem thêm xã',exact:true});
+      await newsMore.waitFor({state:'visible'});
+      await areaMore.waitFor({state:'visible'});
+      assert.equal(await news.locator('a').count(),6,'home/latest plus four categories');
+      assert.equal(await areas.locator('a').count(),4,'four communes initially');
+      assert.equal(await newsMore.getAttribute('aria-expanded'),'false');
+      await newsMore.click();
+      assert.equal(await news.locator('a').count(),9,'all seven real fixture categories plus home/latest');
+      assert.equal(await areas.locator('a').count(),4,'other group unchanged');
+      await areaMore.click();
+      assert.equal(await areas.locator('a').count(),9);
+      await drawer.getByRole('button',{name:'Thu gọn chuyên mục',exact:true}).click();
+      assert.equal(await news.locator('a').count(),6);
+      assert.equal(await areas.locator('a').count(),9);
+      await drawer.getByRole('button',{name:'Thu gọn xã',exact:true}).click();
+      assert.equal(await areas.locator('a').count(),4);
+      await drawer.getByRole('button',{name:'Đóng menu',exact:true}).click();
+      await page.goto(origin+'/tin-tuc?category=anh-video',{waitUntil:'domcontentloaded'});
+      await page.locator('.dthl-mobile-menu-button').click();
+      await news.locator('a[href="/tin-tuc?category=anh-video"][aria-current="page"]').waitFor({state:'visible'});
+      assert.equal(await news.locator('a').count(),6,'active hidden category stays in compact group');
+      assert.equal(await newsMore.getAttribute('aria-expanded'),'false');
+      await checkPage(page,'compact drawer active route');
+    }finally{await context.close();}
+  });
   await t.test('M01.6 commune carousel: lazy area fetch and rolling five-column buffer',async()=>{
     // Keep first commune outside the 240px preload margin with a short viewport and real lead image.
     const context=await browser.newContext({viewport:{width:390,height:400},isMobile:true,hasTouch:true,reducedMotion:'reduce',serviceWorkers:'block'});

@@ -1,5 +1,9 @@
 # CHANGELOG — Nhật ký code, test và bàn giao
 
+## 2026-12-11 — M01.21 compact drawer groups
+
+- Collapse news and commune groups to six and four visible links respectively, expand independently, retain active route and all available links, add browser coverage. CI pending; no backend/DB change or deployment.
+
 ## 2026-12-11 — M01.20 balanced article block spacing
 
 - Preserve 1.5 line-height, balance paragraph/list margins at 6px and heading/figure margins at 8px, image-caption gap 6px. Check actual adjacent block geometry in existing browser fixture. No content change or backend deployment; CI pending.
