@@ -1,5 +1,9 @@
 # CHANGELOG — Nhật ký code, test và bàn giao
 
+## 2026-12-11 — M01.19 reader line spacing 1.5
+
+- Compact public article typography: line height 1.5, paragraph and heading margins, figure/caption spacing and empty Docs paragraphs. Browser regression for imported inline spacing; no backend or stored content changes. CI pending.
+
 ## 2026-12-11 — M01.18 PA3 and quick JSON metadata
 
 - Drawer icons, typography, group separators and search polish; add metadata JSON parser, apply/save-and-publish via existing authorized Docs workflow, commune assignment guidance and regression tests. No database migration. PR #111 CI 3/3 PASS, merged main e050255; VPS not deployed.

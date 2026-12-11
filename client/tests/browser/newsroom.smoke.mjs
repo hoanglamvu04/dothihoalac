@@ -21,7 +21,7 @@ const rows=Array.from({length:14},(_,i)=>({
   _id:(i+1).toString(16).padStart(24,'0'),slug:'nw13-fixture-'+i,title:i===0?'TIN THỬ NGHIỆM NEWSROOM HÒA LẠC':'Bài viết thử nghiệm '+i+' về quy hoạch Hòa Lạc',summary:'Sapo kiểm thử giao diện từ dữ liệu giả lập, không phải tin thật.',contentType:'article',status:'published',visibility:'public',publishedAt:new Date(Date.now()-i*60000).toISOString(),isFeatured:i===0,viewCount:14-i,primaryCategoryId:category,primaryAreaId:area,authorId:{displayName:'Biên tập thử nghiệm'},allowComments:false,tagIds:[tag],...(i===0?{thumbnailMediaId:{url:origin+'/fixture-broken.webp',width:1200,height:675}}:i===1?{thumbnailMediaId:{url:origin+'/fixture-image.svg',width:900,height:600}}:{})
 }));
 const profile={slug:'nw13-project',name:'Hồ sơ thử nghiệm',summary:'Dữ liệu hồ sơ giả lập phục vụ kiểm thử.',topic:tag};
-const detail={...rows[0],article:{presentation:{format:'longform'},sourceNote:'Nguồn kiểm thử',sourceUrl:'https://example.org/source'},body:{bodyHtml:'<h2>Phần thứ nhất</h2><p>Nội dung kiểm thử và <a href="/nha-dat/old">liên kết cũ</a>.</p><h3>Phần thứ hai</h3><p>Phần đọc tiếp.</p>',readingTime:2},editorialRecords:[{kind:'correction',text:'Thông báo đính chính thử nghiệm',reviewedAt:new Date().toISOString()}]};
+const detail={...rows[0],article:{presentation:{format:'longform'},sourceNote:'Nguồn kiểm thử',sourceUrl:'https://example.org/source'},body:{bodyHtml:'<h2>Phần thứ nhất</h2><p style="line-height:2.2;margin-bottom:36px"><span style="line-height:2.5">Nội dung kiểm thử</span> và <a href="/nha-dat/old">liên kết cũ</a>.</p><p><br></p><p>Đoạn tiếp theo.</p><figure style="margin:36px 0"><img src="/fixture-image.svg" alt="Ảnh kiểm thử" style="margin:24px auto"><figcaption style="margin-top:24px">Chú thích ảnh kiểm thử.</figcaption></figure><h3>Phần thứ hai</h3><p>Phần đọc tiếp.</p>',readingTime:2},editorialRecords:[{kind:'correction',text:'Thông báo đính chính thử nghiệm',reviewedAt:new Date().toISOString()}]};
 const json=(route,data,meta,status=200)=>route.fulfill({status,json:{success:status===200,data,...(meta?{meta}:{})}});
 const meta=(total,limit=100,page=1)=>({page,limit,total,totalPages:Math.max(1,Math.ceil(total/limit))});
 async function mock(context,archivedCalls,hasMedia=false,areaCalls=null,portraitLead=false){
@@ -409,6 +409,20 @@ test('NW13 production-build Chromium smoke (6 widths) and WebKit phone typograph
         await visible(page,'.nr-editorial-records');
         assert.ok((await page.locator('.nr-editorial-records').textContent()).includes('Thông báo đính chính thử nghiệm'));
         assert.equal(await page.locator('.nr-article-body a[href="/nha-dat/old"]').count(),0);
+        const spacing=await page.locator('.nr-article-body .article-body').evaluate(node=>{
+          const metrics=selector=>{
+            const element=node.querySelector(selector),style=getComputedStyle(element);
+            return {ratio:parseFloat(style.lineHeight)/parseFloat(style.fontSize),top:parseFloat(style.marginTop),bottom:parseFloat(style.marginBottom),size:parseFloat(style.fontSize),display:style.display};
+          };
+          return {body:metrics('p'),span:metrics('p span'),heading:metrics('h3'),figure:metrics('figure'),image:metrics('figure img'),caption:metrics('figcaption'),spacer:metrics('.article-paragraph-spacer')};
+        });
+        for(const key of ['body','span','heading','caption'])assert.ok(Math.abs(spacing[key].ratio-1.5)<.015,'1.5 line spacing: '+key);
+        assert.ok(spacing.body.bottom<=spacing.body.size*.51,'compact paragraph gap');
+        assert.ok(spacing.heading.top<=spacing.heading.size*.76,'compact heading gap');
+        assert.equal(spacing.figure.top,12);assert.equal(spacing.figure.bottom,8);
+        assert.equal(spacing.image.top,0);assert.equal(spacing.image.bottom,0);
+        assert.equal(spacing.caption.top,4);assert.equal(spacing.caption.bottom,0);
+        assert.equal(spacing.spacer.display,'none','empty Docs paragraph reserves no space');
         await page.waitForFunction(()=>document.querySelector('link[rel="canonical"]')?.href==='https://dothihoalac.vn/tin-tuc/nw13-fixture-0');
         await checkPage(page,'article '+width);
         if(width===390||width===1440){
