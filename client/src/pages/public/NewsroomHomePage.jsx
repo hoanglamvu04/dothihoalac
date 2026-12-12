@@ -141,6 +141,8 @@ export default function NewsroomHomePage() {
             </aside>
           </div>}
       </section>
+      <div className="editorial-content-grid">
+      <div className="editorial-main-feed">
       {initialized&&!taxonomyLoading&&!latest.loading&&!topicLoading?<div className="editorial-commune-feeds" aria-label="Tin theo xã">
         {communes.map(area=><NewsroomAreaCarousel key={area.key+':'+(area.slug||'missing')} area={area}
           renderStory={item=><StoryCard item={item} summary/>}/>)}
@@ -160,7 +162,9 @@ export default function NewsroomHomePage() {
           </div>}
         </section>;
       }):null}
+      </div>
       {!latest.loading&&!latest.error&&!topicLoading&&initialized?<NewsroomPopularSection excludeIds={occupied.map(item=>item._id||item.id)} excludeSlugs={occupied.map(item=>item.slug)}/>:null}
+      </div>
       <div className="editorial-more"><Link to="/ho-so-du-an">Hồ sơ dự án <ArrowRight size={16} aria-hidden="true"/></Link> <Link to="/tin-tuc">Đọc tất cả tin tức <ArrowRight size={16} aria-hidden="true"/></Link></div>
     </div>
   </div>;

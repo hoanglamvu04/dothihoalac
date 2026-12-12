@@ -24,7 +24,7 @@ const profile={slug:'nw13-project',name:'Hồ sơ thử nghiệm',summary:'Dữ 
 const detail={...rows[0],article:{presentation:{format:'longform'},sourceNote:'Nguồn kiểm thử',sourceUrl:'https://example.org/source'},body:{bodyHtml:'<h2>Phần thứ nhất</h2><p style="line-height:2.2;margin-bottom:36px"><span style="line-height:2.5">Nội dung kiểm thử</span> và <a href="/nha-dat/old">liên kết cũ</a>.</p><p><br></p><p>Đoạn tiếp theo.</p><figure style="margin:36px 0;border-radius:12px"><img src="/fixture-image.svg" alt="Ảnh kiểm thử" style="margin:24px auto;border-radius:12px"><figcaption style="margin-top:24px">Chú thích ảnh kiểm thử.</figcaption></figure><h3>Phần thứ hai</h3><p>Phần đọc tiếp.</p>',readingTime:2},editorialRecords:[{kind:'correction',text:'Thông báo đính chính thử nghiệm',reviewedAt:new Date().toISOString()}]};
 const json=(route,data,meta,status=200)=>route.fulfill({status,json:{success:status===200,data,...(meta?{meta}:{})}});
 const meta=(total,limit=100,page=1)=>({page,limit,total,totalPages:Math.max(1,Math.ceil(total/limit))});
-async function mock(context,archivedCalls,hasMedia=false,areaCalls=null,portraitLead=false,fullDrawer=false,accountUser=null){
+async function mock(context,archivedCalls,hasMedia=false,areaCalls=null,portraitLead=false,fullDrawer=false,accountUser=null,desktopFeed=false){
   await context.route('**/*',async route=>{
     const url=new URL(route.request().url());
     if(url.origin!==origin)return route.abort();
@@ -38,6 +38,7 @@ async function mock(context,archivedCalls,hasMedia=false,areaCalls=null,portrait
     if(endpoint==='/taxonomy/bootstrap')return json(route,{categories:[category,emptyCategory,{...category,slug:'old-property',name:'Legacy',contentScope:'property'},...(hasMedia?[{...category,_id:'650000000000000000000004',slug:'anh-video',name:'Ảnh & Video'}]:[]) ,...(fullDrawer?['ha-tang','kinh-te','giao-duc','doi-song'].map((slug,i)=>({...category,_id:'65000000000000000000002'+i,slug,name:['Hạ tầng','Kinh tế','Giáo dục','Đời sống'][i]})):[])],areas:areaCalls||fullDrawer?communeFixtures:[area],tags:[tag]});
     if(endpoint==='/auth/me'&&accountUser)return json(route,accountUser);
     if(endpoint==='/users/me/profile'&&accountUser)return json(route,accountUser.profile);
+    if(endpoint==='/users/me/bookmarks'&&accountUser)return json(route,[{_id:'650000000000000000000096',contentId:rows[1]}],meta(1));
     if(endpoint==='/auth/me'||endpoint==='/auth/refresh')return json(route,null,undefined,401);
     if(endpoint==='/system/branding')return json(route,{});
     if(endpoint==='/articles'){
@@ -48,7 +49,8 @@ async function mock(context,archivedCalls,hasMedia=false,areaCalls=null,portrait
       if(areaCalls&&areaSlug)areaCalls.push({area:areaSlug,page,limit,snapshot:url.searchParams.get('publishedTo')});
       const areaSource=areaCalls&&areaSlug==='xa-yen-xuan'?[...rows,...rows.map((row,i)=>({...row,_id:(i+15).toString(16).padStart(24,'0'),slug:'nw13-area-fixture-'+i}))].map(row=>({...row,primaryAreaId:communeFixtures[0]})):rows;
       const source=portraitLead?areaSource.map((row,i)=>i===0?{...row,thumbnailMediaId:{url:origin+'/fixture-portrait.svg',width:600,height:900}}:row):areaSource;
-      const matches=source.filter(row=>(!areaSlug||row.primaryAreaId.slug===areaSlug)&&(!categorySlug||row.primaryCategoryId.slug===categorySlug)&&(!q||row.title.toLowerCase().includes(q.toLowerCase())));
+      const feed=desktopFeed&&url.searchParams.get('sort')==='popular'?[{...rows[1],_id:'650000000000000000000098',slug:'nw13-popular-only',title:'Tin đọc nhiều riêng trong kiểm thử',viewCount:100},...source]:source;
+      const matches=feed.filter(row=>(!areaSlug||row.primaryAreaId.slug===areaSlug)&&(!categorySlug||row.primaryCategoryId.slug===categorySlug)&&(!q||row.title.toLowerCase().includes(q.toLowerCase())));
       return json(route,matches.slice((page-1)*limit,page*limit),meta(matches.length,limit,page));
     }
     if(endpoint==='/articles/nw13-preview')return json(route,{...detail,slug:'nw13-preview',title:'Bản nháp thử nghiệm',status:'draft',visibility:'private',viewerAccess:{preview:true}});
@@ -507,6 +509,33 @@ test('NW13 production-build Chromium smoke (6 widths) and WebKit phone typograph
       }finally{await context.close();}
     });
   }
+  await t.test('M02 desktop editorial hierarchy, commune grid and popular column',async()=>{
+    for(const width of [1024,1440]){
+      const context=await browser.newContext({viewport:{width,height:900},reducedMotion:'reduce',serviceWorkers:'block'});
+      try{
+        await mock(context,[],true,null,true,true,null,true);
+        const page=await context.newPage();
+        await page.goto(origin+'/',{waitUntil:'domcontentloaded'});
+        await visible(page,'.editorial-story--lead');await visible(page,'.editorial-secondary .editorial-story');
+        await visible(page,'.nr-home-popular .nr-rail-story');await visible(page,'.editorial-commune');
+        const geometry=await page.locator('.editorial-container').evaluate(node=>{
+          const get=selector=>node.querySelector(selector);
+          const box=selector=>{const r=get(selector).getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,right:r.right};};
+          const size=selector=>parseFloat(getComputedStyle(get(selector)).fontSize);
+          return {lead:box('.editorial-story--lead'),secondary:box('.editorial-secondary'),latest:box('.editorial-timeline'),feed:box('.editorial-main-feed'),popular:box('.nr-home-popular'),
+            leadSize:size('.editorial-story--lead .newsroom-card-title__link'),secondarySize:size('.editorial-secondary .newsroom-card-title__link'),
+            communeColumns:getComputedStyle(get('.editorial-commune-feeds')).gridTemplateColumns.split(' ').length};
+        });
+        assert.ok(geometry.lead.width>geometry.secondary.width*1.6&&geometry.leadSize>geometry.secondarySize,'strong lead hierarchy');
+        assert.ok(geometry.lead.right<geometry.secondary.x&&geometry.secondary.right<geometry.latest.x,'three non-overlapping top columns');
+        assert.ok(Math.abs(geometry.lead.y-geometry.latest.y)<2,'latest aligned beside lead');
+        assert.ok(geometry.feed.right<geometry.popular.x&&Math.abs(geometry.feed.y-geometry.popular.y)<2,'real popular rail beside local news');
+        assert.equal(geometry.communeColumns,width>=1180?2:1);
+        await checkHeadlineClamp(page,'.editorial-top-grid .newsroom-card-title__link');
+        await checkPage(page,'M02 desktop '+width);
+      }finally{await context.close();}
+    }
+  });
   await t.test('M01.23 authenticated account overview and three equal mobile dock slots',async()=>{
     const fixture={_id:'650000000000000000000099',username:'newsroom-reader',displayName:'Bạn đọc thử nghiệm',roles:[],permissions:[],profile:{displayName:'Bạn đọc thử nghiệm',avatarMediaId:null}};
     for(const width of [320,390,1440]){
@@ -532,6 +561,18 @@ test('NW13 production-build Chromium smoke (6 widths) and WebKit phone typograph
           assert.equal(await dock.locator('a[aria-current="page"]').getAttribute('href'),'/tai-khoan');
         }
         await checkPage(page,'account overview '+width);
+        for(const [path,selector] of [['ho-so','.profile-settings-form-card'],['bao-mat','.account-security-page .account-page-card'],['phien-dang-nhap','.account-sessions-page .account-page-card'],['thong-bao','.account-notifications-page .account-page-card'],['da-luu','.nr-account-saved-row']]){
+          await page.goto(origin+'/tai-khoan/'+path,{waitUntil:'domcontentloaded'});
+          await visible(page,selector);
+          assert.equal(await page.locator('.newsroom-account-center.is-subpage').count(),1);
+          assert.equal(await page.locator('.account-shell-nav a[aria-current="page"]').getAttribute('href'),'/tai-khoan/'+path);
+          assert.equal(await page.locator('.account-shell-nav a[aria-current="page"] svg').count(),2);
+          if(width<=760)await visible(page,'.account-mobile-header');
+          const card=await page.locator(path==='ho-so'?'.profile-settings-form-card':'.account-page-card').first().evaluate(node=>({radius:getComputedStyle(node).borderTopLeftRadius,shadow:getComputedStyle(node).boxShadow}));
+          assert.equal(card.radius,'10px');assert.equal(card.shadow,'none');
+          if(path==='da-luu')assert.equal(await page.locator('.nr-account-saved-copy a').getAttribute('href'),'/tin-tuc/nw13-fixture-1');
+          await checkPage(page,'account '+path+' '+width);
+        }
       }finally{await context.close();}
     }
   });
@@ -586,7 +627,7 @@ test('NW13 production-build Chromium smoke (6 widths) and WebKit phone typograph
         const main=container.querySelector('.editorial-main-section');
         const communes=container.querySelector('.editorial-commune-feeds');
         const topics=Array.from(container.querySelectorAll('.editorial-topic'));
-        return {immediatelyAfterLead:main.nextElementSibling===communes,topicCount:topics.length,
+        return {immediatelyAfterLead:main.nextElementSibling===communes.closest('.editorial-content-grid')&&communes.parentElement.firstElementChild===communes,topicCount:topics.length,
           topicsBelow:topics.every(topic=>Boolean(communes.compareDocumentPosition(topic)&Node.DOCUMENT_POSITION_FOLLOWING))};
       });
       assert.equal(order.immediatelyAfterLead,true,'commune feeds immediately follow featured/latest news');
