@@ -119,3 +119,34 @@
 @media(max-width:760px) {
   .nr-article-page .nr-reactions .reaction-bar {flex-direction:column;align-items:flex-start;}
 }
+
+/* M01.23: consistent compact pill actions; preserve preview and shared ReactionBar logic. */
+.nr-article-page .nr-reactions .reaction-bar:not(.reaction-bar--preview) {
+  display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;
+  border:0;margin:0;padding:0;
+}
+.nr-article-page .nr-reactions .reaction-bar:not(.reaction-bar--preview) .reaction-actions {
+  display:flex !important;flex-direction:row !important;flex-wrap:nowrap !important;
+  align-items:center;justify-content:flex-start;gap:8px;min-width:0;max-width:100%;
+}
+.nr-article-page .nr-reactions .reaction-bar:not(.reaction-bar--preview) :is(.reaction-actions,.reaction-picker__choices)>button {
+  display:inline-flex !important;flex-direction:row !important;flex-wrap:nowrap !important;
+  align-items:center;justify-content:center;flex:0 0 auto;gap:6px;
+  width:auto;min-width:0;min-height:44px;margin:0;padding:0 11px;
+  border:0;border-radius:999px;background:var(--brand-surface-2);
+  color:var(--brand-text);font-family:inherit;font-size:14px;font-weight:500;line-height:1.4;
+  white-space:nowrap !important;
+}
+.nr-article-page .nr-reactions .reaction-bar:not(.reaction-bar--preview) :is(.reaction-actions,.reaction-picker__choices)>button:is(:hover,.is-active,[aria-pressed="true"]) {
+  background:var(--brand-primary-soft);color:var(--brand-primary);
+}
+.nr-article-page .nr-reactions .reaction-bar:not(.reaction-bar--preview) :is(.reaction-actions,.reaction-picker__choices)>button>svg {
+  display:block;flex:0 0 16px;width:16px;height:16px;margin:0;
+}
+@media(max-width:760px) {
+  .nr-article-page .nr-reactions .reaction-bar:not(.reaction-bar--preview) {flex-direction:column;align-items:flex-start;}
+}
+@media(max-width:360px) {
+  .nr-article-page .nr-reactions .reaction-bar:not(.reaction-bar--preview) :is(.reaction-actions,.reaction-picker__choices) {gap:6px;}
+  .nr-article-page .nr-reactions .reaction-bar:not(.reaction-bar--preview) :is(.reaction-actions,.reaction-picker__choices)>button {font-size:13px;padding-inline:8px;gap:5px;}
+}

@@ -24,7 +24,7 @@ const profile={slug:'nw13-project',name:'Hồ sơ thử nghiệm',summary:'Dữ 
 const detail={...rows[0],article:{presentation:{format:'longform'},sourceNote:'Nguồn kiểm thử',sourceUrl:'https://example.org/source'},body:{bodyHtml:'<h2>Phần thứ nhất</h2><p style="line-height:2.2;margin-bottom:36px"><span style="line-height:2.5">Nội dung kiểm thử</span> và <a href="/nha-dat/old">liên kết cũ</a>.</p><p><br></p><p>Đoạn tiếp theo.</p><figure style="margin:36px 0;border-radius:12px"><img src="/fixture-image.svg" alt="Ảnh kiểm thử" style="margin:24px auto;border-radius:12px"><figcaption style="margin-top:24px">Chú thích ảnh kiểm thử.</figcaption></figure><h3>Phần thứ hai</h3><p>Phần đọc tiếp.</p>',readingTime:2},editorialRecords:[{kind:'correction',text:'Thông báo đính chính thử nghiệm',reviewedAt:new Date().toISOString()}]};
 const json=(route,data,meta,status=200)=>route.fulfill({status,json:{success:status===200,data,...(meta?{meta}:{})}});
 const meta=(total,limit=100,page=1)=>({page,limit,total,totalPages:Math.max(1,Math.ceil(total/limit))});
-async function mock(context,archivedCalls,hasMedia=false,areaCalls=null,portraitLead=false,fullDrawer=false){
+async function mock(context,archivedCalls,hasMedia=false,areaCalls=null,portraitLead=false,fullDrawer=false,accountUser=null){
   await context.route('**/*',async route=>{
     const url=new URL(route.request().url());
     if(url.origin!==origin)return route.abort();
@@ -36,6 +36,8 @@ async function mock(context,archivedCalls,hasMedia=false,areaCalls=null,portrait
     const endpoint=p.slice('/api/v1'.length);
     if(/^\/(?:community|properties|jobs|projects|drafts)(?:\/|$)/.test(endpoint)){archivedCalls.push(p);return json(route,null,undefined,404);}
     if(endpoint==='/taxonomy/bootstrap')return json(route,{categories:[category,emptyCategory,{...category,slug:'old-property',name:'Legacy',contentScope:'property'},...(hasMedia?[{...category,_id:'650000000000000000000004',slug:'anh-video',name:'Ảnh & Video'}]:[]) ,...(fullDrawer?['ha-tang','kinh-te','giao-duc','doi-song'].map((slug,i)=>({...category,_id:'65000000000000000000002'+i,slug,name:['Hạ tầng','Kinh tế','Giáo dục','Đời sống'][i]})):[])],areas:areaCalls||fullDrawer?communeFixtures:[area],tags:[tag]});
+    if(endpoint==='/auth/me'&&accountUser)return json(route,accountUser);
+    if(endpoint==='/users/me/profile'&&accountUser)return json(route,accountUser.profile);
     if(endpoint==='/auth/me'||endpoint==='/auth/refresh')return json(route,null,undefined,401);
     if(endpoint==='/system/branding')return json(route,{});
     if(endpoint==='/articles'){
@@ -244,6 +246,23 @@ async function checkArticleMediaAndReactions(page){
   }
   assert.ok(Math.abs(buttons[0].top-buttons[1].top)<1&&Math.abs(buttons[0].bottom-buttons[1].bottom)<1,'both reactions on one row');
   assert.ok(buttons[0].right<=buttons[1].left-4,'clear separation between buttons');
+  const utilities=await page.locator('.nr-reactions .reaction-actions>button').evaluateAll(nodes=>nodes.map(button=>{
+    const box=button.getBoundingClientRect(),icon=button.querySelector('svg').getBoundingClientRect();
+    const text=Array.from(button.childNodes).find(node=>node.nodeType===3&&node.textContent.trim());
+    const range=document.createRange();range.selectNodeContents(text);
+    const label=range.getBoundingClientRect(),css=getComputedStyle(button);
+    return {top:box.top,bottom:box.bottom,left:box.left,right:box.right,height:box.height,
+      direction:css.flexDirection,horizontal:icon.right<=label.left-2,
+      centerDelta:Math.abs((icon.top+icon.bottom-label.top-label.bottom)/2),radius:css.borderTopLeftRadius,background:css.backgroundColor};
+  }));
+  assert.equal(utilities.length,3);
+  for(const item of utilities){
+    assert.equal(item.direction,'row');
+    assert.ok(item.height>=43.5&&item.horizontal&&item.centerDelta<4,'utility icon and text inline: '+JSON.stringify(item));
+    assert.equal(item.radius,'999px');
+    assert.ok(Math.abs(item.top-utilities[0].top)<1&&Math.abs(item.bottom-utilities[0].bottom)<1,'utility buttons same row');
+  }
+  assert.ok(utilities[2].right<=await page.evaluate(()=>document.documentElement.clientWidth)+1,'utility group fits viewport');
 }
 async function robots(page,value){await page.waitForFunction(expected=>document.querySelector('meta[name="robots"]')?.content.includes(expected),value);}
 test('NW13 production-build Chromium smoke (6 widths) and WebKit phone typography, isolated fixture API', {timeout:300000}, async t=>{
@@ -480,6 +499,34 @@ test('NW13 production-build Chromium smoke (6 widths) and WebKit phone typograph
       }finally{await context.close();}
     });
   }
+  await t.test('M01.23 authenticated account overview and three equal mobile dock slots',async()=>{
+    const fixture={_id:'650000000000000000000099',username:'newsroom-reader',displayName:'Bạn đọc thử nghiệm',roles:[],permissions:[],profile:{displayName:'Bạn đọc thử nghiệm',avatarMediaId:null}};
+    for(const width of [320,390,1440]){
+      const context=await browser.newContext({viewport:{width,height:844},reducedMotion:'reduce',serviceWorkers:'block'});
+      try{
+        await mock(context,[],false,null,false,false,fixture);
+        const page=await context.newPage();
+        await page.goto(origin+'/tai-khoan',{waitUntil:'domcontentloaded'});
+        await visible(page,'.nr-account-hero h1');
+        assert.equal(await page.locator('.nr-account-hero h1').textContent(),fixture.displayName);
+        assert.equal(await page.locator('.nr-account-avatar-fallback').textContent(),'BĐ');
+        assert.equal(await page.locator('.nr-account-group').count(),2);
+        const links=page.locator('.nr-account-menu-item');
+        assert.deepEqual(await links.evaluateAll(nodes=>nodes.map(node=>node.getAttribute('href'))),['/tai-khoan/ho-so','/tai-khoan/bao-mat','/tai-khoan/phien-dang-nhap','/tai-khoan/thong-bao','/tai-khoan/da-luu','/gui-tin','/tin-tuc']);
+        assert.ok(await links.evaluateAll(nodes=>nodes.every(node=>node.querySelector('svg')&&node.getBoundingClientRect().height>=44)));
+        if(width<=760){
+          const dock=page.locator('.account-mobile-dock');
+          await dock.waitFor({state:'visible'});
+          const slots=await dock.locator('a').evaluateAll(nodes=>nodes.map(node=>({width:node.getBoundingClientRect().width,left:node.getBoundingClientRect().left,right:node.getBoundingClientRect().right})));
+          assert.equal(slots.length,3);
+          assert.ok(slots.every(slot=>Math.abs(slot.width-slots[0].width)<1));
+          assert.ok(slots[2].right>=width-12,'no two empty dock slots');
+          assert.equal(await dock.locator('a[aria-current="page"]').getAttribute('href'),'/tai-khoan');
+        }
+        await checkPage(page,'account overview '+width);
+      }finally{await context.close();}
+    }
+  });
   await t.test('M01.21 drawer groups compact, expand independently and preserve active route',async()=>{
     const context=await browser.newContext({viewport:{width:390,height:844},reducedMotion:'reduce',serviceWorkers:'block'});
     try{

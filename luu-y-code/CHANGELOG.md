@@ -1,5 +1,9 @@
 # CHANGELOG — Nhật ký code, test và bàn giao
 
+## 2026-12-12 — M01.23 article actions and account overview
+
+- Unify five article action buttons, preserve separate compact rows on phones. Build styled newsroom account overview with real profile/avatar and grouped existing destinations; fix three-slot mobile dock. Add browser regression tests, CI pending, no backend/DB changes or production deployment.
+
 ## 2026-12-12 — M01.22 square article photos and horizontal reactions
 
 - Public reader photo corners 0px, no crop or size change. Like/Dislike icons and labels aligned on one row; separate buttons with 44px minimum touch height. Add Chromium and WebKit geometry regressions. Frontend only; CI pending, no VPS deployment.

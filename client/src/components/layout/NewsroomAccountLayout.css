@@ -1,0 +1,57 @@
+/* M01.23 — Newsroom account: retain existing protected pages, theme and real profile. */
+.newsroom-account-center .newsroom-account-overview {
+  display:grid;gap:20px;min-width:0;max-width:960px;color:var(--brand-text);
+}
+.newsroom-account-center .nr-account-hero {
+  display:flex;align-items:center;gap:18px;padding:22px;
+  background:var(--brand-primary);color:#fff;border-radius:12px;
+}
+.newsroom-account-center .nr-account-avatar {
+  display:grid;place-items:center;flex:0 0 76px;width:76px;height:76px;
+  background:rgba(255,255,255,.14);border:2px solid rgba(255,255,255,.6);
+  border-radius:50%;overflow:hidden;
+}
+.newsroom-account-center .nr-account-avatar img {display:block;width:100%;height:100%;object-fit:cover;border-radius:50%;}
+.newsroom-account-center .nr-account-avatar-fallback {font-size:24px;font-weight:700;line-height:1;color:#fff;}
+.newsroom-account-center .nr-account-identity {flex:1;min-width:0;}
+.newsroom-account-center .nr-account-greeting {margin:0 0 2px;font-size:13px;line-height:1.4;color:#fff;opacity:.85;}
+.newsroom-account-center .nr-account-hero h1 {
+  margin:0;color:#fff;font-size:clamp(20px,2.6vw,26px);font-weight:700;letter-spacing:-.02em;line-height:1.25;overflow-wrap:anywhere;
+}
+.newsroom-account-center .nr-account-subtitle {margin:5px 0 0;font-size:12px;line-height:1.4;color:#fff;opacity:.85;}
+.newsroom-account-center .nr-account-edit {display:inline-flex;align-items:center;gap:4px;min-height:36px;margin-top:5px;color:#fff;text-decoration:underline;text-underline-offset:3px;font-size:13px;font-weight:600;}
+.newsroom-account-center .nr-account-groups {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start;}
+.newsroom-account-center .nr-account-group {min-width:0;display:grid;gap:8px;}
+.newsroom-account-center .nr-account-group h2 {font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;line-height:1.4;color:var(--brand-muted);margin:0 2px;}
+.newsroom-account-center .nr-account-menu {border:1px solid var(--brand-border);background:var(--brand-surface);border-radius:10px;overflow:hidden;}
+.newsroom-account-center .nr-account-menu-item {
+  display:flex;align-items:center;gap:12px;min-width:0;min-height:66px;padding:12px;
+  color:var(--brand-text);text-decoration:none;transition:background .15s ease;
+}
+.newsroom-account-center .nr-account-menu-item+.nr-account-menu-item {border-top:1px solid var(--brand-border);}
+.newsroom-account-center .nr-account-menu-item:hover {background:var(--brand-surface-2);}
+.newsroom-account-center .nr-account-menu-icon {
+  display:grid;place-items:center;flex:0 0 38px;height:38px;border-radius:8px;
+  background:var(--brand-primary-soft);color:var(--brand-primary);
+}
+.newsroom-account-center .nr-account-menu-copy {display:grid;gap:3px;flex:1;min-width:0;}
+.newsroom-account-center .nr-account-menu-copy strong {font-size:15px;line-height:1.4;font-weight:600;overflow-wrap:anywhere;}
+.newsroom-account-center .nr-account-menu-copy small {font-size:12px;line-height:1.4;color:var(--brand-muted);overflow-wrap:anywhere;}
+.newsroom-account-center .nr-account-chevron {flex:none;color:var(--brand-muted);}
+.newsroom-account-center .nr-account-menu-item:focus-visible,.newsroom-account-center .nr-account-edit:focus-visible {outline:2px solid var(--ui-focus);outline-offset:-2px;}
+@media(max-width:980px) {
+  .newsroom-account-center .nr-account-groups {grid-template-columns:minmax(0,1fr);}
+}
+@media(max-width:760px) {
+  .account-center-page.newsroom-account-center .account-center-container {width:calc(100% - 24px) !important;max-width:600px;}
+  .newsroom-account-center .newsroom-account-overview {gap:16px;}
+  .newsroom-account-center .nr-account-hero {padding:16px;gap:12px;}
+  .newsroom-account-center .nr-account-avatar {width:58px;height:58px;flex-basis:58px;}
+  .newsroom-account-center .nr-account-avatar-fallback {font-size:20px;}
+  .newsroom-account-center .nr-account-hero h1 {font-size:21px;}
+  .newsroom-account-center .nr-account-menu-item {padding:10px 12px;min-height:64px;gap:10px;}
+  .newsroom-account-center .nr-account-menu-icon {flex-basis:34px;height:34px;}
+  .newsroom-account-center .account-mobile-dock {grid-template-columns:repeat(3,minmax(0,1fr)) !important;}
+  .newsroom-account-center .account-mobile-dock>a {min-height:48px;}
+  body.dthl-mobile-drawer-open .newsroom-account-center .account-mobile-dock {display:none !important;}
+}

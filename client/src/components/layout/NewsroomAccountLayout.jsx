@@ -26,6 +26,7 @@ import './AccountLayout.css';
 import './AccountMobile.css';
 import './AccountDesktopReference.css';
 import './AccountGreenFinal.css';
+import './NewsroomAccountLayout.css';
 
 const MOBILE_TITLES = [
   ['/tai-khoan/ho-so', 'Thông tin tài khoản'],
@@ -114,7 +115,7 @@ export default function AccountLayoutImpl() {
   return (
     <div
       className={[
-        'account-center-page',
+        'account-center-page newsroom-account-center',
         isOverview ? 'is-overview' : 'is-subpage',
       ].join(' ')}
     >
@@ -148,7 +149,7 @@ export default function AccountLayoutImpl() {
 
         <div className="account-center-workspace">
           <aside className="account-shell-sidebar"><nav className="account-shell-nav" aria-label="Tài khoản">
-            <NavLink to="/tai-khoan" end>Tổng quan</NavLink>
+            <NavLink to="/tai-khoan" end><UserRound size={17} aria-hidden="true"/> Tổng quan</NavLink>
             {MOBILE_TITLES.map(([to,title]) => <NavLink key={to} to={to}>{title}</NavLink>)}
           </nav></aside>
 
