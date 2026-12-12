@@ -55,3 +55,69 @@
   .newsroom-account-center .account-mobile-dock>a {min-height:48px;}
   body.dthl-mobile-drawer-open .newsroom-account-center .account-mobile-dock {display:none !important;}
 }
+
+/* M02: shared newsroom account surface, no changes to forms/API/auth. */
+.account-center-page.newsroom-account-center {
+  --account-green:var(--brand-primary);--account-green-dark:var(--brand-primary);--account-green-soft:var(--brand-primary-soft);
+  --account-border:var(--brand-border);--account-ink:var(--brand-text);--account-muted:var(--brand-muted);
+  background:var(--brand-surface-2);color:var(--brand-text);
+}
+.newsroom-account-center .nr-account-sidebar-intro {padding:16px 14px 12px;border-bottom:1px solid var(--brand-border);display:grid;gap:5px;}
+.newsroom-account-center .nr-account-sidebar-intro span {font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--brand-muted);}
+.newsroom-account-center .nr-account-sidebar-intro strong {font-size:16px;line-height:1.4;color:var(--brand-text);overflow-wrap:anywhere;}
+.account-center-page.newsroom-account-center .account-shell-sidebar {border:1px solid var(--brand-border);border-radius:10px;background:var(--brand-surface);box-shadow:none;}
+.account-center-page.newsroom-account-center .account-shell-nav {display:grid;padding:8px;gap:4px;}
+.account-center-page.newsroom-account-center .account-shell-nav>a {display:flex;align-items:center;gap:9px;min-height:44px;padding:8px 10px;border-radius:6px;color:var(--brand-text);font-size:14px;font-weight:550;text-decoration:none;}
+.account-center-page.newsroom-account-center .account-shell-nav>a>span {flex:1;min-width:0;overflow-wrap:anywhere;}
+.account-center-page.newsroom-account-center .account-shell-nav>a svg {flex:none;color:var(--brand-primary);}
+.account-center-page.newsroom-account-center .account-shell-nav>a:is(:hover,[aria-current="page"]) {background:var(--brand-primary-soft);color:var(--brand-primary);box-shadow:none;}
+.account-center-page.newsroom-account-center .account-shell-nav>a:focus-visible {outline:2px solid var(--ui-focus);outline-offset:-2px;}
+.account-center-page.newsroom-account-center.is-subpage .account-page-view {
+  --ap-green:var(--brand-primary);--ap-green-hover:var(--brand-primary);--ap-green-dark:var(--brand-primary);--ap-green-soft:var(--brand-primary-soft);--ap-green-border:var(--brand-border);
+  --ap-ink:var(--brand-text);--ap-text:var(--brand-text);--ap-muted:var(--brand-muted);--ap-border:var(--brand-border);
+}
+.account-center-page.newsroom-account-center.is-subpage .profile-settings-page {
+  --profile-green:var(--brand-primary);--profile-green-hover:var(--brand-primary);--profile-green-dark:var(--brand-primary);--profile-green-soft:var(--brand-primary-soft);--profile-green-border:var(--brand-border);
+  --profile-ink:var(--brand-text);--profile-text:var(--brand-text);--profile-muted:var(--brand-muted);--profile-border:var(--brand-border);
+}
+.account-center-page.newsroom-account-center.is-subpage :is(.account-page-view,.profile-settings-page) {gap:16px;min-width:0;}
+.account-center-page.newsroom-account-center.is-subpage .account-page-heading {min-height:0;align-items:flex-start;padding:0 0 14px;border-bottom:1px solid var(--brand-border);gap:12px;flex-wrap:wrap;}
+.account-center-page.newsroom-account-center.is-subpage .account-page-heading h2 {font-size:clamp(20px,2vw,27px);line-height:1.3;font-weight:700;letter-spacing:-.02em;color:var(--brand-text);}
+.account-center-page.newsroom-account-center.is-subpage .account-page-heading__eyebrow {font-size:12px;color:var(--brand-primary);letter-spacing:.04em;}
+.account-center-page.newsroom-account-center.is-subpage .account-page-heading p {font-size:14px;line-height:1.5;color:var(--brand-muted);}
+.account-center-page.newsroom-account-center.is-subpage :is(.account-page-card,.profile-settings-card) {padding:18px;border:1px solid var(--brand-border);border-radius:10px;background:var(--brand-surface);box-shadow:none;}
+.account-center-page.newsroom-account-center.is-subpage :is(.account-page-card__header,.profile-settings-card__heading) {padding-bottom:12px;margin-bottom:14px;border-color:var(--brand-border);}
+.account-center-page.newsroom-account-center.is-subpage :is(.account-page-card__header h3,.profile-settings-card__heading h2) {font-size:17px;line-height:1.4;color:var(--brand-text);}
+.account-center-page.newsroom-account-center.is-subpage :is(.account-page-card__header p,.profile-settings-card__heading p) {font-size:13px;line-height:1.5;color:var(--brand-muted);}
+.account-center-page.newsroom-account-center.is-subpage :is(.account-page-button,.profile-settings-button) {min-height:44px;border-radius:6px;font-size:14px;box-shadow:none;}
+.account-center-page.newsroom-account-center.is-subpage :is(.account-field,.profile-settings-field)>label {font-size:14px;line-height:1.4;}
+.account-center-page.newsroom-account-center.is-subpage :is(.account-input input,.account-input select,.profile-settings-input input,.profile-settings-input select,.profile-settings-field textarea) {font-size:16px;line-height:1.5;min-width:0;max-width:100%;}
+.account-center-page.newsroom-account-center.is-subpage :is(.account-input,.profile-settings-input) {min-height:44px;border-radius:6px;border-color:var(--brand-border);background:var(--brand-surface);}
+.account-center-page.newsroom-account-center.is-subpage :is(.account-session-item,.account-notification-item,.account-verification-card,.notification-follow-controls) {border-radius:8px;box-shadow:none;min-width:0;}
+.account-center-page.newsroom-account-center.is-subpage :is(.account-session-item,.account-notification-item,.account-verification-card) strong {font-size:14px;line-height:1.4;}
+.account-center-page.newsroom-account-center.is-subpage :is(.account-session-item small,.account-notification-item p,.account-verification-card small) {font-size:12px;line-height:1.5;overflow-wrap:anywhere;}
+.account-center-page.newsroom-account-center.is-subpage .account-filter-tabs {display:flex;flex-wrap:wrap;gap:4px;}
+.account-center-page.newsroom-account-center.is-subpage .account-filter-tabs button {font-size:13px;min-height:40px;}
+.account-center-page.newsroom-account-center .nr-account-saved-list {display:grid;min-width:0;}
+.account-center-page.newsroom-account-center .nr-account-saved-row {display:flex;align-items:flex-start;gap:14px;min-width:0;padding:16px 0;}
+.account-center-page.newsroom-account-center .nr-account-saved-row+.nr-account-saved-row {border-top:1px solid var(--brand-border);}
+.account-center-page.newsroom-account-center .nr-account-saved-icon {display:grid;place-items:center;width:38px;height:38px;flex:none;border-radius:6px;background:var(--brand-primary-soft);color:var(--brand-primary);}
+.account-center-page.newsroom-account-center .nr-account-saved-copy {flex:1;min-width:0;}
+.account-center-page.newsroom-account-center .nr-account-saved-copy h3 {margin:0 0 5px;font-size:16px;line-height:1.4;font-weight:650;overflow-wrap:anywhere;}
+.account-center-page.newsroom-account-center .nr-account-saved-copy small {font-size:12px;color:var(--brand-muted);}
+.account-center-page.newsroom-account-center .nr-account-saved-copy p {font-size:14px;line-height:1.5;margin:5px 0 0;color:var(--brand-muted);overflow-wrap:anywhere;}
+.account-center-page.newsroom-account-center .nr-account-saved-copy a:hover {color:var(--brand-primary);}
+@media(min-width:901px) {
+  .account-center-page.newsroom-account-center .account-center-container {width:min(calc(100% - 48px),1120px);}
+  .account-center-page.newsroom-account-center .account-center-workspace {grid-template-columns:236px minmax(0,1fr);gap:24px;}
+}
+@media(max-width:760px) {
+  .account-center-page.newsroom-account-center.is-subpage :is(.account-page-card,.profile-settings-card) {padding:14px;}
+  .account-center-page.newsroom-account-center.is-subpage .account-page-heading p {font-size:13px;}
+  .account-center-page.newsroom-account-center.is-subpage .account-page-heading>.account-form-actions {display:flex;flex-wrap:wrap;gap:8px;}
+  .account-center-page.newsroom-account-center.is-subpage .account-page-heading>.account-form-actions .account-page-button {width:auto;}
+  .account-center-page.newsroom-account-center .nr-account-saved-row {gap:10px;flex-wrap:wrap;}
+  .account-center-page.newsroom-account-center .nr-account-saved-row .account-page-button {margin-left:auto;}
+  .account-center-page.newsroom-account-center .nr-account-saved-icon {width:32px;height:32px;}
+  .account-center-page.newsroom-account-center .account-mobile-header strong {font-size:16px;color:var(--brand-text);}
+}

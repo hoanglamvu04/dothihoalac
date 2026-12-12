@@ -1,5 +1,9 @@
 # CHANGELOG — Nhật ký code, test và bàn giao
 
+## 2026-12-13 — M02 desktop editorial and account subpages
+
+- Three-column desktop lead/secondary/latest, two-column local feeds when space permits, real popular sidebar, compact desktop topic/listing grid. Maintain mobile feed order and current data/logic. Add shared account sidebar/icons, consistent cards/form controls and styled saved articles, retain all five protected subpages/actions. Browser regression coverage, CI pending, no backend/DB change or deployment.
+
 ## 2026-12-12 — M01.24 smart article search V1
 
 - Vietnamese accent-insensitive multi-term matching, bounded aliases, UTC+7 date intent and optional relevance ranking before pagination. Retain public restrictions and selected filters. Add relevance tab, visible empty recovery and explicit global search link. Unit/Mongo/browser tests; PR #112 CI 3/3 PASS, merged main 42d0831. No DB migration or production deployment.
