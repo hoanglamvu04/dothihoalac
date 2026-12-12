@@ -51,6 +51,7 @@
 | DTHL-NW-M01.19 | Giãn dòng bài chi tiết 1.5 | CODE_DONE / CI_PENDING | Compact paragraph, heading and caption spacing; remove empty Docs spacers; public reader only |
 | DTHL-NW-M01.20 | Cân khoảng cách thân bài | CODE_DONE / CI_PENDING | Keep 1.5 line height; symmetric paragraph/heading/figure margins, 6px caption gap; validate actual rendered geometry |
 | DTHL-NW-M01.21 | Thu gọn menu chuyên mục | CODE_DONE / CI_PENDING | Six news links, four commune links, independent accessible expand/collapse and active route visibility |
+| DTHL-NW-M01.22 | Ảnh vuông góc, nút cảm xúc một dòng | CODE_DONE / CI_PENDING | Public reader only; 0px corners, preserve natural photo aspect ratio, horizontal Like/Dislike geometry; Chromium/WebKit tests |
 | DTHL-NW-M02 | Desktop editorial polish | TODO | Chỉ thực hiện sau khi chủ dự án duyệt mobile trên thiết bị thật; không đổi backend hay đưa lại dịch vụ |
 
 **Thứ tự bắt buộc:** NW00 → NW01 → NW02/NW03 → NW04–NW08 → NW09–NW12 → NW13. Có thể gộp NW02–03 sau gate NW01; không xây lại module legacy. NW01–03 là ưu tiên gần nhất. Phạm vi admin/SEO được bảo vệ từ đầu, cải tiến sâu sau khi public surface ổn định.

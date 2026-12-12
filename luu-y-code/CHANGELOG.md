@@ -1,5 +1,9 @@
 # CHANGELOG — Nhật ký code, test và bàn giao
 
+## 2026-12-12 — M01.22 square article photos and horizontal reactions
+
+- Public reader photo corners 0px, no crop or size change. Like/Dislike icons and labels aligned on one row; separate buttons with 44px minimum touch height. Add Chromium and WebKit geometry regressions. Frontend only; CI pending, no VPS deployment.
+
 ## 2026-12-11 — M01.21 compact drawer groups
 
 - Collapse news and commune groups to six and four visible links respectively, expand independently, retain active route and all available links, add browser coverage. CI pending; no backend/DB change or deployment.

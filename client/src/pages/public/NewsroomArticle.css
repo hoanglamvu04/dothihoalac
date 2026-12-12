@@ -89,3 +89,33 @@
 .nr-article-page .nr-article-body .article-body .article-paragraph-spacer { display:none !important; margin:0 !important; }
 .nr-article-page .nr-article-body .article-body > :first-child { margin-block-start:0 !important; }
 .nr-article-page .nr-article-body .article-body > :last-child { margin-block-end:0 !important; }
+
+/* M01.22: square-corner editorial photos, single-line reaction buttons.
+   Limit the override to the public article reader; shared cards and admin remain unchanged. */
+.nr-article-page :is(.nr-article-cover,.nr-article-body .article-body figure),
+.nr-article-page :is(.nr-article-cover,.nr-article-body .article-body) img {
+  border-radius:0 !important;
+}
+.nr-article-page .nr-reactions .reaction-bar {
+  flex-wrap:wrap;align-items:center;gap:8px;
+}
+.nr-article-page .nr-reactions .reaction-picker__choices {
+  display:flex !important;flex-direction:row !important;flex-wrap:nowrap !important;
+  align-items:center;gap:8px;
+}
+.nr-article-page .nr-reactions .reaction-picker__choices > button {
+  display:inline-flex !important;flex-direction:row !important;flex-wrap:nowrap !important;
+  flex:0 0 auto;align-items:center;justify-content:center;gap:6px;
+  width:auto;min-width:0;min-height:44px;padding:0 12px;
+  font-size:14px;line-height:1.4;white-space:nowrap !important;
+}
+.nr-article-page .nr-reactions .reaction-picker__choices > button > svg {
+  display:block;flex:0 0 16px;width:16px;height:16px;margin:0;
+}
+.nr-article-page .nr-reactions .reaction-picker__choices > button > small {
+  display:inline !important;flex:0 0 auto;margin:0;padding:0;
+  font-size:inherit;line-height:inherit;white-space:nowrap;
+}
+@media(max-width:760px) {
+  .nr-article-page .nr-reactions .reaction-bar {flex-direction:column;align-items:flex-start;}
+}

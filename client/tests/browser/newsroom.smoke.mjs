@@ -21,7 +21,7 @@ const rows=Array.from({length:14},(_,i)=>({
   _id:(i+1).toString(16).padStart(24,'0'),slug:'nw13-fixture-'+i,title:i===0?'TIN THỬ NGHIỆM NEWSROOM HÒA LẠC':'Bài viết thử nghiệm '+i+' về quy hoạch Hòa Lạc',summary:'Sapo kiểm thử giao diện từ dữ liệu giả lập, không phải tin thật.',contentType:'article',status:'published',visibility:'public',publishedAt:new Date(Date.now()-i*60000).toISOString(),isFeatured:i===0,viewCount:14-i,primaryCategoryId:category,primaryAreaId:area,authorId:{displayName:'Biên tập thử nghiệm'},allowComments:false,tagIds:[tag],...(i===0?{thumbnailMediaId:{url:origin+'/fixture-broken.webp',width:1200,height:675}}:i===1?{thumbnailMediaId:{url:origin+'/fixture-image.svg',width:900,height:600}}:{})
 }));
 const profile={slug:'nw13-project',name:'Hồ sơ thử nghiệm',summary:'Dữ liệu hồ sơ giả lập phục vụ kiểm thử.',topic:tag};
-const detail={...rows[0],article:{presentation:{format:'longform'},sourceNote:'Nguồn kiểm thử',sourceUrl:'https://example.org/source'},body:{bodyHtml:'<h2>Phần thứ nhất</h2><p style="line-height:2.2;margin-bottom:36px"><span style="line-height:2.5">Nội dung kiểm thử</span> và <a href="/nha-dat/old">liên kết cũ</a>.</p><p><br></p><p>Đoạn tiếp theo.</p><figure style="margin:36px 0"><img src="/fixture-image.svg" alt="Ảnh kiểm thử" style="margin:24px auto"><figcaption style="margin-top:24px">Chú thích ảnh kiểm thử.</figcaption></figure><h3>Phần thứ hai</h3><p>Phần đọc tiếp.</p>',readingTime:2},editorialRecords:[{kind:'correction',text:'Thông báo đính chính thử nghiệm',reviewedAt:new Date().toISOString()}]};
+const detail={...rows[0],article:{presentation:{format:'longform'},sourceNote:'Nguồn kiểm thử',sourceUrl:'https://example.org/source'},body:{bodyHtml:'<h2>Phần thứ nhất</h2><p style="line-height:2.2;margin-bottom:36px"><span style="line-height:2.5">Nội dung kiểm thử</span> và <a href="/nha-dat/old">liên kết cũ</a>.</p><p><br></p><p>Đoạn tiếp theo.</p><figure style="margin:36px 0;border-radius:12px"><img src="/fixture-image.svg" alt="Ảnh kiểm thử" style="margin:24px auto;border-radius:12px"><figcaption style="margin-top:24px">Chú thích ảnh kiểm thử.</figcaption></figure><h3>Phần thứ hai</h3><p>Phần đọc tiếp.</p>',readingTime:2},editorialRecords:[{kind:'correction',text:'Thông báo đính chính thử nghiệm',reviewedAt:new Date().toISOString()}]};
 const json=(route,data,meta,status=200)=>route.fulfill({status,json:{success:status===200,data,...(meta?{meta}:{})}});
 const meta=(total,limit=100,page=1)=>({page,limit,total,totalPages:Math.max(1,Math.ceil(total/limit))});
 async function mock(context,archivedCalls,hasMedia=false,areaCalls=null,portraitLead=false,fullDrawer=false){
@@ -217,6 +217,33 @@ async function checkMobileCategoryRail(page,activeHref){
       assert.equal(link.indicatorColor,link.color,'green indicator matches selected link');
     }else assert.ok(link.indicator==='none'||link.indicator==='normal','inactive link has no indicator');
   }
+}
+async function checkArticleMediaAndReactions(page){
+  const figure=page.locator('.nr-article-body .article-body figure').first();
+  await figure.waitFor({state:'visible'});
+  const corners=await figure.evaluate(node=>[node,...node.querySelectorAll('img')].map(element=>{
+    const css=getComputedStyle(element);
+    return [css.borderTopLeftRadius,css.borderTopRightRadius,css.borderBottomRightRadius,css.borderBottomLeftRadius];
+  }));
+  assert.ok(corners.length>=2,'figure and inline photo present');
+  for(const radii of corners)assert.deepEqual(radii,['0px','0px','0px','0px'],'square photo corners including imported radius');
+  const choices=page.locator('.nr-reactions .reaction-picker__choices');
+  await choices.waitFor({state:'visible'});
+  const buttons=await choices.locator('button').evaluateAll(nodes=>nodes.map(button=>{
+    const box=button.getBoundingClientRect(),icon=button.querySelector('svg').getBoundingClientRect(),label=button.querySelector('small').getBoundingClientRect();
+    const css=getComputedStyle(button);
+    const center=rect=>(rect.top+rect.bottom)/2;
+    return {top:box.top,bottom:box.bottom,left:box.left,right:box.right,height:box.height,
+      horizontal:icon.right<=label.left-3,centerDelta:Math.abs(center(icon)-center(label)),
+      direction:css.flexDirection,pressed:button.getAttribute('aria-pressed')};
+  }));
+  assert.equal(buttons.length,2);
+  for(const button of buttons){
+    assert.equal(button.direction,'row');assert.equal(button.pressed,'false');
+    assert.ok(button.height>=43.5&&button.horizontal&&button.centerDelta<1.5,'icon and label aligned on one line: '+JSON.stringify(button));
+  }
+  assert.ok(Math.abs(buttons[0].top-buttons[1].top)<1&&Math.abs(buttons[0].bottom-buttons[1].bottom)<1,'both reactions on one row');
+  assert.ok(buttons[0].right<=buttons[1].left-4,'clear separation between buttons');
 }
 async function robots(page,value){await page.waitForFunction(expected=>document.querySelector('meta[name="robots"]')?.content.includes(expected),value);}
 test('NW13 production-build Chromium smoke (6 widths) and WebKit phone typography, isolated fixture API', {timeout:300000}, async t=>{
@@ -428,6 +455,7 @@ test('NW13 production-build Chromium smoke (6 widths) and WebKit phone typograph
         assert.equal(spacing.image.top,0);assert.equal(spacing.image.bottom,0);
         assert.equal(spacing.caption.top,6);assert.equal(spacing.caption.bottom,0);
         assert.equal(spacing.spacer.display,'none','empty Docs paragraph reserves no space');
+        await checkArticleMediaAndReactions(page);
         await page.waitForFunction(()=>document.querySelector('link[rel="canonical"]')?.href==='https://dothihoalac.vn/tin-tuc/nw13-fixture-0');
         await checkPage(page,'article '+width);
         if(width===390||width===1440){
@@ -611,6 +639,10 @@ test('NW13 production-build Chromium smoke (6 widths) and WebKit phone typograph
         await visible(page,'.nr-results .newsroom-card-title__link');
         await checkMobileCategoryRail(page,'/tin-tuc');
         await checkHeadlineClamp(page,'.nr-results .newsroom-card-title__link');
+        await page.goto(origin+'/tin-tuc/nw13-fixture-0',{waitUntil:'domcontentloaded'});
+        await visible(page,'.nr-article-head h1');
+        await checkArticleMediaAndReactions(page);
+        await checkPage(page,'WebKit article media and reactions');
       }catch(error){
         await mkdir(out,{recursive:true});
         await context.pages()[0]?.screenshot({path:path.join(out,'webkit-iphone13.png'),fullPage:true}).catch(()=>{});
