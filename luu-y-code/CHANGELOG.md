@@ -1,5 +1,9 @@
 # CHANGELOG — Nhật ký code, test và bàn giao
 
+## 2026-12-12 — M01.24 smart article search V1
+
+- Vietnamese accent-insensitive multi-term matching, bounded aliases, UTC+7 date intent and optional relevance ranking before pagination. Retain public restrictions and selected filters. Add relevance tab, visible empty recovery and explicit global search link. Unit/Mongo/browser tests; PR CI required, no DB migration or production deployment.
+
 ## 2026-12-12 — M01.23 article actions and account overview
 
 - Unify five article action buttons, preserve separate compact rows on phones. Build styled newsroom account overview with real profile/avatar and grouped existing destinations; fix three-slot mobile dock. Add browser regression tests, CI pending, no backend/DB changes or production deployment.

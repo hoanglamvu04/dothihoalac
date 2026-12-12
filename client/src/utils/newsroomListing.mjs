@@ -6,7 +6,7 @@ export function readNewsFilters(search='') {
   const date=text('date');
   return {
     category:text('category'),area:text('area'),tag:text('tag'),q:text('q').slice(0,200),
-    date:newsDateRange(date)?date:'',sort:text('sort')==='popular'?'popular':'',
+    date:newsDateRange(date)?date:'',sort:text('sort')==='popular'?'popular':text('q')&&text('sort')==='newest'?'newest':'',
     page:Number.isSafeInteger(page)&&page>0?Math.min(page,10000):1,
   };
 }
@@ -28,6 +28,7 @@ export function newsFilterSearch(filters={}) {
 export function newsListParams(filters, fixedArea='') {
   const params={page:filters.page,limit:12};
   for(const key of ['category','tag','q','sort']) if(filters[key])params[key]=filters[key];
+  if(filters.q&&!filters.sort)params.sort='relevance';
   if(fixedArea||filters.area)params.area=fixedArea||filters.area;
   return {...params,...(newsDateRange(filters.date)||{})};
 }
