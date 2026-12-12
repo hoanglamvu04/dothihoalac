@@ -561,7 +561,7 @@ test('NW13 production-build Chromium smoke (6 widths) and WebKit phone typograph
           assert.equal(await dock.locator('a[aria-current="page"]').getAttribute('href'),'/tai-khoan');
         }
         await checkPage(page,'account overview '+width);
-        for(const [path,selector] of [['ho-so','.profile-settings-card'],['bao-mat','.account-security-page .account-page-card'],['phien-dang-nhap','.account-sessions-page .account-page-card'],['thong-bao','.account-notifications-page .account-page-card'],['da-luu','.nr-account-saved-row']]){
+        for(const [path,selector] of [['ho-so','.profile-settings-form-card'],['bao-mat','.account-security-page .account-page-card'],['phien-dang-nhap','.account-sessions-page .account-page-card'],['thong-bao','.account-notifications-page .account-page-card'],['da-luu','.nr-account-saved-row']]){
           await page.goto(origin+'/tai-khoan/'+path,{waitUntil:'domcontentloaded'});
           await visible(page,selector);
           assert.equal(await page.locator('.newsroom-account-center.is-subpage').count(),1);
