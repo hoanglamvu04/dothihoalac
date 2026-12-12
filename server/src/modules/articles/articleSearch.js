@@ -15,7 +15,8 @@ const DATE_INTENTS=[
 ];
 const GENERIC=new Set(['','tin','tin tuc','tin moi','tin moi nhat','moi nhat','co tin gi','tin gi moi','tin tuc moi','tin moi nao']);
 const SEP='[\\s,./:;()_–—-]+';
-const LETTER='a-z0-9\\u00c0-\\u024f\\u1e00-\\u1eff';
+// Use actual Unicode ranges: Mongo PCRE and JS share the same pattern bytes.
+const LETTER='a-z0-9À-ɏḀ-ỿ';
 function bounded(pattern){return new RegExp('(?:^|[^'+LETTER+'])(?:'+pattern+')(?!['+LETTER+'])','i');}
 function patternFor(term){return vietnameseSearchRegex(term).source.replaceAll('\\s+',SEP);}
 function stripPhrase(value,phrase){
