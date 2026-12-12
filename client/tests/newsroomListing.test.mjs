@@ -17,3 +17,11 @@ test('canonical category and pagination are stable; filtered or unknown pages no
   assert.deepEqual(listingSeo(readNewsFilters('?page=2'),{path:'/khu-vuc/hoa-lac',fixedArea:'hoa-lac'}),{noindex:false,canonical:'/khu-vuc/hoa-lac?page=2'});
   assert.deepEqual(pageLinks(5,10),[1,3,4,5,6,7,10]);
 });
+
+test('keyword search defaults to relevance and explicit newest remains stable',()=>{
+  assert.equal(newsListParams(readNewsFilters('?q=hoa+lac')).sort,'relevance');
+  assert.equal(newsListParams(readNewsFilters('?q=hoa+lac&sort=newest')).sort,'newest');
+  assert.equal(readNewsFilters('?sort=newest').sort,'');
+  assert.equal(newsListParams(readNewsFilters('')).sort,undefined);
+  assert.equal(readNewsFilters('?q=tin+moi+hom+nay').q,'tin moi hom nay');
+});

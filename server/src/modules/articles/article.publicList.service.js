@@ -10,7 +10,7 @@ import {
   buildPaginationMeta,
 } from '../../utils/pagination.js';
 
-import { escapeRegex } from '../../utils/escapeRegex.js';
+import { planArticleSearch, articleKeywordClauses, articleRelevanceExpression } from './articleSearch.js';
 import ApiError from '../../utils/ApiError.js';
 
 const PUBLIC_PREVIEW_MAX_CHARS = 280;
@@ -178,16 +178,9 @@ export async function listPublicArticles(query = {}) {
   }
 
   const keyword = normalize(query.q);
-  if (keyword) {
-    const expression = new RegExp(escapeRegex(keyword), 'i');
-    and.push({
-      $or: [
-        { title: expression },
-        { summary: expression },
-        { bodyText: expression },
-      ],
-    });
-  }
+  const searchPlan = planArticleSearch(keyword);
+  if(searchPlan.invalid)return {items:[],meta:buildPaginationMeta({page,limit,total:0})};
+  and.push(...articleKeywordClauses(searchPlan));
 
   const publishedFrom = parseOptionalDate(
     query.publishedFrom,
@@ -207,10 +200,13 @@ export async function listPublicArticles(query = {}) {
     );
   }
 
-  if (publishedFrom || publishedTo) {
-    filter.publishedAt = {};
-    if (publishedFrom) filter.publishedAt.$gte = publishedFrom;
-    if (publishedTo) filter.publishedAt.$lte = publishedTo;
+  // An explicit date range takes precedence over the natural-language date.
+  const from=publishedFrom||(!publishedTo?searchPlan.range?.from:null);
+  const to=publishedTo||(!publishedFrom?searchPlan.range?.to:null);
+  if(from||to){
+    filter.publishedAt={};
+    if(from)filter.publishedAt.$gte=from;
+    if(to)filter.publishedAt.$lte=to;
   }
 
   if (and.length) filter.$and = and;
@@ -220,14 +216,11 @@ export async function listPublicArticles(query = {}) {
       ? { viewCount: -1, publishedAt: -1, _id: -1 }
       : { publishedAt: -1, createdAt: -1, _id: -1 };
 
-  const [items, total] = await Promise.all([
-    Content.find(filter)
+  const ranked=query.sort==='relevance'&&searchPlan.terms.length>0&&!searchPlan.latest;
+  const populateList = cursor => cursor
       // bodyText được select tạm ở server chỉ để tạo excerpt. Dữ liệu đầy đủ
       // này bị loại trước khi trả response, tránh làm payload public phình to.
       .select('+bodyText')
-      .sort(sort)
-      .skip(skip)
-      .limit(limit)
       .populate({
         path: 'authorId',
         select: 'username displayName status',
@@ -245,9 +238,30 @@ export async function listPublicArticles(query = {}) {
         match: { status: 'active', deletedAt: null },
         select: 'provider publicId assetId url secureUrl resourceType format width height fileSize altText status',
       })
-      .lean(),
-    Content.countDocuments(filter),
-  ]);
+      .lean();
+
+  async function findPage(){
+    if(!ranked){
+      const cursor=Content.find(filter).sort(sort).skip(skip).limit(limit);
+      if(keyword)cursor.maxTimeMS(8000);
+      return populateList(cursor);
+    }
+    const ids=await Content.aggregate([
+      {$match:filter},
+      {$set:{__newsSearchRank:articleRelevanceExpression(searchPlan)}},
+      {$sort:{__newsSearchRank:-1,publishedAt:-1,createdAt:-1,_id:-1}},
+      {$skip:skip},{$limit:limit},{$project:{_id:1}},
+    ]).allowDiskUse(true).option({maxTimeMS:8000});
+    if(!ids.length)return [];
+    // Hydrate only the page through the original safe projection/population.
+    // Recheck public and selected filters in case an article was changed.
+    const items=await populateList(Content.find({...filter,_id:{$in:ids.map(row=>row._id)}}).maxTimeMS(8000));
+    const byId=new Map(items.map(item=>[String(item._id),item]));
+    return ids.map(row=>byId.get(String(row._id))).filter(Boolean);
+  }
+  const count=Content.countDocuments(filter);
+  if(keyword)count.maxTimeMS(8000);
+  const [items,total]=await Promise.all([findPage(),count]);
 
   return {
     items: items.map(toPublicListItem),

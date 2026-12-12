@@ -73,6 +73,37 @@ test('MongoDB: commune plan, protected insert-only apply, audit and real area ar
   const news=(await request(app).get('/api/v1/articles').query({area:commune.slug,limit:10,page:1}).expect(200)).body;
   assert.deepEqual(news.data.map(row=>row.slug).sort(),['commune-primary','commune-secondary']);
   assert.equal(news.meta.total,2);
+  await t.test('smart public article search, Vietnamese dates, rank, scope and privacy',async()=>{
+    const {default:Category}=await import('../../src/modules/taxonomy/category.model.js');
+    const category=await Category.create({name:'Quy hoạch thử nghiệm',slug:'search-planning-test',contentScope:'article'});
+    const other=await Category.create({name:'Khác thử nghiệm',slug:'search-other-test',contentScope:'article'});
+    const today=new Date();
+    const midnight=new Date(new Date(today.getTime()+7*3600000).toISOString().slice(0,10)+'T00:00:00+07:00');
+    const old=new Date(midnight.getTime()-86400000);
+    const fixture=(slug,extra)=>content(slug,{primaryAreaId:commune._id,primaryCategoryId:category._id,publishedAt:midnight,...extra});
+    await Content.create([
+      fixture('smart-title',{title:'Quy hoạch Hòa Lạc công bố',publishedAt:old}),
+      fixture('smart-body',{title:'Thông tin mới của địa phương',bodyText:'Hòa Lạc đang triển khai quy hoạch'}),
+      fixture('smart-today',{title:'Thông báo Quốc lộ 21'}),
+      fixture('smart-other',{title:'Quy hoạch Hòa Lạc',primaryCategoryId:other._id}),
+      fixture('smart-private',{title:'Quy hoạch Hòa Lạc',visibility:'private'}),
+      fixture('smart-draft',{title:'Quy hoạch Hòa Lạc',status:'draft'}),
+      fixture('smart-deleted',{title:'Quy hoạch Hòa Lạc',deletedAt:today}),
+      fixture('smart-future',{title:'Tin tương lai',publishedAt:new Date(today.getTime()+86400000)}),
+    ]);
+    const search=async query=>(await request(app).get('/api/v1/articles').query({category:category.slug,limit:10,...query}).expect(200)).body;
+    const ranked=await search({q:'quy hoach hoa lac',sort:'relevance',limit:1});
+    assert.equal(ranked.meta.total,2);assert.equal(ranked.data[0].slug,'smart-title');
+    const second=await search({q:'quy hoach hoa lac',sort:'relevance',limit:1,page:2});
+    assert.equal(second.data[0].slug,'smart-body');assert.equal('bodyText' in second.data[0],false);
+    assert.equal((await search({q:'quy hoach hoa lac',sort:'newest'})).data[0].slug,'smart-body');
+    assert.equal((await search({q:'QL21'})).data[0].slug,'smart-today');
+    const daily=await search({q:'tin mới hôm nay',area:commune.slug});
+    assert.deepEqual(daily.data.map(row=>row.slug).sort(),['smart-body','smart-today']);
+    assert.deepEqual((await search({q:'tin mới hôm nay',publishedFrom:old.toISOString(),publishedTo:new Date(midnight.getTime()-1).toISOString()})).data.map(row=>row.slug),['smart-title']);
+    assert.equal((await search({q:'.*'})).meta.total,0);
+    assert.equal((await search({q:'quy hoach',area:zone.slug})).meta.total,0);
+  });
   // A rerun of the core area seed must not overwrite a configured commune,
   // including its slug/description or existing legacy records.
   await seedAreas();

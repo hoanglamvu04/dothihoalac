@@ -439,6 +439,14 @@ test('NW13 production-build Chromium smoke (6 widths) and WebKit phone typograph
           assert.equal(await page.locator('.nr-list-empty img').isVisible(),false);
           assert.equal(await page.locator('.nr-list-empty a').getAttribute('href'),'/tin-tuc');
           await checkPage(page,'empty mobile category '+width);
+          await page.goto(origin+'/tin-tuc?category=quy-hoach&q=not-found-test',{waitUntil:'domcontentloaded'});
+          await visible(page,'.nr-broaden-search');
+          assert.equal(await page.locator('.nr-list-sort a[aria-current="page"]').textContent(),'Phù hợp');
+          const recovery=await page.locator('.nr-list-empty .empty-state a').evaluate(node=>({color:getComputedStyle(node).color,background:getComputedStyle(node).backgroundColor}));
+          assert.notEqual(recovery.color,recovery.background,'empty-state action text visible');
+          await page.locator('.nr-broaden-search').click();
+          await page.waitForURL(url=>url.searchParams.get('q')==='not-found-test'&&!url.searchParams.has('category'));
+          await checkPage(page,'broaden search '+width);
           await page.locator('.newsroom-mobile-search-link').click();
           await page.waitForURL(origin+'/tin-tuc');
           await visible(page,'.nr-search-row--mobile input');
