@@ -54,7 +54,7 @@
 | DTHL-NW-M01.22 | Ảnh vuông góc, nút cảm xúc một dòng | CODE_DONE / CI_PENDING | Public reader only; 0px corners, preserve natural photo aspect ratio, horizontal Like/Dislike geometry; Chromium/WebKit tests |
 | DTHL-NW-M01.23 | Nút thao tác + giao diện tài khoản | CODE_DONE / CI_PENDING | Matching inline pills, account profile hero and grouped existing routes, 3 equal dock slots, browser regression |
 | DTHL-NW-M01.24 | Tìm kiếm tin tức thông minh V1 | CODE_MERGED / PR_CI_PASS | Vietnamese token/alias/date intent, opt-in Mongo relevance, scope-safe recovery, unit/Mongo/browser tests |
-| DTHL-NW-M02 | Desktop editorial polish + account subpages | CODE_DONE / CI_PENDING | Desktop >=1024 three-column hero, local/topic grid and real popular rail, matching listing; style all five protected account subpages and sidebar, keep mobile news and legacy scope; verify desktop/phone CI and real device |
+| DTHL-NW-M02 | Desktop editorial polish + account subpages | CODE_MERGED / PR_CI_PASS (PR #113, main 1ade22e) | Desktop >=1024 three-column hero, local/topic grid and real popular rail, matching listing; all five protected account subpages and sidebar, unchanged mobile news and legacy scope. Exact head a36bbdd CI 3/3 PASS including Chromium six widths and WebKit; VPS/real-device acceptance pending |
 
 **Thứ tự bắt buộc:** NW00 → NW01 → NW02/NW03 → NW04–NW08 → NW09–NW12 → NW13. Có thể gộp NW02–03 sau gate NW01; không xây lại module legacy. NW01–03 là ưu tiên gần nhất. Phạm vi admin/SEO được bảo vệ từ đầu, cải tiến sâu sau khi public surface ổn định.
 
