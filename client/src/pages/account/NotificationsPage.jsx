@@ -208,7 +208,7 @@ export default function NotificationsPage() {
             Trung tâm thông báo
           </span>
           <h2>Thông báo của bạn</h2>
-          <p>Theo dõi kiểm duyệt, bình luận, phản hồi, tin đăng, việc làm và cập nhật tài khoản.</p>
+          <p>Theo dõi bình luận, phản hồi bài viết và cập nhật tài khoản.</p>
         </div>
 
         <div className="account-form-actions">

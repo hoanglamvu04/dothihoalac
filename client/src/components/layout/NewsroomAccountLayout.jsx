@@ -10,7 +10,12 @@ import {
 } from 'react-router-dom';
 import {
   ArrowLeft,
+  Bell,
+  Bookmark,
+  ChevronRight,
   Home,
+  MonitorSmartphone,
+  ShieldCheck,
   Newspaper,
   RefreshCw,
   TriangleAlert,
@@ -29,11 +34,11 @@ import './AccountGreenFinal.css';
 import './NewsroomAccountLayout.css';
 
 const MOBILE_TITLES = [
-  ['/tai-khoan/ho-so', 'Thông tin tài khoản'],
-  ['/tai-khoan/bao-mat', 'Bảo mật tài khoản'],
-  ['/tai-khoan/phien-dang-nhap', 'Thiết bị đăng nhập'],
-  ['/tai-khoan/thong-bao', 'Thông báo'],
-  ['/tai-khoan/da-luu', 'Tin đã lưu'],
+  ['/tai-khoan/ho-so', 'Thông tin tài khoản', UserRound],
+  ['/tai-khoan/bao-mat', 'Bảo mật tài khoản', ShieldCheck],
+  ['/tai-khoan/phien-dang-nhap', 'Thiết bị đăng nhập', MonitorSmartphone],
+  ['/tai-khoan/thong-bao', 'Thông báo', Bell],
+  ['/tai-khoan/da-luu', 'Tin đã lưu', Bookmark],
 ];
 
 const MOBILE_DOCK = [
@@ -148,10 +153,13 @@ export default function AccountLayoutImpl() {
         ) : null}
 
         <div className="account-center-workspace">
-          <aside className="account-shell-sidebar"><nav className="account-shell-nav" aria-label="Tài khoản">
-            <NavLink to="/tai-khoan" end><UserRound size={17} aria-hidden="true"/> Tổng quan</NavLink>
-            {MOBILE_TITLES.map(([to,title]) => <NavLink key={to} to={to}>{title}</NavLink>)}
-          </nav></aside>
+          <aside className="account-shell-sidebar">
+            <div className="nr-account-sidebar-intro"><span>TÀI KHOẢN</span><strong>{accountProfile?.displayName||user?.displayName||'Bạn đọc'}</strong></div>
+            <nav className="account-shell-nav" aria-label="Tài khoản">
+              <NavLink to="/tai-khoan" end className={({isActive})=>isActive?'is-active':''}><UserRound size={18} aria-hidden="true"/><span>Tổng quan</span><ChevronRight size={14} aria-hidden="true"/></NavLink>
+              {MOBILE_TITLES.map(([to,title,Icon]) => <NavLink key={to} to={to} className={({isActive})=>isActive?'is-active':''}><Icon size={18} aria-hidden="true"/><span>{title}</span><ChevronRight size={14} aria-hidden="true"/></NavLink>)}
+            </nav>
+          </aside>
 
           <section
             className="account-center-content"

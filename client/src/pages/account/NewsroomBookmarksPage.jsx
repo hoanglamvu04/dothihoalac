@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { Bookmark, Newspaper } from 'lucide-react';
+import './AccountPages.css';
 import Seo from '../../components/common/Seo';
 import EmptyState from '../../components/common/EmptyState';
 import { LoadingBlock } from '../../components/common/Loading';
@@ -44,25 +46,32 @@ function SavedNewsList() {
     }
   };
   return (
-    <section className="newsroom-account-overview">
+    <section className="account-page-view nr-account-saved-page">
       <Seo title="Tin đã lưu" noindex />
-      <h1>Tin đã lưu</h1>
-      <p><Link to="/tin-tuc">Đọc tin mới nhất</Link></p>
+      <header className="account-page-heading">
+        <div><span className="account-page-heading__eyebrow"><Bookmark size={15} aria-hidden="true"/> Thư viện cá nhân</span><h2>Tin đã lưu</h2><p>Đọc lại các bài viết bạn đã lưu.</p></div>
+        <Link className="account-page-button account-page-button--soft" to="/tin-tuc"><Newspaper size={16} aria-hidden="true"/> Đọc tin mới nhất</Link>
+      </header>
+      <div className="account-page-card nr-account-saved-list">
       {result.loading ? <LoadingBlock /> : result.error ? (
         <div role="alert">Không thể tải tin đã lưu. <button type="button" onClick={reload}>Thử lại</button></div>
       ) : items.length ? (
         <>
           {items.map(({ _id, contentId: article }) => (
-            <article key={_id} style={{ borderBottom: '1px solid var(--border, #ddd)', paddingBlock: '14px' }}>
-              <h2 style={{ fontSize: '1rem' }}><Link to={`/tin-tuc/${encodeURIComponent(article.slug)}`}>{article.title}</Link></h2>
-              {article.publishedAt && <small>{formatDateTime(article.publishedAt)}</small>}
-              {article.summary && <p>{article.summary}</p>}
-              <button type="button" disabled={Boolean(removing)} onClick={() => remove(article._id)}>Bỏ lưu</button>
+            <article key={_id} className="nr-account-saved-row">
+              <span className="nr-account-saved-icon"><Bookmark size={18} aria-hidden="true"/></span>
+              <div className="nr-account-saved-copy">
+                <h3><Link to={`/tin-tuc/${encodeURIComponent(article.slug)}`}>{article.title}</Link></h3>
+                {article.publishedAt && <small>{formatDateTime(article.publishedAt)}</small>}
+                {article.summary && <p>{article.summary}</p>}
+              </div>
+              <button className="account-page-button account-page-button--soft" type="button" disabled={Boolean(removing)} onClick={() => remove(article._id)}><Bookmark size={16} aria-hidden="true"/>{removing===article._id?'Đang bỏ lưu…':'Bỏ lưu'}</button>
             </article>
           ))}
           <Pagination meta={result.meta} onPageChange={setPage} />
         </>
       ) : <EmptyState title="Chưa có bài viết đã lưu" />}
+      </div>
     </section>
   );
 }

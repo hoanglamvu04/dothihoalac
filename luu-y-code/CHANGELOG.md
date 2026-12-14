@@ -1,5 +1,14 @@
 # CHANGELOG — Nhật ký code, test và bàn giao
 
+## 2026-12-14 — M02 browser CI corrections
+
+- PR #113 head `f199d5c`: frontend and Code Notes PASS, application [49009241293](https://github.com/hoanglamvu04/dothihoalac/actions/runs/49009241293) FAIL only in browser checks (four subtests); server, MongoDB and VPS-helper jobs PASS. Update the stale desktop font expectations for the approved M02 scale, preserve tablet/mobile typography, restore 16px commune-divider spacing without relaxing its test.
+- Fix legacy per-page/light-theme CSS taking priority over account cards and buttons: scoped 10px card corners, no shadow, 44px minimum action targets at every width, matching 44px mobile header tracks. Retain five-subpage checks, add rendered action-height checks and route/width diagnostics. Local production build with isolated static sitemap, browser-test syntax and diff checks PASS. Local browser runtime unavailable (missing Chromium binary; pinned download HTTP 403), so full browser verification remains with replacement CI. No API, DB, dependency or VPS change.
+
+## 2026-12-13 — M02 desktop editorial and account subpages
+
+- Three-column desktop lead/secondary/latest, two-column local feeds when space permits, real popular sidebar, compact desktop topic/listing grid. Maintain mobile feed order and current data/logic. Add shared account sidebar/icons, consistent cards/form controls and styled saved articles, retain all five protected subpages/actions. Browser regression coverage, CI pending, no backend/DB change or deployment.
+
 ## 2026-12-12 — M01.24 smart article search V1
 
 - Vietnamese accent-insensitive multi-term matching, bounded aliases, UTC+7 date intent and optional relevance ranking before pagination. Retain public restrictions and selected filters. Add relevance tab, visible empty recovery and explicit global search link. Unit/Mongo/browser tests; PR #112 CI 3/3 PASS, merged main 42d0831. No DB migration or production deployment.
