@@ -339,7 +339,8 @@ test('NW13 production-build Chromium smoke (6 widths) and WebKit phone typograph
         }else{
           assert.equal(await dock.isVisible(),false,'desktop/tablet preserves existing shell');
           const desktopLead=await page.locator('.editorial-story--lead h3').evaluate(node=>getComputedStyle(node).fontSize);
-          assert.equal(desktopLead,'26px','desktop/tablet lead hierarchy is unchanged');
+          const leadSizes={768:'26px',1024:'24px',1440:'30px'};
+          assert.equal(desktopLead,leadSizes[width],width<1024?'tablet lead typography is unchanged':'M02 responsive desktop lead typography');
         }
         await page.locator('.newsroom-skip-link').focus();
         assert.equal(await page.locator('.newsroom-skip-link').evaluate(node=>node===document.activeElement),true);
@@ -569,7 +570,11 @@ test('NW13 production-build Chromium smoke (6 widths) and WebKit phone typograph
           assert.equal(await page.locator('.account-shell-nav a[aria-current="page"] svg').count(),2);
           if(width<=760)await visible(page,'.account-mobile-header');
           const card=await page.locator(path==='ho-so'?'.profile-settings-form-card':'.account-page-card').first().evaluate(node=>({radius:getComputedStyle(node).borderTopLeftRadius,shadow:getComputedStyle(node).boxShadow}));
-          assert.equal(card.radius,'10px');assert.equal(card.shadow,'none');
+          assert.equal(card.radius,'10px','account '+path+' '+width+' card corners');
+          assert.equal(card.shadow,'none','account '+path+' '+width+' card shadow');
+          const actions=await page.locator('.account-center-content :is(.account-page-button,.profile-settings-button)').evaluateAll(nodes=>nodes.filter(node=>node.getClientRects().length).map(node=>({label:node.textContent.trim(),height:node.getBoundingClientRect().height})));
+          assert.ok(actions.length>0,'account '+path+' has actions');
+          assert.ok(actions.every(action=>action.height>=44),'account '+path+' '+width+' action touch targets: '+JSON.stringify(actions));
           if(path==='da-luu')assert.equal(await page.locator('.nr-account-saved-copy a').getAttribute('href'),'/tin-tuc/nw13-fixture-1');
           await checkPage(page,'account '+path+' '+width);
         }

@@ -190,8 +190,7 @@
   .app-shell .newsroom-home .editorial-commune__head {margin-bottom:8px;gap:4px;}
   .app-shell .newsroom-home .editorial-commune__head h2 {font-size:18px;}
   .app-shell .newsroom-home .editorial-commune__head a {font-size:12px;min-height:36px;}
-  .app-shell .newsroom-home .editorial-commune__column {gap:10px;}
-  .app-shell .newsroom-home .editorial-commune__column>.editorial-commune__item+.editorial-commune__item {padding-top:10px;}
+  /* Retain the approved 16px breathing room on each side of commune dividers. */
   .app-shell .newsroom-home .editorial-commune__column .editorial-story {grid-template-columns:minmax(0,32%) minmax(0,1fr);gap:10px;}
   .app-shell .newsroom-home .editorial-commune__column .editorial-image {aspect-ratio:4/3;}
   .app-shell .newsroom-home .editorial-commune__column .newsroom-card-title,
