@@ -1,5 +1,10 @@
 # CHANGELOG — Nhật ký code, test và bàn giao
 
+## 2026-12-15 — DTHL-OPS04 SentinelX / HOT operating policy
+
+- Owner approved SentinelX-first routine HOT workflow for DTHL, no blanket wait for full CI; retain checks, build, scope, rollback and high-risk gates. Document current runbook, priority, separate least-privilege DTHL wrapper contract, exact reporting and SSH fallback.
+- Read-only SentinelX probe: online xhub-vps, local API/home/public articles HTTP 200; root-owned checkout and dubious ownership, no dthl-agent executable/authorized deploy action. DEPLOY_BLOCKED until dedicated admin-approved wrapper is provisioned and validated. No OS permissions, scripts, code runtime, database, services or website changed. Docs-only; new application suites NOT_RUN. M02 main docs push application and notes CI both PASS (49258295198/49258295200).
+
 ## 2026-12-14 — M02 browser CI corrections
 
 - **Verified and merged:** exact code head `a36bbddce26a7636ddc5eb4ed883c32d5e81a130` passed [frontend 49257511423](https://github.com/hoanglamvu04/dothihoalac/actions/runs/49257511423), [application 49257511413](https://github.com/hoanglamvu04/dothihoalac/actions/runs/49257511413) and [Code Notes 49257511531](https://github.com/hoanglamvu04/dothihoalac/actions/runs/49257511531). Client: 77/77 unit tests, 13/13 browser entries including parent (six Chromium widths and WebKit phone; zero failed/skipped). All application jobs PASS. [PR #113](https://github.com/hoanglamvu04/dothihoalac/pull/113) merged main `1ade22ea1bc2f9c72a4d142b1e078589c99146fe`. This follow-up only records evidence/status; main push CI and VPS/device acceptance are separate, not claimed here.

@@ -5,7 +5,7 @@
 **PM2 backend mặc định:** `dothihoalac-api`  
 **Website:** https://dothihoalac.vn/
 
-> Đây là file trong GitHub. Nó chỉ xuất hiện trên VPS sau khi người vận hành **kéo repository về**. Phiên ChatGPT không có kết nối SSH/VPS và không thể xác nhận code đã chạy trên VPS.
+> **Cập nhật 15/12/2026:** SentinelX kết nối được VPS label `xhub-vps`; ưu tiên [DTHL_SENTINELX_VPS_RUNBOOK.md](DTHL_SENTINELX_VPS_RUNBOOK.md) thay cho yêu cầu SSH. Quyền DTHL hiện chỉ đủ kiểm tra HTTP, chưa có wrapper deploy riêng. Các lệnh bên dưới là fallback cho quản trị viên có quyền, không phải lệnh tự động qua agent. Không sử dụng quyền X-HUB để deploy DTHL. HOT thông thường không cần đợi toàn bộ CI, nhưng giữ build, safety gates, backup/rollback và kiểm tra HTTP/API. Bản sửa docs này không triển khai VPS.
 
 ## 1. Lệnh lần đầu — kéo code, xem trạng thái
 

@@ -4,6 +4,17 @@
 
 - CODE_DONE / CI_PENDING: frontend deploy must not dirty tracked sitemap.xml. Stage and validate sitemap in separate directory, overwrite generated files in next dist, keep Git guard and existing production smoke. Test success/failure; operator must pull the fix once after resolving existing generated sitemap diff.
 
+## DTHL-OPS04 — SentinelX / HOT (15/12/2026)
+
+| Task | Trạng thái | Điều kiện hoàn thành |
+| --- | --- | --- |
+| OPS04A | DOCS_DONE / READ_ONLY_OK | Runbook + AGENTS + luu-y-code cập nhật; host online và local API/home/articles HTTP 200 đã xác minh. |
+| OPS04B | DEPLOY_BLOCKED | Admin cấp wrapper DTHL riêng, exact actions, root-owned, no broad sudo; kiểm status và quyền thực, không mượn X-HUB. |
+| OPS04C | TODO | Frontend HOT: exact main SHA, clean pull, build/sitemap, rollback, HTTP và release marker; kiểm thử không ảnh hưởng app khác. |
+| OPS04D | TODO / gated | Full-stack HOT: audit startup/index no unintended schema changes, backup/rollback đồng bộ FE/BE, API readiness và exact runtime SHA; owner approval. |
+
+Quy trình mới ưu tiên SentinelX, không chờ full CI cho thay đổi thường; không tắt CI hay bỏ các gate bảo mật/DB. Xem [DTHL_SENTINELX_VPS_RUNBOOK.md](DTHL_SENTINELX_VPS_RUNBOOK.md).
+
 ## Newsroom V1 — Lộ trình hiện hành
 
 **07/12/2026:** kế hoạch NEWSROOM thay thế UI01–UI13 định hướng đa dịch vụ. Các bảng cũ bên dưới là lịch sử và các release gates hạ tầng vẫn áp dụng. Nguồn chuẩn: [NEWSROOM_V1.md](NEWSROOM_V1.md), [NEWSROOM_LEGACY_MATRIX.md](NEWSROOM_LEGACY_MATRIX.md).

@@ -6,6 +6,10 @@
 
 **Đọc đầu tiên:** [NEWSROOM_V1.md](NEWSROOM_V1.md) — bản chuẩn sản phẩm, taxonomy, phạm vi công khai và nguyên tắc archive; [NEWSROOM_LEGACY_MATRIX.md](NEWSROOM_LEGACY_MATRIX.md) — kiểm kê route, link, API, SEO và acceptance. Sau đó xem ROADMAP mục Newsroom V1 và STATUS. Kế hoạch UI Urban Portal cũ lưu lịch sử, không còn là lộ trình chủ đạo.
 
+## Vận hành hiện hành — 15/12/2026
+
+Đọc [DTHL_SENTINELX_VPS_RUNBOOK.md](DTHL_SENTINELX_VPS_RUNBOOK.md) trước mọi yêu cầu VPS. Ưu tiên SentinelX và HOT cho thay đổi thông thường, không chờ toàn bộ CI; giữ build, health, backup/rollback và quyền OS. Kết nối đã xác nhận, nhưng quyền deploy DTHL riêng chưa được cấp. Không dùng wrapper X-HUB thay thế. Xem STATUS để biết blocker thật.
+
 ## Bắt đầu từ đâu?
 
 | File | Mục đích | Khi nào cập nhật |
@@ -16,6 +20,7 @@
 | [ROADMAP.md](ROADMAP.md) | Kế hoạch các sprint, ưu tiên, task ID và điều kiện nghiệm thu | Mỗi khi thay đổi tiến độ, phạm vi, mức độ ưu tiên |
 | [CHANGELOG.md](CHANGELOG.md) | Nhật ký thay đổi theo ngày/commit/PR, test và kết quả | **MỖI PR sửa code**; mục mới đặt trên cùng |
 | [HANDOFF.md](HANDOFF.md) | Quy trình và hướng dẫn cho ChatGPT khác tiếp tục code | Khi đổi quy trình, công cụ, triển khai, hợp đồng API |
+| [DTHL_SENTINELX_VPS_RUNBOOK.md](DTHL_SENTINELX_VPS_RUNBOOK.md) | Quy trình SentinelX/HOT riêng DTHL, quyền và kiểm tra release | Khi đổi quyền kết nối, wrapper, cách phát hành |
 | [VPS_COMMANDS.md](VPS_COMMANDS.md) | Lệnh SSH `cd /var/www/dothihoalac`, pull, trạng thái, MongoDB preflight và release thủ công | Khi thay đổi scripts, đường dẫn, PM2 hoặc cách triển khai |
 | [`../AGENTS.md`](../AGENTS.md) | Quy tắc ở gốc repo để AI coding agent dễ phát hiện | Khi quy ước chung thay đổi |
 

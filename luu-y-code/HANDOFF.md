@@ -2,13 +2,19 @@
 
 > Mọi phiên AI mới phải đọc file này và [AGENTS.md](../AGENTS.md). Tài liệu ở GitHub giúp chuyển giao giữa các phiên ChatGPT; **không phải bộ nhớ tự đồng bộ ngoài repo**.
 
+## Vận hành ưu tiên từ 15/12/2026 — DTHL SentinelX
+
+Đọc [DTHL_SENTINELX_VPS_RUNBOOK.md](DTHL_SENTINELX_VPS_RUNBOOK.md) trước khi yêu cầu SSH. Chủ dự án áp dụng quy trình code → GitHub → main → SentinelX HOT → kiểm tra website/API → vá lỗi nếu có. Với nâng cấp thường, không phải đợi toàn bộ CI; vẫn giữ required checks, test/workflow sẵn có, build và các gate dữ liệu/bảo mật. Chỉ công bố PASS khi có evidence. Phát hành theo yêu cầu của owner, không deploy tài liệu thuần túy. Ưu tiên quy định này khi phần lịch sử bên dưới còn yêu cầu SSH hoặc toàn bộ CI cho mọi lần sửa.
+
+DTHL và X-HUB chung host label `xhub-vps` đã xác nhận qua SentinelX 15/12, nhưng quyền triển khai độc lập. Hiện DTHL checkout root-owned; wrapper `/usr/local/sbin/dthl-agent` chưa tồn tại, chưa cấp quyền. **Chỉ đọc trạng thái/API/HTTP được; deploy HOT DTHL BLOCKED cho tới khi admin cấp wrapper riêng và nghiệm thu**. Không dùng wrapper X-HUB để can thiệp DTHL, không tự thêm sudo, chown/chmod, sửa Git safe.directory toàn cục hoặc mở rộng quyền. Khi có quyền, gọi đúng wrapper đã kiểm chứng; nếu thiếu quyền, báo rõ một lần, không mặc định gửi lệnh SSH mỗi lượt.
+
 ## 0. Bắt buộc — định hướng mới từ 07/12/2026
 
 Đọc [NEWSROOM_V1.md](NEWSROOM_V1.md), [NEWSROOM_LEGACY_MATRIX.md](NEWSROOM_LEGACY_MATRIX.md) rồi ROADMAP phần Newsroom và STATUS. **Newsroom NW01–13 đã merge PR #93 vào main `75b7bfc`, CI push 3/3 PASS; M01 mobile-first là yêu cầu giao diện tiếp theo của chủ dự án**, không làm UI04 theo hướng portal cũ. Bảo tồn source/DB nhưng gỡ các module cũ khỏi route/import/prefetch/link công khai, public API, discovery, sitemap và HTTP. Không phát hành bán phần, không phá CMS/auth/RBAC, không xóa dữ liệu. Giữ định hướng tin tức là trung tâm; chỉ phục hồi module archive nếu được duyệt riêng. Cập nhật tiến độ đúng evidence sau mỗi PR.
 
 ## Quy ước tích hợp main — chủ dự án xác nhận 08/12/2026
 
-Mọi bản sửa/nâng cấp đã hoàn thành của Đô Thị Hòa Lạc phải được tích hợp vào `main` trong phạm vi công việc, không để PR hoàn thành treo chỉ vì chưa có yêu cầu merge riêng. Kiểm tra CI trên đúng HEAD, xử lý xung đột hoặc lỗi nếu có, sau đó merge và báo SHA, CI thực tế, lệnh cập nhật VPS. **Cập nhật theo chủ dự án ngày 09/12/2026:** với chỉnh sửa nhỏ, ít rủi ro về CSS, cỡ chữ, khoảng cách và trình bày giao diện, được merge main ngay khi hoàn thành code, không cần chờ toàn bộ CI kết thúc nếu không có lỗi đã biết và không vi phạm gate bắt buộc. Giữ CI và mọi kiểm thử hiện có, ghi rõ trạng thái thực tế; khi có lỗi phải xử lý, không bỏ test. Thay đổi nghiệp vụ, API/backend, DB, xác thực/bảo mật, hạ tầng và release vẫn theo cổng kiểm tra đầy đủ. Nếu thiếu quyền hoặc gate bắt buộc chưa đạt, ghi rõ blocker thay vì tuyên bố đã merge. Merge main không đồng nghĩa triển khai VPS; không tự deploy production khi chỉ được yêu cầu sửa code.
+Mọi bản sửa/nâng cấp đã hoàn thành của Đô Thị Hòa Lạc phải được tích hợp vào `main` trong phạm vi công việc, không để PR hoàn thành treo chỉ vì chưa có yêu cầu merge riêng. Kiểm tra CI trên đúng HEAD, xử lý xung đột hoặc lỗi nếu có, sau đó merge và báo SHA, CI thực tế, lệnh cập nhật VPS. **Cập nhật theo chủ dự án ngày 09/12/2026:** với chỉnh sửa nhỏ, ít rủi ro về CSS, cỡ chữ, khoảng cách và trình bày giao diện, được merge main ngay khi hoàn thành code, không cần chờ toàn bộ CI kết thúc nếu không có lỗi đã biết và không vi phạm gate bắt buộc. Giữ CI và mọi kiểm thử hiện có, ghi rõ trạng thái thực tế; khi có lỗi phải xử lý, không bỏ test. Thay đổi nghiệp vụ, API/backend, DB, xác thực/bảo mật, hạ tầng và release vẫn theo cổng kiểm tra đầy đủ. Nếu thiếu quyền hoặc gate bắt buộc chưa đạt, ghi rõ blocker thay vì tuyên bố đã merge. Merge main không đồng nghĩa triển khai VPS; quy trình HOT ưu tiên từ 15/12 được mô tả ở đầu file, không chờ full CI cho bản thường được yêu cầu phát hành.
 
 ## 1. Ngữ cảnh dự án
 
@@ -65,7 +71,7 @@ npm ci
 npm run build
 ```
 
-**GitHub merge khác VPS deploy:** `.github/workflows/deploy-api.yml` chỉ chạy thủ công (GitHub Actions → Deploy Do Thi Hoa Lac VPS → Run workflow, nhập `DEPLOY_DTHL`). **Không tự chạy** bước này khi người dùng chỉ yêu cầu code/push `main`.
+**GitHub merge khác VPS deploy (fallback lịch sử; ưu tiên SentinelX theo mục đầu file):** `.github/workflows/deploy-api.yml` chỉ chạy thủ công (GitHub Actions → Deploy Do Thi Hoa Lac VPS → Run workflow, nhập `DEPLOY_DTHL`). **Không tự chạy** bước này khi người dùng chỉ yêu cầu code/push `main`.
 
 Không bật `SAVED_SEARCH_ALERTS_ENABLED=true`, `XHUB_WEB_ANALYTICS_ENABLED=true`, `XHUB_ANALYTICS_PULL_ENABLED=true` cho tới khi đọc và đáp ứng checklist release tương ứng.
 
@@ -87,7 +93,7 @@ TRƯỚC TIÊN đọc AGENTS.md và tất cả các file trong thư mục luu-y-
 Chọn task ưu tiên trong ROADMAP rồi code, thêm kiểm thử và cập nhật
 luu-y-code/STATUS.md + luu-y-code/CHANGELOG.md trong CÙNG PR/commit.
 Nếu kế hoạch hoặc cấu hình thay đổi, cập nhật cả ROADMAP.md hoặc HANDOFF.md.
-Không tự deploy VPS, không tự bật X-HUB/analytics/alerts khi chưa nghiệm thu.
+Đọc DTHL_SENTINELX_VPS_RUNBOOK.md; ưu tiên SentinelX HOT khi owner yêu cầu phát hành và wrapper riêng đã được cấp. Không tự cấp quyền, migration, bật X-HUB/analytics/alerts khi chưa nghiệm thu.
 Cuối lượt trả lời commit, PR, kết quả test đúng SHA, phần còn chờ và task tiếp.
 ```
 
