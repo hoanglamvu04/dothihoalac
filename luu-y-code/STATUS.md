@@ -6,6 +6,10 @@
 **Mốc CI PR gần nhất đã xác minh:** F01 [45535284175](https://github.com/hoanglamvu04/dothihoalac/actions/runs/45535284175) PASS; F07 [45535697220](https://github.com/hoanglamvu04/dothihoalac/actions/runs/45535697220) PASS. CI push `main` commit merge #82 **PASS toàn bộ**: [ứng dụng run 45535845423](https://github.com/hoanglamvu04/dothihoalac/actions/runs/45535845423) (server/client/MongoDB), [frontend 45535845436](https://github.com/hoanglamvu04/dothihoalac/actions/runs/45535845436), [Code Notes Gate 45535845546](https://github.com/hoanglamvu04/dothihoalac/actions/runs/45535845546).
 **Trạng thái tổng thể:** F01/F07/F08 `CODE_MERGED` + `CI_PASS`; OPS01 `CODE_MERGED` + `CI_PASS` trên GitHub, **VPS_NOT_RUN**; **STAGING_CHƯA_NGHIỆM_THU**; **PRODUCTION_CHƯA_TRIỂN_KHAI_BẢN_MỚI**.
 
+## DTHL-NW-M03 — Always-visible mobile header (17/12/2026)
+
+- Owner requested persistent menu/logo/search masthead on phones. At <=760px force effective always mode, disable scroll compaction and hide obsolete drawer display preferences; retain stored desktop/tablet preferences and existing sticky layout. Added Chromium phone regression for stored manual mode, scroll and activator absence. CI pending; no local browser or VPS deployment performed.
+
 ## DTHL-OPS04 — SentinelX / HOT cho Đô Thị Hòa Lạc (15/12/2026)
 
 - **DOCS_DONE / READ_ONLY_OK / DEPLOY_BLOCKED.** Owner yêu cầu áp dụng mô hình X-HUB cho DTHL: code → GitHub → main → SentinelX HOT → kiểm tra website/API → vá lỗi. Không chờ toàn bộ CI cho thay đổi thường; giữ CI hiện có, required checks, build/rollback và gate dữ liệu/bảo mật. Thêm [DTHL_SENTINELX_VPS_RUNBOOK.md](DTHL_SENTINELX_VPS_RUNBOOK.md) và cập nhật AGENTS/README/HANDOFF/VPS_COMMANDS.

@@ -1,5 +1,9 @@
 # CHANGELOG — Nhật ký code, test và bàn giao
 
+## 2026-12-17 — DTHL-NW-M03 mobile sticky header
+
+- Force visible, non-compact phone header regardless of saved mode; remove phone drawer header settings. Add browser regression. CI pending; VPS not deployed.
+
 ## 2026-12-15 — DTHL-OPS04 SentinelX / HOT operating policy
 
 - Owner approved SentinelX-first routine HOT workflow for DTHL, no blanket wait for full CI; retain checks, build, scope, rollback and high-risk gates. Document current runbook, priority, separate least-privilege DTHL wrapper contract, exact reporting and SSH fallback.
