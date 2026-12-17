@@ -363,13 +363,25 @@ export default function SiteHeader({ showMobileDock = false }) {
   const headerHiddenRef = useRef(false);
   const overlayOpenRef = useRef(false);
 
-  const headerMode =
-    headerPreferences.mode;
+  const [mobileHeader, setMobileHeader] = useState(() =>
+    typeof window !== 'undefined' && window.matchMedia('(max-width: 760px)').matches,
+  );
+
+  useEffect(() => {
+    const media = window.matchMedia('(max-width: 760px)');
+    const sync = () => setMobileHeader(media.matches);
+    sync();
+    media.addEventListener('change', sync);
+    return () => media.removeEventListener('change', sync);
+  }, []);
+
+  const headerMode = mobileHeader ? 'always' : headerPreferences.mode;
+  const effectiveHeaderHidden = !mobileHeader && headerHidden;
 
   const compactHeader =
-    headerPreferences.compactOnScroll &&
+    !mobileHeader && headerPreferences.compactOnScroll &&
     headerScrolled &&
-    !headerHidden;
+    !effectiveHeaderHidden;
 
   const isAdmin = useMemo(() => {
     const userRoles =
@@ -1020,7 +1032,7 @@ export default function SiteHeader({ showMobileDock = false }) {
   };
 
   const showHeaderActivator =
-    headerHidden &&
+    effectiveHeaderHidden &&
     (headerMode === 'smart' ||
       headerMode === 'manual');
 
@@ -1029,7 +1041,7 @@ export default function SiteHeader({ showMobileDock = false }) {
       <header
         className={[
           'dthl-header',
-          headerHidden ? 'is-hidden' : '',
+          effectiveHeaderHidden ? 'is-hidden' : '',
           headerScrolled ? 'is-scrolled' : '',
           compactHeader ? 'is-compact' : '',
           `mode-${headerMode}`,
@@ -1799,7 +1811,7 @@ export default function SiteHeader({ showMobileDock = false }) {
             </div>
 
 
-            <details className="newsroom-drawer-preferences">
+            {!mobileHeader ? <details className="newsroom-drawer-preferences">
               <summary><SlidersHorizontal size={17} aria-hidden="true"/> Tùy chọn hiển thị</summary>
               <div className="dthl-mobile-header-settings">
               <div className="dthl-mobile-header-settings__heading">
@@ -1871,7 +1883,7 @@ export default function SiteHeader({ showMobileDock = false }) {
               </button>
             </div>
 
-            </details>
+            </details> : null}
 
             <div className="dthl-mobile-nav__divider" />
             <h3 className="newsroom-v4-account-heading">Tài khoản</h3>

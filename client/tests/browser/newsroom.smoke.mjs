@@ -309,6 +309,16 @@ test('NW13 production-build Chromium smoke (6 widths) and WebKit phone typograph
           assert.equal(await dock.getByRole('link',{name:width===390?'Ảnh & Video':'Hồ sơ dự án',exact:true}).getAttribute('href'),width===390?'/tin-tuc?category=anh-video':'/ho-so-du-an');
           await checkMobileOpening(page);
           await checkMobileCategoryRail(page,'/');
+          // Existing saved hide/compact preferences must not override the phone masthead.
+          await page.evaluate(()=>localStorage.setItem('dthl-header-preferences-v1',JSON.stringify({mode:'manual',compactOnScroll:true})));
+          await page.reload({waitUntil:'domcontentloaded'});
+          await visible(page,'.editorial-story--lead h3');
+          await page.evaluate(()=>window.scrollTo(0,600));
+          await page.waitForFunction(()=>window.scrollY>120 && document.querySelector('.dthl-header')?.classList.contains('is-scrolled'));
+          assert.equal(await page.locator('.dthl-header.is-hidden,.dthl-header.is-compact,.dthl-header-activator').count(),0);
+          assert.ok(Math.abs((await page.locator('.dthl-header').boundingBox()).y)<2,'phone header stays at viewport top');
+          await page.evaluate(()=>window.scrollTo(0,0));
+          await page.waitForFunction(()=>window.scrollY===0);
           const headlines=await page.locator('.editorial-top-grid .editorial-story__body > .newsroom-card-title').evaluateAll(nodes=>nodes.map(node=>{
             const link=node.querySelector('a');
             const style=getComputedStyle(node),linkStyle=getComputedStyle(link);
